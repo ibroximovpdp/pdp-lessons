@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>9-3-2 Neural Network Lab — Interactive Forward & Backprop Visualizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Smooth transitions for interactive network elements */
+    .net-edge {
+      transition: stroke-width 0.25s ease, stroke-opacity 0.25s ease, stroke 0.25s ease;
+      cursor: pointer;
+    }
+    .net-edge:hover {
+      stroke-opacity: 1 !important;
+      filter: drop-shadow(0 0 4px rgba(15, 23, 42, 0.35));
+    }
+
+    .net-node {
+      transition: transform 0.18s ease, filter 0.18s ease;
+      cursor: pointer;
+    }
+    .net-node:hover {
+      filter: drop-shadow(0 4px 10px rgba(79, 70, 229, 0.25));
+    }
+
+    /* Pulse animation when backprop runs */
+    @keyframes pulseBackprop {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .backprop-flash {
+      animation: pulseBackprop 0.65s ease-out;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation / Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          9·3·2
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+            Interactive Neural Network Lab: <span class="text-indigo-600">Plus (+)</span> vs. <span class="text-amber-600">Minus (-)</span>
+          </h1>
+          <p class="text-xs text-slate-500">
+            3×3 Grid (9 Inputs <code class="font-mono-code text-slate-700">x</code>) → 3 Hidden Neurons (<code class="font-mono-code text-slate-700">y = wx + b</code> → ReLU) → 2 Outputs (<code class="font-mono-code text-slate-700">y = wx + b</code> → Softmax)
+          </p>
+        </div>
+      </div>
+
+      <!-- Global State Presets & Training Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-random" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.99] transition shadow-xs">
+          🎲 Reset Random Weights
+        </button>
+        <button id="btn-pretrained" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 active:scale-[0.99] transition shadow-xs">
+          🧠 Load Trained Detectors
+        </button>
+        <div class="h-5 w-px bg-slate-200 mx-1 hidden sm:block"></div>
+        <button id="btn-step-backprop" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 active:scale-[0.99] transition shadow-sm flex items-center gap-1.5">
+          <span>⚡ Step 1 Backprop Update</span>
+        </button>
+        <button id="btn-train-100" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.99] transition shadow-sm flex items-center gap-1.5">
+          <span>🚀 Train 100 Steps (+ &amp; -)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+    <!-- LEFT COLUMN: 3x3 Pixel Input + Network Diagram + Training Controls (7 cols on xl) -->
+    <div class="xl:col-span-7 flex flex-col gap-5">
+
+      <!-- Card 1: 3x3 Interactive Grid & Flattened Array -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-100">
+              Stage 1 · Input Image
+            </span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 mt-1">
+              Click Pixels on the 3×3 Grid (0 = Off, 1 = On)
+            </h2>
+          </div>
+
+          <!-- True Label Selector -->
+          <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <span class="text-xs font-semibold text-slate-600 pl-2">True Label:</span>
+            <button id="label-plus" class="px-3 py-1 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow-xs">
+              Plus (+)
+            </button>
+            <button id="label-minus" class="px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+              Minus (-)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <!-- 3x3 Interactive Pixel Matrix -->
+          <div class="md:col-span-5 flex flex-col items-center">
+            <div id="pixel-grid" class="grid grid-cols-3 gap-2 p-3 bg-slate-900 rounded-2xl shadow-inner border border-slate-800">
+              <!-- Generated by JS -->
+            </div>
+            <!-- Quick Pattern Presets -->
+            <div class="flex flex-wrap justify-center gap-1.5 mt-3">
+              <button data-preset="plus" class="preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+                Preset: Plus (+)
+              </button>
+              <button data-preset="minus" class="preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition">
+                Preset: Minus (-)
+              </button>
+              <button data-preset="noisy-plus" class="preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">
+                Noisy (+)
+              </button>
+              <button data-preset="clear" class="preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 transition">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Arrow + Flattened 1x9 Vector -->
+          <div class="md:col-span-7 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Flattened Input List (9 Numbers)
+              </span>
+              <span class="text-xs text-slate-400">Hover any box to highlight pixel</span>
+            </div>
+
+            <div id="flattened-strip" class="grid grid-cols-9 gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <!-- Generated by JS -->
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
+              <strong class="text-slate-800">How the computer "sees" regions:</strong> It doesn't have eyes—it only knows list positions!
+              <span class="font-mono-code font-semibold text-indigo-700">p2, p5, p8</span> is always the <em>middle vertical column</em>, and
+              <span class="font-mono-code font-semibold text-amber-700">p4, p5, p6</span> is always the <em>middle horizontal row</em>.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Interactive SVG Network Graph -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-100">
+              Stage 2 · Interactive Wiring Diagram (y = w·x + b)
+            </span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 mt-1">
+              Click Any Line or Neuron to See <code class="font-mono-code text-indigo-600">y = w·x + b</code> in Action
+            </h2>
+          </div>
+
+          <!-- Toggle for showing all 27 Input->Hidden line weights -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-toggle-all-weights" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100">
+              🏷️ Line Weights: Focused Neuron (Click to Show All 33)
+            </button>
+          </div>
+        </div>
+
+        <!-- Plain-English Explanation of y = wx + b and Line Numbers -->
+        <div class="mb-3 bg-slate-900 text-slate-100 rounded-xl p-3.5 text-xs space-y-2 border border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+            <span class="font-bold text-amber-300 text-xs sm:text-sm">
+              📐 School Math Formula Used Everywhere: <code class="font-mono-code bg-slate-800 px-2 py-0.5 rounded text-white">y = (w₁·x₁ + w₂·x₂ + …) + b</code>
+            </span>
+            <span class="text-[11px] text-slate-400">Same formula in Hidden Layer &amp; Output Layer!</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px] leading-relaxed">
+            <div class="bg-slate-800/80 rounded-lg p-2">
+              <strong class="text-indigo-300 font-mono-code">x (Input Number):</strong> The value coming from the previous layer (pixel <code class="font-mono-code">0</code> or <code class="font-mono-code">1</code>, or hidden output <code class="font-mono-code">h</code>).
+            </div>
+            <div class="bg-slate-800/80 rounded-lg p-2">
+              <strong class="text-emerald-300 font-mono-code">w (Number on Line):</strong> Each line's multiplier. <span class="text-emerald-400 font-semibold">Green (+w)</span> boosts <code class="font-mono-code">y</code>; <span class="text-rose-400 font-semibold">Red (-w)</span> lowers <code class="font-mono-code">y</code>.
+            </div>
+            <div class="bg-slate-800/80 rounded-lg p-2">
+              <strong class="text-amber-300 font-mono-code">b (Bias Inside Neuron):</strong> The neuron's starting offset added at the end of <code class="font-mono-code">w·x + b</code>.
+            </div>
+            <div class="bg-slate-800/80 rounded-lg p-2">
+              <strong class="text-sky-300 font-mono-code">y (Total Score):</strong> Sum of all <code class="font-mono-code">w·x</code> signals + <code class="font-mono-code">b</code>, before ReLU (hidden) or Softmax (output).
+            </div>
+          </div>
+        </div>
+
+        <!-- Responsive SVG Container -->
+        <div class="w-full overflow-x-auto bg-slate-50/70 rounded-xl border border-slate-200/90 p-2">
+          <svg id="network-svg" viewBox="0 0 920 450" class="w-full h-auto min-w-[680px] select-none">
+            <!-- Layers rendered dynamically by JS -->
+          </svg>
+        </div>
+
+        <!-- Output Layer Weights Summary Strip -->
+        <div id="output-weights-cards" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Rendered dynamically by JS so user always sees all weights & bias on Out (+) and Out (-) -->
+        </div>
+
+        <!-- Live Summary Bar Below Graph -->
+        <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-2.5">
+            <div class="text-[11px] font-semibold text-indigo-600 uppercase">Prob Plus (+)</div>
+            <div id="summary-p-plus" class="text-lg font-extrabold font-mono-code text-indigo-900">50.0%</div>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-2.5">
+            <div class="text-[11px] font-semibold text-amber-700 uppercase">Prob Minus (-)</div>
+            <div id="summary-p-minus" class="text-lg font-extrabold font-mono-code text-amber-900">50.0%</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase">Model Guess</div>
+            <div id="summary-guess" class="text-lg font-extrabold text-slate-900">Plus (+)</div>
+          </div>
+          <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-2.5">
+            <div class="text-[11px] font-semibold text-rose-600 uppercase">Cross-Entropy Loss</div>
+            <div id="summary-loss" class="text-lg font-extrabold font-mono-code text-rose-800">0.693</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 3: Learning Rate & Loss History Mini-Chart -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Training Controls &amp; Loss Progress</h3>
+            <p class="text-xs text-slate-500">Watch Cross-Entropy Loss drop toward 0.00 as weights adjust</p>
+          </div>
+          <div class="flex items-center gap-3 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+            <label for="lr-slider" class="text-xs font-semibold text-slate-700">
+              Learning Rate (η): <span id="lr-value" class="font-mono-code text-indigo-600 font-bold">0.25</span>
+            </label>
+            <input id="lr-slider" type="range" min="0.05" max="1.0" step="0.05" value="0.25" class="w-24 accent-indigo-600 cursor-pointer" />
+            <span class="text-xs text-slate-400">|</span>
+            <span class="text-xs font-semibold text-slate-600">
+              Steps: <span id="step-counter" class="font-mono-code text-slate-900">0</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="w-full h-28 bg-slate-50 rounded-xl border border-slate-200 p-2 relative">
+          <canvas id="loss-chart" class="w-full h-full block"></canvas>
+          <div id="loss-chart-empty" class="absolute inset-0 flex items-center justify-center text-xs text-slate-400 pointer-events-none">
+            Click "Step 1 Backprop Update" or "Train 100 Steps" to plot loss over time
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: Complete Step-by-Step Math & Backprop Inspector (5 cols on xl) -->
+    <div class="xl:col-span-5 flex flex-col gap-4">
+
+      <!-- Step Navigation Tabs -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-3">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Step-by-Step Walkthrough (Zero Skipped Steps)
+          </span>
+          <span id="inspected-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+            Inspecting: Hidden Neuron h1
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5" id="step-tabs">
+          <button data-step="1" class="step-tab px-2 py-2 rounded-xl text-xs font-bold border transition text-center bg-indigo-600 text-white border-indigo-600">
+            1. Inputs (x)
+          </button>
+          <button data-step="2" class="step-tab px-2 py-2 rounded-xl text-xs font-bold border transition text-center bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+            2. Hidden
+          </button>
+          <button data-step="3" class="step-tab px-2 py-2 rounded-xl text-xs font-bold border transition text-center bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+            3. Output
+          </button>
+          <button data-step="4" class="step-tab px-2 py-2 rounded-xl text-xs font-bold border transition text-center bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+            4. Softmax
+          </button>
+          <button data-step="5" class="step-tab px-2 py-2 rounded-xl text-xs font-bold border transition text-center bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+            5. Loss
+          </button>
+          <button data-step="6" class="step-tab px-2 py-2 rounded-xl text-xs font-bold border transition text-center bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100">
+            6. Backprop
+          </button>
+        </div>
+      </div>
+
+      <!-- Detailed Math Container -->
+      <div id="math-inspector-panel" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex-1 flex flex-col gap-4 overflow-y-auto">
+        <!-- Populated dynamically with exhaustive step-by-step arithmetic -->
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * 9-3-2 NEURAL NETWORK INTERACTIVE LAB
+     * Architecture:
+     *   - Input Layer: 9 pixels (flattened 3x3 grid: x1..x9 / p1..p9)
+     *   - Hidden Layer: 3 neurons (h1, h2, h3) using y = w·x + b, then ReLU = max(0, y)
+     *   - Output Layer: 2 neurons (Out (+), Out (-)) using y = w·h + b, then Softmax
+     *   - Loss Function: Cross-Entropy Loss L = -sum(target_i * ln(prob_i))
+     * ============================================================================
+     */
+
+    // --- 1. Application State ---
+    const state = {
+      // 3x3 flattened pixel values (0 or 1), default is Plus (+)
+      pixels: [
+        0, 1, 0,
+        1, 1, 1,
+        0, 1, 0
+      ],
+      // Ground truth class: 0 = Plus (+), 1 = Minus (-)
+      trueLabel: 0,
+      // Learning rate (eta)
+      lr: 0.25,
+      // Total training steps taken
+      stepCount: 0,
+      // History of loss values for mini-chart
+      lossHistory: [],
+      // Currently active walkthrough step (1..6)
+      activeStep: 2,
+      // Toggle whether all 27 Input->Hidden line weight badges are displayed at once
+      showAllInputWeights: false,
+      // Currently inspected element in the network
+      selection: {
+        type: 'hidden', // 'input' | 'hidden' | 'output' | 'edge-ih' | 'edge-ho'
+        index: 0,       // neuron index or source index
+        targetIndex: 0  // used when inspecting a specific edge
+      },
+      // Hovered pixel index (0..8) for cross-highlighting
+      hoveredPixel: null,
+      // Last backprop snapshot so user can see exact gradients & weight deltas
+      lastBackprop: null,
+      // Weights and Biases
+      W1: [], // [3][9] -> hidden neuron i, input pixel j
+      b1: [], // [3]
+      W2: [], // [2][3] -> output neuron k, hidden neuron i
+      b2: []  // [2]
+    };
+
+    // --- 2. Initialization Helpers ---
+    function initRandomWeights() {
+      const rand = () => Number(((Math.random() * 2 - 1) * 0.9).toFixed(2));
+      state.W1 = Array.from({ length: 3 }, () => Array.from({ length: 9 }, rand));
+      state.b1 = Array.from({ length: 3 }, rand);
+      state.W2 = Array.from({ length: 2 }, () => Array.from({ length: 3 }, rand));
+      state.b2 = Array.from({ length: 2 }, rand);
+      state.stepCount = 0;
+      state.lossHistory = [];
+      state.lastBackprop = null;
+    }
+
+    // --- 3. Forward Pass Math (Exact Step-by-Step using y = w·x + b) ---
+    function forwardPass(pixels = state.pixels) {
+      // Step 2: Hidden Layer (y = W1 * x + b1, a = ReLU(y))
+      const hidden = [];
+      for (let i = 0; i < 3; i++) {
+        const terms = [];
+        let weightedSum = 0;
+        for (let j = 0; j < 9; j++) {
+          const prod = state.W1[i][j] * pixels[j];
+          terms.push({
+            pixelIdx: j,
+            w: state.W1[i][j],
+            x: pixels[j],
+            prod: prod
+          });
+          weightedSum += prod;
+        }
+        const yVal = weightedSum + state.b1[i];
+        const a = Math.max(0, yVal);
+        hidden.push({
+          index: i,
+          terms,
+          weightedSum,
+          bias: state.b1[i],
+          y: yVal,
+          a,
+          isActive: yVal > 0
+        });
+      }
+
+      // Step 3: Output Layer Raw Scores (y = W2 * h + b2)
+      const outputs = [];
+      for (let k = 0; k < 2; k++) {
+        const terms = [];
+        let weightedSum = 0;
+        for (let i = 0; i < 3; i++) {
+          const prod = state.W2[k][i] * hidden[i].a;
+          terms.push({
+            hiddenIdx: i,
+            w: state.W2[k][i],
+            h: hidden[i].a,
+            prod
+          });
+          weightedSum += prod;
+        }
+        const yVal = weightedSum + state.b2[k];
+        outputs.push({
+          index: k,
+          name: k === 0 ? 'Plus (+)' : 'Minus (-)',
+          terms,
+          weightedSum,
+          bias: state.b2[k],
+          y: yVal
+        });
+      }
+
+      // Step 4: Softmax Probabilities (with numerical stability shift)
+      const maxScore = Math.max(outputs[0].y, outputs[1].y);
+      const exp0 = Math.exp(outputs[0].y - maxScore);
+      const exp1 = Math.exp(outputs[1].y - maxScore);
+      const rawExp0 = Math.exp(outputs[0].y);
+      const rawExp1 = Math.exp(outputs[1].y);
+      const expSum = exp0 + exp1;
+      const probs = [exp0 / expSum, exp1 / expSum];
+
+      // Step 5: Cross-Entropy Loss
+      const target = [state.trueLabel === 0 ? 1 : 0, state.trueLabel === 1 ? 1 : 0];
+      const pTrue = Math.max(probs[state.trueLabel], 1e-12);
+      const loss = -Math.log(pTrue);
+
+      return {
+        pixels: [...pixels],
+        hidden,
+        outputs,
+        softmax: {
+          rawExp0,
+          rawExp1,
+          rawSum: rawExp0 + rawExp1,
+          probs
+        },
+        target,
+        loss,
+        predictedClass: probs[0] >= probs[1] ? 0 : 1
+      };
+    }
+
+    // --- 4. Backpropagation & Gradient Descent Step ---
+    function computeGradients(fwd, trueLabel) {
+      const target = [trueLabel === 0 ? 1 : 0, trueLabel === 1 ? 1 : 0];
+      const p = fwd.softmax.probs;
+
+      // dL / dy_out_k = p_k - target_k
+      const dy2 = [p[0] - target[0], p[1] - target[1]];
+
+      // Gradients for W2 and b2
+      const dW2 = Array.from({ length: 2 }, () => Array(3).fill(0));
+      const db2 = [dy2[0], dy2[1]];
+      for (let k = 0; k < 2; k++) {
+        for (let i = 0; i < 3; i++) {
+          dW2[k][i] = dy2[k] * fwd.hidden[i].a;
+        }
+      }
+
+      // Backpropagate into hidden layer: dh_i = sum_k (W2[k][i] * dy2[k])
+      const dh1 = Array(3).fill(0);
+      const dy1 = Array(3).fill(0);
+      for (let i = 0; i < 3; i++) {
+        dh1[i] = state.W2[0][i] * dy2[0] + state.W2[1][i] * dy2[1];
+        // ReLU derivative: 1 if y_hidden > 0 else 0
+        dy1[i] = fwd.hidden[i].y > 0 ? dh1[i] : 0;
+      }
+
+      // Gradients for W1 and b1
+      const dW1 = Array.from({ length: 3 }, () => Array(9).fill(0));
+      const db1 = [...dy1];
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 9; j++) {
+          dW1[i][j] = dy1[i] * fwd.pixels[j];
+        }
+      }
+
+      return { target, p, dy2, dW2, db2, dh1, dy1, dW1, db1 };
+    }
+
+    function initPretrainedWeights() {
+      // Hand-crafted human-interpretable detectors:
+      // h1 = Vertical middle column detector (p2, p5, p8)
+      // h2 = Horizontal middle row detector (p4, p5, p6)
+      // h3 = Corner noise detector (p1, p3, p7, p9)
+      state.W1 = [
+        [-0.4,  1.2, -0.4, -0.3,  1.0, -0.3, -0.4,  1.2, -0.4], // h1: vertical bar
+        [-0.4, -0.3, -0.4,  1.2,  1.0,  1.2, -0.4, -0.3, -0.4], // h2: horizontal bar
+        [ 1.1, -0.5,  1.1, -0.5, -0.5, -0.5,  1.1, -0.5,  1.1]  // h3: corners
+      ];
+      state.b1 = [-0.5, -0.5, -0.4];
+
+      // Out 0 (Plus +): wants BOTH h1 (vertical) AND h2 (horizontal), dislikes h3
+      // Out 1 (Minus -): wants h2 (horizontal), strongly dislikes h1 (vertical)
+      state.W2 = [
+        [ 1.6,  1.1, -1.2], // Plus (+)
+        [-1.8,  1.4, -0.8]  // Minus (-)
+      ];
+      state.b2 = [-1.4, -0.2];
+      state.stepCount = 0;
+      state.lossHistory = [];
+      state.lastBackprop = null;
+    }
+
+    function applySingleTrainingStep(customPixels = null, customLabel = null, recordSnapshot = true) {
+      const px = customPixels || state.pixels;
+      const lbl = customLabel !== null ? customLabel : state.trueLabel;
+
+      // Temporarily align trueLabel if training on batch
+      const prevLabel = state.trueLabel;
+      state.trueLabel = lbl;
+      const fwd = forwardPass(px);
+      const grads = computeGradients(fwd, lbl);
+
+      // Save deep copy of old parameters for before/after inspection
+      const oldW1 = state.W1.map(row => [...row]);
+      const oldb1 = [...state.b1];
+      const oldW2 = state.W2.map(row => [...row]);
+      const oldb2 = [...state.b2];
+
+      const lr = state.lr;
+
+      // Update Output Layer
+      for (let k = 0; k < 2; k++) {
+        state.b2[k] -= lr * grads.db2[k];
+        for (let i = 0; i < 3; i++) {
+          state.W2[k][i] -= lr * grads.dW2[k][i];
+        }
+      }
+
+      // Update Hidden Layer
+      for (let i = 0; i < 3; i++) {
+        state.b1[i] -= lr * grads.db1[i];
+        for (let j = 0; j < 9; j++) {
+          state.W1[i][j] -= lr * grads.dW1[i][j];
+        }
+      }
+
+      state.trueLabel = prevLabel;
+      state.stepCount += 1;
+
+      // Evaluate loss on current user canvas after update
+      const postFwd = forwardPass(state.pixels);
+      state.lossHistory.push(postFwd.loss);
+      if (state.lossHistory.length > 120) {
+        state.lossHistory.shift();
+      }
+
+      if (recordSnapshot) {
+        state.lastBackprop = {
+          stepNumber: state.stepCount,
+          lr,
+          fwdBefore: fwd,
+          grads,
+          oldW1,
+          oldb1,
+          oldW2,
+          oldb2,
+          newW1: state.W1.map(row => [...row]),
+          newb1: [...state.b1],
+          newW2: state.W2.map(row => [...row]),
+          newb2: [...state.b2]
+        };
+      }
+    }
+
+    function trainBatch100() {
+      // Canonical Plus (+) and Minus (-) training examples + slight variants
+      const dataset = [
+        { pixels: [0, 1, 0, 1, 1, 1, 0, 1, 0], label: 0 }, // Plus (+)
+        { pixels: [0, 0, 0, 1, 1, 1, 0, 0, 0], label: 1 }, // Minus (-)
+        { pixels: [0, 1, 0, 1, 1, 1, 0, 1, 0], label: 0 }, // Plus (+)
+        { pixels: [0, 0, 0, 1, 1, 1, 0, 0, 0], label: 1 }, // Minus (-)
+        { pixels: [1, 1, 0, 1, 1, 1, 0, 1, 0], label: 0 }, // Noisy Plus (+)
+        { pixels: [0, 0, 0, 1, 1, 1, 0, 0, 1], label: 1 }  // Noisy Minus (-)
+      ];
+
+      for (let s = 0; s < 100; s++) {
+        const sample = dataset[s % dataset.length];
+        applySingleTrainingStep(sample.pixels, sample.label, s === 99);
+      }
+      // Refresh snapshot on current user grid so Step 6 matches what is currently on screen
+      const fwdCurrent = forwardPass(state.pixels);
+      const gradsCurrent = computeGradients(fwdCurrent, state.trueLabel);
+      state.lastBackprop = {
+        stepNumber: state.stepCount,
+        lr: state.lr,
+        fwdBefore: fwdCurrent,
+        grads: gradsCurrent,
+        oldW1: state.W1.map(r => [...r]),
+        oldb1: [...state.b1],
+        oldW2: state.W2.map(r => [...r]),
+        oldb2: [...state.b2],
+        newW1: state.W1.map(r => [...r]),
+        newb1: [...state.b1],
+        newW2: state.W2.map(r => [...r]),
+        newb2: [...state.b2],
+        isBatchSummary: true
+      };
+    }
+
+    // --- 5. Formatting Utilities ---
+    const fmt = (n, digits = 2) => {
+      if (Object.is(n, -0)) n = 0;
+      return Number(n).toFixed(digits);
+    };
+
+    const fmtSigned = (n, digits = 2) => {
+      if (Object.is(n, -0)) n = 0;
+      const s = Number(n).toFixed(digits);
+      return n >= 0 ? `+${s}` : s;
+    };
+
+    // --- 6. Render Functions ---
+    function renderPixelGridAndStrip() {
+      const gridEl = document.getElementById('pixel-grid');
+      const stripEl = document.getElementById('flattened-strip');
+      gridEl.innerHTML = '';
+      stripEl.innerHTML = '';
+
+      state.pixels.forEach((val, idx) => {
+        const isHovered = state.hoveredPixel === idx;
+        const isSelectedInput = state.selection.type === 'input' && state.selection.index === idx;
+
+        // 3x3 Cell
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = `w-16 h-16 sm:w-20 sm:h-20 rounded-xl flex flex-col items-center justify-center transition-all border-2 select-none ${
+          val === 1
+            ? 'bg-indigo-500 text-white border-indigo-300 shadow-md shadow-indigo-950/40'
+            : 'bg-slate-800 text-slate-400 border-slate-700 hover:border-slate-500'
+        } ${isHovered || isSelectedInput ? 'ring-4 ring-amber-400 scale-[1.03]' : ''}`;
+
+        cell.innerHTML = `
+          <span class="text-[10px] font-mono-code opacity-75">p${idx + 1}</span>
+          <span class="text-xl sm:text-2xl font-extrabold font-mono-code leading-none mt-0.5">${val}</span>
+        `;
+
+        cell.addEventListener('click', () => {
+          state.pixels[idx] = state.pixels[idx] === 1 ? 0 : 1;
+          state.selection = { type: 'input', index: idx, targetIndex: 0 };
+          renderAll();
+        });
+        cell.addEventListener('mouseenter', () => {
+          state.hoveredPixel = idx;
+          highlightHoveredPixel();
+        });
+        cell.addEventListener('mouseleave', () => {
+          state.hoveredPixel = null;
+          highlightHoveredPixel();
+        });
+
+        gridEl.appendChild(cell);
+
+        // Flattened 1D Strip Box
+        const box = document.createElement('button');
+        box.type = 'button';
+        box.dataset.pixelIdx = idx;
+        box.className = `py-2 px-1 rounded-lg border text-center transition-all flex flex-col items-center justify-center ${
+          val === 1
+            ? 'bg-indigo-600 text-white border-indigo-600 font-bold'
+            : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'
+        } ${isHovered || isSelectedInput ? 'ring-2 ring-amber-400 -translate-y-0.5' : ''}`;
+
+        box.innerHTML = `
+          <span class="text-[10px] font-mono-code opacity-80">p${idx + 1}</span>
+          <span class="text-xs sm:text-sm font-mono-code font-bold mt-0.5">${val}</span>
+        `;
+
+        box.addEventListener('click', () => {
+          state.pixels[idx] = state.pixels[idx] === 1 ? 0 : 1;
+          state.selection = { type: 'input', index: idx, targetIndex: 0 };
+          renderAll();
+        });
+        box.addEventListener('mouseenter', () => {
+          state.hoveredPixel = idx;
+          highlightHoveredPixel();
+        });
+        box.addEventListener('mouseleave', () => {
+          state.hoveredPixel = null;
+          highlightHoveredPixel();
+        });
+
+        stripEl.appendChild(box);
+      });
+
+      // Update True Label toggle buttons
+      const btnPlus = document.getElementById('label-plus');
+      const btnMinus = document.getElementById('label-minus');
+      if (state.trueLabel === 0) {
+        btnPlus.className = 'px-3 py-1 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow-xs';
+        btnMinus.className = 'px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+      } else {
+        btnPlus.className = 'px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        btnMinus.className = 'px-3 py-1 rounded-lg text-xs font-bold transition bg-amber-600 text-white shadow-xs';
+      }
+    }
+
+    function highlightHoveredPixel() {
+      // Lightweight DOM ring update without full re-render
+      document.querySelectorAll('#flattened-strip button').forEach((btn, idx) => {
+        if (state.hoveredPixel === idx) {
+          btn.classList.add('ring-2', 'ring-amber-400', '-translate-y-0.5');
+        } else if (!(state.selection.type === 'input' && state.selection.index === idx)) {
+          btn.classList.remove('ring-2', 'ring-amber-400', '-translate-y-0.5');
+        }
+      });
+
+      document.querySelectorAll('.svg-input-node').forEach((g) => {
+        const idx = Number(g.dataset.idx);
+        const circle = g.querySelector('circle');
+        if (state.hoveredPixel === idx) {
+          circle.setAttribute('stroke', '#f59e0b');
+          circle.setAttribute('stroke-width', '4');
+        } else {
+          const isSel = state.selection.type === 'input' && state.selection.index === idx;
+          circle.setAttribute('stroke', isSel ? '#4f46e5' : '#cbd5e1');
+          circle.setAttribute('stroke-width', isSel ? '3.5' : '2');
+        }
+      });
+    }
+
+    function renderNetworkSVG(fwd) {
+      const svg = document.getElementById('network-svg');
+      const ns = 'http://www.w3.org/2000/svg';
+      svg.innerHTML = '';
+
+      // Coordinates for 3 columns (wider viewBox so line weight pills never overlap)
+      const inputX = 95;
+      const hiddenX = 435;
+      const outputX = 765;
+
+      const inputCoords = Array.from({ length: 9 }, (_, j) => ({
+        x: inputX,
+        y: 44 + j * 45
+      }));
+
+      const hiddenCoords = [
+        { x: hiddenX, y: 105 },
+        { x: hiddenX, y: 225 },
+        { x: hiddenX, y: 345 }
+      ];
+
+      const outputCoords = [
+        { x: outputX, y: 155 },
+        { x: outputX, y: 295 }
+      ];
+
+      // Layer Column Headers
+      const addHeader = (x, title, sub) => {
+        const t1 = document.createElementNS(ns, 'text');
+        t1.setAttribute('x', x);
+        t1.setAttribute('y', 16);
+        t1.setAttribute('text-anchor', 'middle');
+        t1.setAttribute('class', 'fill-slate-700 text-[11px] font-bold uppercase tracking-wider');
+        t1.textContent = title;
+        svg.appendChild(t1);
+
+        const t2 = document.createElementNS(ns, 'text');
+        t2.setAttribute('x', x);
+        t2.setAttribute('y', 438);
+        t2.setAttribute('text-anchor', 'middle');
+        t2.setAttribute('class', 'fill-slate-400 text-[10px] font-medium');
+        t2.textContent = sub;
+        svg.appendChild(t2);
+      };
+
+      addHeader(inputX, 'Input Layer (x₁..x₉)', 'Flattened 3×3 Pixels');
+      addHeader(hiddenX, 'Hidden Layer (3)', 'y = w·x + b → ReLU');
+      addHeader(outputX, 'Output Layer (2)', 'y = w·h + b → Softmax');
+
+      // Determine which hidden neuron is focused for Input->Hidden weight pills
+      let activeHiddenForLabels = 0;
+      if (state.selection.type === 'hidden') activeHiddenForLabels = state.selection.index;
+      else if (state.selection.type === 'edge-ih') activeHiddenForLabels = state.selection.targetIndex;
+      else if (state.selection.type === 'edge-ho') activeHiddenForLabels = state.selection.index;
+
+      // 1. Draw Input -> Hidden Connections (27 edges)
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 9; j++) {
+          const w = state.W1[i][j];
+          const isSpecificEdge = state.selection.type === 'edge-ih' && state.selection.index === j && state.selection.targetIndex === i;
+          const isNeuronFocused = state.selection.type === 'hidden' && state.selection.index === i;
+          const isInputFocused = state.selection.type === 'input' && state.selection.index === j;
+          const isSelected = isSpecificEdge || isNeuronFocused || isInputFocused;
+
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', inputCoords[j].x + 17);
+          line.setAttribute('y1', inputCoords[j].y);
+          line.setAttribute('x2', hiddenCoords[i].x - 30);
+          line.setAttribute('y2', hiddenCoords[i].y);
+          line.setAttribute('stroke', w >= 0 ? '#10b981' : '#f43f5e');
+
+          const mag = Math.min(Math.abs(w), 2.5);
+          const strokeW = isSelected ? Math.max(2.6, mag * 2.1) : Math.max(1.0, mag * 1.4);
+          const opacity = isSelected ? 0.92 : (state.showAllInputWeights ? 0.45 : 0.16);
+
+          line.setAttribute('stroke-width', strokeW.toFixed(2));
+          line.setAttribute('stroke-opacity', opacity.toFixed(2));
+          line.setAttribute('class', 'net-edge');
+
+          line.addEventListener('click', () => {
+            state.selection = { type: 'edge-ih', index: j, targetIndex: i };
+            state.activeStep = 2;
+            renderAll();
+          });
+
+          svg.appendChild(line);
+        }
+      }
+
+      // 1b. Draw Weight Pill Labels on Input -> Hidden Lines
+      // Shows labels for all 9 incoming lines of the focused hidden neuron (or all 27 if toggled ON)
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 9; j++) {
+          const showBadge =
+            state.showAllInputWeights ||
+            (state.selection.type === 'input' && state.selection.index === j) ||
+            (state.selection.type !== 'input' && i === activeHiddenForLabels);
+
+          if (!showBadge) continue;
+
+          const w = state.W1[i][j];
+          const isSpecificEdge = state.selection.type === 'edge-ih' && state.selection.index === j && state.selection.targetIndex === i;
+
+          // Stagger t along the line depending on hidden neuron i so badges never collide
+          const t = state.showAllInputWeights ? (0.28 + i * 0.21) : 0.46;
+          const lx = (inputCoords[j].x + 17) * (1 - t) + (hiddenCoords[i].x - 30) * t;
+          const ly = inputCoords[j].y * (1 - t) + hiddenCoords[i].y * t;
+
+          const pillGroup = document.createElementNS(ns, 'g');
+          pillGroup.setAttribute('class', 'cursor-pointer');
+          pillGroup.addEventListener('click', () => {
+            state.selection = { type: 'edge-ih', index: j, targetIndex: i };
+            state.activeStep = 2;
+            renderAll();
+          });
+
+          const rect = document.createElementNS(ns, 'rect');
+          rect.setAttribute('x', lx - 21);
+          rect.setAttribute('y', ly - 8);
+          rect.setAttribute('width', 42);
+          rect.setAttribute('height', 16);
+          rect.setAttribute('rx', 5);
+          rect.setAttribute('fill', w >= 0 ? '#ecfdf5' : '#fff1f2');
+          rect.setAttribute('stroke', isSpecificEdge ? '#0f172a' : (w >= 0 ? '#6ee7b7' : '#fda4af'));
+          rect.setAttribute('stroke-width', isSpecificEdge ? '1.8' : '1');
+          pillGroup.appendChild(rect);
+
+          const txt = document.createElementNS(ns, 'text');
+          txt.setAttribute('x', lx);
+          txt.setAttribute('y', ly + 3);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('class', `font-mono-code text-[9.5px] font-bold ${w >= 0 ? 'fill-emerald-800' : 'fill-rose-800'}`);
+          txt.textContent = fmtSigned(w, 2);
+          pillGroup.appendChild(txt);
+
+          svg.appendChild(pillGroup);
+        }
+      }
+
+      // 2. Draw Hidden -> Output Connections (6 edges) + Prominent Weight Badges
+      for (let k = 0; k < 2; k++) {
+        for (let i = 0; i < 3; i++) {
+          const w = state.W2[k][i];
+          const isSelected =
+            (state.selection.type === 'edge-ho' && state.selection.index === i && state.selection.targetIndex === k) ||
+            (state.selection.type === 'output' && state.selection.index === k) ||
+            (state.selection.type === 'hidden' && state.selection.index === i);
+
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', hiddenCoords[i].x + 30);
+          line.setAttribute('y1', hiddenCoords[i].y);
+          line.setAttribute('x2', outputCoords[k].x - 35);
+          line.setAttribute('y2', outputCoords[k].y);
+          line.setAttribute('stroke', w >= 0 ? '#10b981' : '#f43f5e');
+
+          const mag = Math.min(Math.abs(w), 2.5);
+          const strokeW = isSelected ? Math.max(3.4, mag * 2.5) : Math.max(2.0, mag * 2.0);
+          line.setAttribute('stroke-width', strokeW.toFixed(2));
+          line.setAttribute('stroke-opacity', isSelected ? '0.98' : '0.75');
+          line.setAttribute('class', 'net-edge');
+
+          line.addEventListener('click', () => {
+            state.selection = { type: 'edge-ho', index: i, targetIndex: k };
+            state.activeStep = 3;
+            renderAll();
+          });
+
+          svg.appendChild(line);
+
+          // Place weight pills cleanly along each of the 6 Hidden -> Output lines without overlap
+          const tPos = k === 0 ? (0.36 + i * 0.12) : (0.64 - i * 0.12);
+          const midX = (hiddenCoords[i].x + 30) * (1 - tPos) + (outputCoords[k].x - 35) * tPos;
+          const midY = hiddenCoords[i].y * (1 - tPos) + outputCoords[k].y * tPos;
+
+          const pillGroup = document.createElementNS(ns, 'g');
+          pillGroup.setAttribute('class', 'cursor-pointer');
+          pillGroup.addEventListener('click', () => {
+            state.selection = { type: 'edge-ho', index: i, targetIndex: k };
+            state.activeStep = 3;
+            renderAll();
+          });
+
+          const rect = document.createElementNS(ns, 'rect');
+          rect.setAttribute('x', midX - 28);
+          rect.setAttribute('y', midY - 10);
+          rect.setAttribute('width', 56);
+          rect.setAttribute('height', 20);
+          rect.setAttribute('rx', 6);
+          rect.setAttribute('fill', w >= 0 ? '#ecfdf5' : '#fff1f2');
+          rect.setAttribute('stroke', isSelected ? '#0f172a' : (w >= 0 ? '#34d399' : '#fb7185'));
+          rect.setAttribute('stroke-width', isSelected ? '2' : '1.2');
+          pillGroup.appendChild(rect);
+
+          const txt = document.createElementNS(ns, 'text');
+          txt.setAttribute('x', midX);
+          txt.setAttribute('y', midY + 3.5);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('class', `font-mono-code text-[10px] font-bold ${w >= 0 ? 'fill-emerald-800' : 'fill-rose-800'}`);
+          txt.textContent = `w=${fmtSigned(w, 2)}`;
+          pillGroup.appendChild(txt);
+
+          svg.appendChild(pillGroup);
+        }
+      }
+
+      // 3. Draw Input Nodes (x1..x9 / p1..p9)
+      inputCoords.forEach((pt, j) => {
+        const val = state.pixels[j];
+        const isSelected = state.selection.type === 'input' && state.selection.index === j;
+
+        const g = document.createElementNS(ns, 'g');
+        g.setAttribute('class', 'net-node svg-input-node');
+        g.dataset.idx = j;
+
+        // Label on left: x1 (p1)
+        const lbl = document.createElementNS(ns, 'text');
+        lbl.setAttribute('x', pt.x - 24);
+        lbl.setAttribute('y', pt.y + 4);
+        lbl.setAttribute('text-anchor', 'end');
+        lbl.setAttribute('class', 'font-mono-code text-[10.5px] font-semibold fill-slate-500');
+        lbl.textContent = `x${j + 1} (p${j + 1})`;
+        g.appendChild(lbl);
+
+        const circle = document.createElementNS(ns, 'circle');
+        circle.setAttribute('cx', pt.x);
+        circle.setAttribute('cy', pt.y);
+        circle.setAttribute('r', 16);
+        circle.setAttribute('fill', val === 1 ? '#4f46e5' : '#ffffff');
+        circle.setAttribute('stroke', isSelected ? '#f59e0b' : (val === 1 ? '#312e81' : '#cbd5e1'));
+        circle.setAttribute('stroke-width', isSelected ? '3.5' : '2');
+        g.appendChild(circle);
+
+        const txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', pt.x);
+        txt.setAttribute('y', pt.y + 4);
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('class', `font-mono-code text-xs font-bold ${val === 1 ? 'fill-white' : 'fill-slate-700'}`);
+        txt.textContent = val;
+        g.appendChild(txt);
+
+        g.addEventListener('click', () => {
+          state.selection = { type: 'input', index: j, targetIndex: 0 };
+          state.activeStep = 1;
+          renderAll();
+        });
+        g.addEventListener('mouseenter', () => {
+          state.hoveredPixel = j;
+          highlightHoveredPixel();
+        });
+        g.addEventListener('mouseleave', () => {
+          state.hoveredPixel = null;
+          highlightHoveredPixel();
+        });
+
+        svg.appendChild(g);
+      });
+
+      // 4. Draw Hidden Neurons (h1, h2, h3)
+      hiddenCoords.forEach((pt, i) => {
+        const hNode = fwd.hidden[i];
+        const isSelected = state.selection.type === 'hidden' && state.selection.index === i;
+
+        const g = document.createElementNS(ns, 'g');
+        g.setAttribute('class', 'net-node');
+
+        const circle = document.createElementNS(ns, 'circle');
+        circle.setAttribute('cx', pt.x);
+        circle.setAttribute('cy', pt.y);
+        circle.setAttribute('r', 30);
+        circle.setAttribute('fill', hNode.isActive ? '#ecfdf5' : '#f1f5f9');
+        circle.setAttribute('stroke', isSelected ? '#4f46e5' : (hNode.isActive ? '#10b981' : '#94a3b8'));
+        circle.setAttribute('stroke-width', isSelected ? '4' : '2.5');
+        g.appendChild(circle);
+
+        const title = document.createElementNS(ns, 'text');
+        title.setAttribute('x', pt.x);
+        title.setAttribute('y', pt.y - 8);
+        title.setAttribute('text-anchor', 'middle');
+        title.setAttribute('class', 'text-[10px] font-bold fill-slate-500');
+        title.textContent = `h${i + 1} (ReLU)`;
+        g.appendChild(title);
+
+        const valTxt = document.createElementNS(ns, 'text');
+        valTxt.setAttribute('x', pt.x);
+        valTxt.setAttribute('y', pt.y + 11);
+        valTxt.setAttribute('text-anchor', 'middle');
+        valTxt.setAttribute('class', `font-mono-code text-sm font-extrabold ${hNode.isActive ? 'fill-emerald-700' : 'fill-slate-500'}`);
+        valTxt.textContent = fmt(hNode.a, 2);
+        g.appendChild(valTxt);
+
+        // Bias and y = wx + b badge underneath hidden neuron
+        const biasTxt = document.createElementNS(ns, 'text');
+        biasTxt.setAttribute('x', pt.x);
+        biasTxt.setAttribute('y', pt.y + 44);
+        biasTxt.setAttribute('text-anchor', 'middle');
+        biasTxt.setAttribute('class', 'font-mono-code text-[10px] font-semibold fill-slate-600');
+        biasTxt.textContent = `b${i + 1}=${fmtSigned(hNode.bias, 2)} | y=${fmt(hNode.y, 2)}`;
+        g.appendChild(biasTxt);
+
+        g.addEventListener('click', () => {
+          state.selection = { type: 'hidden', index: i, targetIndex: 0 };
+          state.activeStep = 2;
+          renderAll();
+        });
+
+        svg.appendChild(g);
+      });
+
+      // 5. Draw Output Neurons (Out +, Out -)
+      outputCoords.forEach((pt, k) => {
+        const oNode = fwd.outputs[k];
+        const prob = fwd.softmax.probs[k];
+        const isPlus = k === 0;
+        const isSelected = state.selection.type === 'output' && state.selection.index === k;
+        const isWinner = fwd.predictedClass === k;
+
+        const g = document.createElementNS(ns, 'g');
+        g.setAttribute('class', 'net-node');
+
+        const circle = document.createElementNS(ns, 'circle');
+        circle.setAttribute('cx', pt.x);
+        circle.setAttribute('cy', pt.y);
+        circle.setAttribute('r', 35);
+        circle.setAttribute('fill', isPlus ? '#eef2ff' : '#fffbeb');
+        circle.setAttribute('stroke', isSelected ? '#0f172a' : (isPlus ? '#4f46e5' : '#d97706'));
+        circle.setAttribute('stroke-width', isSelected ? '4.5' : (isWinner ? '3.5' : '2'));
+        g.appendChild(circle);
+
+        const title = document.createElementNS(ns, 'text');
+        title.setAttribute('x', pt.x);
+        title.setAttribute('y', pt.y - 11);
+        title.setAttribute('text-anchor', 'middle');
+        title.setAttribute('class', `text-[11px] font-extrabold ${isPlus ? 'fill-indigo-700' : 'fill-amber-700'}`);
+        title.textContent = isPlus ? 'Out (+)' : 'Out (-)';
+        g.appendChild(title);
+
+        const scoreTxt = document.createElementNS(ns, 'text');
+        scoreTxt.setAttribute('x', pt.x);
+        scoreTxt.setAttribute('y', pt.y + 6);
+        scoreTxt.setAttribute('text-anchor', 'middle');
+        scoreTxt.setAttribute('class', 'font-mono-code text-xs font-bold fill-slate-800');
+        scoreTxt.textContent = `y=${fmt(oNode.y, 2)}`;
+        g.appendChild(scoreTxt);
+
+        const probTxt = document.createElementNS(ns, 'text');
+        probTxt.setAttribute('x', pt.x);
+        probTxt.setAttribute('y', pt.y + 21);
+        probTxt.setAttribute('text-anchor', 'middle');
+        probTxt.setAttribute('class', `font-mono-code text-[11px] font-extrabold ${isPlus ? 'fill-indigo-600' : 'fill-amber-600'}`);
+        probTxt.textContent = `${(prob * 100).toFixed(1)}%`;
+        g.appendChild(probTxt);
+
+        // Bias & incoming weights summary to the right of output neuron
+        const rightLbl = document.createElementNS(ns, 'text');
+        rightLbl.setAttribute('x', pt.x + 42);
+        rightLbl.setAttribute('y', pt.y - 10);
+        rightLbl.setAttribute('class', 'font-mono-code text-[10px] font-bold fill-slate-700');
+        rightLbl.textContent = `bias b = ${fmtSigned(oNode.bias, 2)}`;
+        g.appendChild(rightLbl);
+
+        const weightsSummary = document.createElementNS(ns, 'text');
+        weightsSummary.setAttribute('x', pt.x + 42);
+        weightsSummary.setAttribute('y', pt.y + 4);
+        weightsSummary.setAttribute('class', 'font-mono-code text-[9.5px] font-semibold fill-slate-500');
+        weightsSummary.textContent = `w=[${oNode.terms.map(t => fmtSigned(t.w, 1)).join(', ')}]`;
+        g.appendChild(weightsSummary);
+
+        if (isWinner) {
+          const winLbl = document.createElementNS(ns, 'text');
+          winLbl.setAttribute('x', pt.x + 42);
+          winLbl.setAttribute('y', pt.y + 19);
+          winLbl.setAttribute('class', 'text-[10px] font-extrabold fill-emerald-600');
+          winLbl.textContent = '★ PREDICTED';
+          g.appendChild(winLbl);
+        }
+
+        g.addEventListener('click', () => {
+          state.selection = { type: 'output', index: k, targetIndex: 0 };
+          state.activeStep = 3;
+          renderAll();
+        });
+
+        svg.appendChild(g);
+      });
+    }
+
+    function renderOutputWeightsCards(fwd) {
+      const container = document.getElementById('output-weights-cards');
+      container.innerHTML = fwd.outputs.map((o, k) => {
+        const isPlus = k === 0;
+        const prob = fwd.softmax.probs[k];
+        return `
+          <div class="rounded-xl border p-3 transition ${
+            isPlus ? 'bg-indigo-50/50 border-indigo-200' : 'bg-amber-50/50 border-amber-200'
+          }">
+            <div class="flex items-center justify-between mb-2">
+              <button data-card-output="${k}" class="text-xs font-extrabold flex items-center gap-1.5 hover:underline ${
+                isPlus ? 'text-indigo-800' : 'text-amber-800'
+              }">
+                <span>${o.name} Weights &amp; Bias</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 font-mono-code">
+                  y = ${fmt(o.y, 2)} → ${(prob * 100).toFixed(1)}%
+                </span>
+              </button>
+              <span class="font-mono-code text-[11px] font-bold text-slate-600">b = ${fmtSigned(o.bias, 2)}</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 font-mono-code text-[11px]">
+              ${o.terms.map((t, i) => `
+                <div class="bg-white rounded-lg border border-slate-200 p-1.5">
+                  <div class="flex items-center justify-between text-[10px] text-slate-500">
+                    <span>w${i + 1} (h${i + 1})</span>
+                    <div class="flex gap-0.5">
+                      <button data-adj-w2="${k}:${i}:-0.2" class="px-1 rounded bg-slate-100 hover:bg-rose-100 text-slate-700 font-bold" title="Decrease weight by 0.2">-</button>
+                      <button data-adj-w2="${k}:${i}:0.2" class="px-1 rounded bg-slate-100 hover:bg-emerald-100 text-slate-700 font-bold" title="Increase weight by 0.2">+</button>
+                    </div>
+                  </div>
+                  <div class="font-bold mt-0.5 ${t.w >= 0 ? 'text-emerald-700' : 'text-rose-700'}">
+                    ${fmtSigned(t.w, 2)}
+                  </div>
+                  <div class="text-[9.5px] text-slate-400">
+                    × h${i + 1}(${fmt(t.h, 2)}) = ${fmtSigned(t.prod, 2)}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Wire live +/- weight tweak buttons on Output cards
+      container.querySelectorAll('[data-adj-w2]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const [kStr, iStr, deltaStr] = btn.dataset.adjW2.split(':');
+          const k = Number(kStr);
+          const i = Number(iStr);
+          const delta = Number(deltaStr);
+          state.W2[k][i] = Number((state.W2[k][i] + delta).toFixed(2));
+          state.selection = { type: 'edge-ho', index: i, targetIndex: k };
+          state.activeStep = 3;
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll('[data-card-output]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selection = { type: 'output', index: Number(btn.dataset.cardOutput), targetIndex: 0 };
+          state.activeStep = 3;
+          renderAll();
+        });
+      });
+    }
+
+    function renderSummaryCards(fwd) {
+      const pPlus = (fwd.softmax.probs[0] * 100).toFixed(1) + '%';
+      const pMinus = (fwd.softmax.probs[1] * 100).toFixed(1) + '%';
+      const guess = fwd.predictedClass === 0 ? 'Plus (+)' : 'Minus (-)';
+      const isCorrect = fwd.predictedClass === state.trueLabel;
+
+      document.getElementById('summary-p-plus').textContent = pPlus;
+      document.getElementById('summary-p-minus').textContent = pMinus;
+
+      const guessEl = document.getElementById('summary-guess');
+      guessEl.innerHTML = `${guess} <span class="text-xs font-bold ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${isCorrect ? '✓ Right' : '✗ Wrong'}</span>`;
+
+      document.getElementById('summary-loss').textContent = fmt(fwd.loss, 3);
+      document.getElementById('step-counter').textContent = state.stepCount;
+    }
+
+    function renderMathInspector(fwd) {
+      const panel = document.getElementById('math-inspector-panel');
+      const badge = document.getElementById('inspected-badge');
+
+      // Determine which hidden or output neuron is currently focused
+      let focusedHiddenIdx = 0;
+      let focusedOutputIdx = 0;
+
+      if (state.selection.type === 'hidden') {
+        focusedHiddenIdx = state.selection.index;
+      } else if (state.selection.type === 'edge-ih') {
+        focusedHiddenIdx = state.selection.targetIndex;
+      } else if (state.selection.type === 'output') {
+        focusedOutputIdx = state.selection.index;
+      } else if (state.selection.type === 'edge-ho') {
+        focusedHiddenIdx = state.selection.index;
+        focusedOutputIdx = state.selection.targetIndex;
+      }
+
+      // Update Inspected Badge
+      const badgeLabels = {
+        'input': `Input Pixel p${state.selection.index + 1} = ${state.pixels[state.selection.index]}`,
+        'hidden': `Hidden Neuron h${focusedHiddenIdx + 1}`,
+        'output': `Output Neuron ${focusedOutputIdx === 0 ? 'Plus (+)' : 'Minus (-)'}`,
+        'edge-ih': `Weight w(p${state.selection.index + 1} → h${state.selection.targetIndex + 1})`,
+        'edge-ho': `Weight w(h${state.selection.index + 1} → ${state.selection.targetIndex === 0 ? 'Out +' : 'Out -'})`
+      };
+      badge.textContent = `Inspecting: ${badgeLabels[state.selection.type]}`;
+
+      // Highlight active step tab
+      document.querySelectorAll('.step-tab').forEach(btn => {
+        const s = Number(btn.dataset.step);
+        if (s === state.activeStep) {
+          btn.className = s === 6
+            ? 'step-tab px-2 py-2 rounded-xl text-xs font-bold border transition text-center bg-rose-600 text-white border-rose-600 shadow-xs'
+            : 'step-tab px-2 py-2 rounded-xl text-xs font-bold border transition text-center bg-indigo-600 text-white border-indigo-600 shadow-xs';
+        } else {
+          btn.className = s === 6
+            ? 'step-tab px-2 py-2 rounded-xl text-xs font-bold border transition text-center bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+            : 'step-tab px-2 py-2 rounded-xl text-xs font-bold border transition text-center bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        }
+      });
+
+      // Build detailed HTML for the selected step
+      if (state.activeStep === 1) {
+        panel.innerHTML = renderStep1InputsHTML(fwd);
+      } else if (state.activeStep === 2) {
+        panel.innerHTML = renderStep2HiddenHTML(fwd, focusedHiddenIdx);
+      } else if (state.activeStep === 3) {
+        panel.innerHTML = renderStep3OutputHTML(fwd, focusedOutputIdx);
+      } else if (state.activeStep === 4) {
+        panel.innerHTML = renderStep4SoftmaxHTML(fwd);
+      } else if (state.activeStep === 5) {
+        panel.innerHTML = renderStep5LossHTML(fwd);
+      } else if (state.activeStep === 6) {
+        panel.innerHTML = renderStep6BackpropHTML(fwd, focusedHiddenIdx, focusedOutputIdx);
+      }
+
+      // Wire up any inline selector buttons or live weight/bias sliders inside the inspector
+      panel.querySelectorAll('[data-select-hidden]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selection = { type: 'hidden', index: Number(btn.dataset.selectHidden), targetIndex: 0 };
+          renderAll();
+        });
+      });
+      panel.querySelectorAll('[data-select-output]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selection = { type: 'output', index: Number(btn.dataset.selectOutput), targetIndex: 0 };
+          renderAll();
+        });
+      });
+      panel.querySelectorAll('[data-goto-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeStep = Number(btn.dataset.gotoStep);
+          renderAll();
+        });
+      });
+      panel.querySelectorAll('[data-live-w1]').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const [iStr, jStr] = e.target.dataset.liveW1.split(':');
+          state.W1[Number(iStr)][Number(jStr)] = Number(e.target.value);
+          renderAll();
+        });
+      });
+      panel.querySelectorAll('[data-live-b1]').forEach(input => {
+        input.addEventListener('input', (e) => {
+          state.b1[Number(e.target.dataset.liveB1)] = Number(e.target.value);
+          renderAll();
+        });
+      });
+      panel.querySelectorAll('[data-live-w2]').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const [kStr, iStr] = e.target.dataset.liveW2.split(':');
+          state.W2[Number(kStr)][Number(iStr)] = Number(e.target.value);
+          renderAll();
+        });
+      });
+      panel.querySelectorAll('[data-live-b2]').forEach(input => {
+        input.addEventListener('input', (e) => {
+          state.b2[Number(e.target.dataset.liveB2)] = Number(e.target.value);
+          renderAll();
+        });
+      });
+      const inlineTrainBtn = panel.querySelector('#inline-run-backprop');
+      if (inlineTrainBtn) {
+        inlineTrainBtn.addEventListener('click', () => {
+          applySingleTrainingStep();
+          renderAll();
+        });
+      }
+    }
+
+    // --- Step 1: Flatten 3x3 -> 9 Inputs ---
+    function renderStep1InputsHTML(fwd) {
+      const rows = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8]
+      ];
+      const selIdx = state.selection.type === 'input' ? state.selection.index : 4;
+
+      return `
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-bold text-indigo-600 uppercase">Step 1 of 6 · Input Flattening</span>
+            <h3 class="text-base font-bold text-slate-900">Turning the 3×3 Image into 9 Input Numbers (<code class="font-mono-code text-indigo-600">x₁..x₉</code>)</h3>
+          </div>
+          <button data-goto-step="2" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition">
+            Next: Step 2 →
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Neural networks read a 1D list of numbers instead of a 2D picture. Row 1 becomes <code class="font-mono-code">x₁, x₂, x₃</code>, Row 2 becomes <code class="font-mono-code">x₄, x₅, x₆</code>, and Row 3 becomes <code class="font-mono-code">x₇, x₈, x₉</code>.
+        </p>
+
+        <div class="grid grid-cols-3 gap-2 max-w-[260px] mx-auto bg-slate-900 p-3 rounded-xl">
+          ${rows.flat().map(idx => `
+            <div class="rounded-lg p-2 text-center font-mono-code text-xs border ${
+              idx === selIdx
+                ? 'bg-amber-400 text-slate-950 border-amber-200 font-extrabold'
+                : (fwd.pixels[idx] === 1 ? 'bg-indigo-600 text-white border-indigo-400 font-bold' : 'bg-slate-800 text-slate-400 border-slate-700')
+            }">
+              <div class="text-[10px] opacity-80">x${idx + 1} (p${idx + 1})</div>
+              <div class="text-sm mt-0.5">${fwd.pixels[idx]}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="bg-slate-900 text-slate-100 rounded-xl p-3.5 font-mono-code text-xs space-y-2">
+          <div class="text-slate-400">// Flattened input vector x passed into Hidden Neurons h1, h2, h3:</div>
+          <div class="text-indigo-300 font-bold">
+            x = [${fwd.pixels.join(', ')}]
+          </div>
+          <div class="text-slate-300 pt-1">
+            Selected pixel <span class="text-amber-300 font-bold">x${selIdx + 1} = ${fwd.pixels[selIdx]}</span> connects to:
+          </div>
+          <div class="text-[11px] text-slate-300 space-y-0.5">
+            <div>• <strong>h1</strong> with line weight <span class="text-emerald-300">w = ${fmtSigned(state.W1[0][selIdx], 2)}</span></div>
+            <div>• <strong>h2</strong> with line weight <span class="text-emerald-300">w = ${fmtSigned(state.W1[1][selIdx], 2)}</span></div>
+            <div>• <strong>h3</strong> with line weight <span class="text-emerald-300">w = ${fmtSigned(state.W1[2][selIdx], 2)}</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Step 2: Hidden Layer Weighted Sum (y = w·x + b) + ReLU ---
+    function renderStep2HiddenHTML(fwd, hIdx) {
+      const h = fwd.hidden[hIdx];
+      const isEdgeSelected = state.selection.type === 'edge-ih' && state.selection.targetIndex === hIdx;
+      const highlightedPixel = isEdgeSelected ? state.selection.index : (fwd.pixels.findIndex(v => v === 1) !== -1 ? fwd.pixels.findIndex(v => v === 1) : 4);
+
+      return `
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-bold text-indigo-600 uppercase">Step 2 of 6 · Hidden Layer</span>
+            <h3 class="text-base font-bold text-slate-900">Formula <code class="font-mono-code text-indigo-600">y = w·x + b</code> &amp; ReLU</h3>
+          </div>
+          <button data-goto-step="3" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition">
+            Next: Step 3 →
+          </button>
+        </div>
+
+        <!-- Neuron Switcher -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500">Choose Hidden Neuron:</span>
+          ${[0, 1, 2].map(idx => `
+            <button data-select-hidden="${idx}" class="px-3 py-1 rounded-lg text-xs font-bold border transition ${
+              idx === hIdx
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }">
+              h${idx + 1} (out = ${fmt(fwd.hidden[idx].a, 2)})
+            </button>
+          `).join('')}
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Hidden neuron <strong>h${hIdx + 1}</strong> uses <code class="font-mono-code font-bold text-slate-800">y = (w₁·x₁ + w₂·x₂ + … + w₉·x₉) + b</code>. Each <code class="font-mono-code">w</code> is the number written on the line from pixel <code class="font-mono-code">x</code> to <strong>h${hIdx + 1}</strong>:
+        </p>
+
+        <!-- Interactive Live Slider for Selected Connection Weight & Bias -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <div class="flex justify-between font-bold text-indigo-950 mb-1">
+              <span>Line Weight w(x${highlightedPixel + 1} → h${hIdx + 1}):</span>
+              <span class="font-mono-code">${fmtSigned(state.W1[hIdx][highlightedPixel], 2)}</span>
+            </div>
+            <input type="range" min="-2.5" max="2.5" step="0.05" value="${state.W1[hIdx][highlightedPixel]}" data-live-w1="${hIdx}:${highlightedPixel}" class="w-full accent-indigo-600 cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between font-bold text-indigo-950 mb-1">
+              <span>Neuron Bias b${hIdx + 1}:</span>
+              <span class="font-mono-code">${fmtSigned(state.b1[hIdx], 2)}</span>
+            </div>
+            <input type="range" min="-2.5" max="2.5" step="0.05" value="${state.b1[hIdx]}" data-live-b1="${hIdx}" class="w-full accent-indigo-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Exact 9-term Multiplication Table -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+            1) Every Single <code class="font-mono-code">w · x</code> Multiplication for h${hIdx + 1}:
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 font-mono-code text-xs">
+            ${h.terms.map(t => {
+              const isHL = highlightedPixel === t.pixelIdx;
+              return `
+                <div class="p-2 rounded-lg border ${
+                  isHL
+                    ? 'bg-amber-100 border-amber-400 ring-2 ring-amber-300'
+                    : (t.x === 1 ? 'bg-white border-indigo-200' : 'bg-slate-100/70 border-slate-200 opacity-75')
+                }">
+                  <div class="flex justify-between text-[10px] text-slate-500">
+                    <span>x${t.pixelIdx + 1}=${t.x}</span>
+                    <span>w=${fmtSigned(t.w, 2)}</span>
+                  </div>
+                  <div class="font-bold mt-0.5 ${t.prod > 0 ? 'text-emerald-700' : (t.prod < 0 ? 'text-rose-700' : 'text-slate-500')}">
+                    ${fmtSigned(t.w, 2)}×${t.x} = ${fmtSigned(t.prod, 2)}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Complete Un-abbreviated y = wx + b -->
+        <div class="bg-slate-900 text-slate-100 rounded-xl p-3.5 font-mono-code text-xs space-y-2">
+          <div class="text-slate-400">// 2) Plug into y = (w₁·x₁ + … + w₉·x₉) + b${hIdx + 1}:</div>
+          <div class="leading-relaxed break-words text-slate-200">
+            y = (${h.terms.map(t => fmtSigned(t.prod, 2)).join(') + (')}) + (${fmtSigned(h.bias, 2)})
+          </div>
+          <div class="text-slate-300">
+            y = ${fmt(h.weightedSum, 2)} ${fmtSigned(h.bias, 2)} = <span class="text-amber-300 font-bold text-sm">${fmt(h.y, 3)}</span>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800 text-slate-400">// 3) Apply ReLU Activation: h${hIdx + 1} = max(0, y)</div>
+          <div class="text-sm font-bold ${h.isActive ? 'text-emerald-400' : 'text-rose-400'}">
+            h${hIdx + 1} = max(0, ${fmt(h.y, 3)}) = ${fmt(h.a, 3)}
+            <span class="text-xs font-normal text-slate-300 ml-1">
+              ${h.isActive ? '(Positive → Passes forward!)' : '(Negative → Clamped to 0!)'}
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Step 3: Output Layer Raw Scores (y = w·h + b) ---
+    function renderStep3OutputHTML(fwd, oIdx) {
+      const o = fwd.outputs[oIdx];
+      const isPlus = oIdx === 0;
+      const isEdgeSelected = state.selection.type === 'edge-ho' && state.selection.targetIndex === oIdx;
+      const highlightedHidden = isEdgeSelected ? state.selection.index : 0;
+
+      return `
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-bold text-indigo-600 uppercase">Step 3 of 6 · Output Layer</span>
+            <h3 class="text-base font-bold text-slate-900">Same Formula <code class="font-mono-code text-indigo-600">y = w·h + b</code> for Outputs</h3>
+          </div>
+          <button data-goto-step="4" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition">
+            Next: Step 4 →
+          </button>
+        </div>
+
+        <!-- Output Neuron Switcher -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500">Choose Output Neuron:</span>
+          <button data-select-output="0" class="px-3 py-1 rounded-lg text-xs font-bold border transition ${
+            oIdx === 0 ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'
+          }">
+            Out (+) · y = ${fmt(fwd.outputs[0].y, 2)}
+          </button>
+          <button data-select-output="1" class="px-3 py-1 rounded-lg text-xs font-bold border transition ${
+            oIdx === 1 ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-slate-700 border-slate-200'
+          }">
+            Out (-) · y = ${fmt(fwd.outputs[1].y, 2)}
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Output neuron <strong>${o.name}</strong> uses the <em>exact same formula</em> <code class="font-mono-code font-bold text-slate-800">y = (w₁·h₁ + w₂·h₂ + w₃·h₃) + b</code>, where <code class="font-mono-code">w₁, w₂, w₃</code> are the numbers on the lines from <strong>h1, h2, h3</strong>:
+        </p>
+
+        <!-- Interactive Live Sliders for Output Weights & Bias -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5 text-xs">
+          <div class="font-bold text-slate-700">🎛️ Try Dragging ${o.name}'s Weights &amp; Bias Live:</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${o.terms.map((t, i) => `
+              <div class="bg-white p-2 rounded-lg border ${highlightedHidden === i ? 'border-amber-400 ring-1 ring-amber-300' : 'border-slate-200'}">
+                <div class="flex justify-between font-mono-code font-bold">
+                  <span>w${i + 1} (from h${i + 1}):</span>
+                  <span class="${t.w >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${fmtSigned(t.w, 2)}</span>
+                </div>
+                <input type="range" min="-3.0" max="3.0" step="0.05" value="${t.w}" data-live-w2="${oIdx}:${i}" class="w-full accent-indigo-600 cursor-pointer mt-1" />
+              </div>
+            `).join('')}
+            <div class="bg-white p-2 rounded-lg border border-slate-200">
+              <div class="flex justify-between font-mono-code font-bold">
+                <span>Bias b (${o.name}):</span>
+                <span class="text-slate-800">${fmtSigned(o.bias, 2)}</span>
+              </div>
+              <input type="range" min="-3.0" max="3.0" step="0.05" value="${o.bias}" data-live-b2="${oIdx}" class="w-full accent-indigo-600 cursor-pointer mt-1" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Connections Breakdown -->
+        <div class="space-y-2">
+          ${o.terms.map(t => {
+            const isHL = highlightedHidden === t.hiddenIdx;
+            return `
+              <div class="p-3 rounded-xl border flex items-center justify-between font-mono-code text-xs ${
+                isHL ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-200' : 'bg-slate-50 border-slate-200'
+              }">
+                <div>
+                  <span class="font-bold text-slate-800">Line h${t.hiddenIdx + 1} → ${o.name}:</span>
+                  <span class="text-slate-500 ml-1">w=${fmtSigned(t.w, 2)} × h${t.hiddenIdx + 1}=${fmt(t.h, 2)}</span>
+                </div>
+                <div class="font-bold text-sm ${t.prod > 0 ? 'text-emerald-700' : (t.prod < 0 ? 'text-rose-700' : 'text-slate-500')}">
+                  = ${fmtSigned(t.prod, 3)}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Complete y = wx + b Equation -->
+        <div class="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono-code text-xs space-y-2">
+          <div class="text-slate-400">// Exact y = (w₁·h₁ + w₂·h₂ + w₃·h₃) + b for ${o.name}:</div>
+          <div>
+            y = (${fmtSigned(o.terms[0].w, 2)} × ${fmt(o.terms[0].h, 2)}) + (${fmtSigned(o.terms[1].w, 2)} × ${fmt(o.terms[1].h, 2)}) + (${fmtSigned(o.terms[2].w, 2)} × ${fmt(o.terms[2].h, 2)}) + (${fmtSigned(o.bias, 2)})
+          </div>
+          <div>
+            y = (${fmtSigned(o.terms[0].prod, 3)}) + (${fmtSigned(o.terms[1].prod, 3)}) + (${fmtSigned(o.terms[2].prod, 3)}) + (${fmtSigned(o.bias, 2)})
+          </div>
+          <div class="pt-2 border-t border-slate-800 text-sm font-bold ${isPlus ? 'text-indigo-300' : 'text-amber-300'}">
+            y_${isPlus ? '+' : '-'} = ${fmt(o.y, 3)}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Step 4: Softmax Probabilities ---
+    function renderStep4SoftmaxHTML(fwd) {
+      const yPlus = fwd.outputs[0].y;
+      const yMinus = fwd.outputs[1].y;
+      const pPlus = fwd.softmax.probs[0];
+      const pMinus = fwd.softmax.probs[1];
+
+      // Display clean e^y values (clamped display if huge)
+      const ePlusStr = Math.abs(yPlus) < 20 ? fmt(Math.exp(yPlus), 3) : `e^(${fmt(yPlus, 2)})`;
+      const eMinusStr = Math.abs(yMinus) < 20 ? fmt(Math.exp(yMinus), 3) : `e^(${fmt(yMinus, 2)})`;
+      const sumStr = (Math.abs(yPlus) < 20 && Math.abs(yMinus) < 20)
+        ? fmt(Math.exp(yPlus) + Math.exp(yMinus), 3)
+        : `${ePlusStr} + ${eMinusStr}`;
+
+      return `
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-bold text-indigo-600 uppercase">Step 4 of 6 · Softmax</span>
+            <h3 class="text-base font-bold text-slate-900">Turning <code class="font-mono-code text-indigo-600">y</code> Scores into Percentages (0%–100%)</h3>
+          </div>
+          <button data-goto-step="5" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition">
+            Next: Step 5 →
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Raw <code class="font-mono-code">y</code> scores from <code class="font-mono-code">y = w·h + b</code> can be negative or greater than 1. <strong>Softmax</strong> raises <code class="font-mono-code">e ≈ 2.718</code> to each <code class="font-mono-code">y</code> so both numbers become positive, then divides by their sum so they add up to <strong>1.00 (100%)</strong>:
+        </p>
+
+        <div class="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono-code text-xs space-y-2.5">
+          <div class="text-slate-400">// 1) Exponentiate both y scores:</div>
+          <div>e^(y_+) = e^(${fmt(yPlus, 3)}) = <span class="text-indigo-300 font-bold">${ePlusStr}</span></div>
+          <div>e^(y_-) = e^(${fmt(yMinus, 3)}) = <span class="text-amber-300 font-bold">${eMinusStr}</span></div>
+          <div class="text-slate-300">Sum = ${ePlusStr} + ${eMinusStr} = <span class="text-white font-bold">${sumStr}</span></div>
+
+          <div class="pt-2 border-t border-slate-800 text-slate-400">// 2) Divide each by the total sum:</div>
+          <div class="text-indigo-300 font-bold">
+            P(+) = ${ePlusStr} / ${sumStr} = ${fmt(pPlus, 4)} (${(pPlus * 100).toFixed(1)}%)
+          </div>
+          <div class="text-amber-300 font-bold">
+            P(-) = ${eMinusStr} / ${sumStr} = ${fmt(pMinus, 4)} (${(pMinus * 100).toFixed(1)}%)
+          </div>
+        </div>
+
+        <!-- Visual Probability Bar -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-indigo-700">Plus (+): ${(pPlus * 100).toFixed(1)}%</span>
+            <span class="text-amber-700">Minus (-): ${(pMinus * 100).toFixed(1)}%</span>
+          </div>
+          <div class="w-full h-4 rounded-full overflow-hidden flex bg-slate-200">
+            <div style="width: ${(pPlus * 100).toFixed(1)}%" class="bg-indigo-600 transition-all duration-300"></div>
+            <div style="width: ${(pMinus * 100).toFixed(1)}%" class="bg-amber-500 transition-all duration-300"></div>
+          </div>
+          <div class="text-xs text-slate-600 pt-1">
+            <strong>Final Decision (argmax):</strong> Since <strong>${pPlus >= pMinus ? 'Plus (+)' : 'Minus (-)'}</strong> has the higher probability, the network predicts <strong>${pPlus >= pMinus ? 'Plus (+)' : 'Minus (-)'}</strong>.
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Step 5: Cross-Entropy Loss ---
+    function renderStep5LossHTML(fwd) {
+      const t0 = fwd.target[0];
+      const t1 = fwd.target[1];
+      const p0 = fwd.softmax.probs[0];
+      const p1 = fwd.softmax.probs[1];
+      const pTrue = state.trueLabel === 0 ? p0 : p1;
+      const trueName = state.trueLabel === 0 ? 'Plus (+)' : 'Minus (-)';
+
+      return `
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-bold text-indigo-600 uppercase">Step 5 of 6 · Loss Function</span>
+            <h3 class="text-base font-bold text-slate-900">Calculating Cross-Entropy Loss (How Wrong Are We?)</h3>
+          </div>
+          <button data-goto-step="6" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 transition">
+            Next: Step 6 (Backprop) →
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed">
+          The true label is set to <strong>${trueName}</strong>, so the target probabilities are <code class="font-mono-code font-bold">target_+ = ${t0}</code> and <code class="font-mono-code font-bold">target_- = ${t1}</code>. Cross-Entropy checks how much probability the model gave to the <em>correct</em> answer:
+        </p>
+
+        <div class="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono-code text-xs space-y-2.5">
+          <div class="text-slate-400">// Full Cross-Entropy Formula:</div>
+          <div>Loss = -( target_+ · ln(p_+) + target_- · ln(p_-) )</div>
+          <div class="text-slate-300">
+            Loss = -( ${t0} · ln(${fmt(p0, 4)}) + ${t1} · ln(${fmt(p1, 4)}) )
+          </div>
+          <div class="text-slate-400">// The 0 term disappears, leaving only the true class:</div>
+          <div>
+            Loss = -ln(${fmt(pTrue, 4)})
+          </div>
+          <div class="pt-2 border-t border-slate-800 text-base font-extrabold text-rose-400">
+            Loss = ${fmt(fwd.loss, 4)}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="font-bold text-emerald-800">Confident &amp; Right</div>
+            <div class="font-mono-code text-emerald-700 mt-0.5">p=0.99 → Loss 0.01</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="font-bold text-amber-800">50/50 Guess</div>
+            <div class="font-mono-code text-amber-700 mt-0.5">p=0.50 → Loss 0.69</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="font-bold text-rose-800">Confident &amp; Wrong</div>
+            <div class="font-mono-code text-rose-700 mt-0.5">p=0.05 → Loss 3.00</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Step 6: Backpropagation & Weight Updates ---
+    function renderStep6BackpropHTML(fwd, hIdx, oIdx) {
+      const grads = computeGradients(fwd, state.trueLabel);
+      const lr = state.lr;
+
+      // Output edge gradient & update preview for (hIdx -> oIdx)
+      const wOutOld = state.W2[oIdx][hIdx];
+      const gradOutW = grads.dW2[oIdx][hIdx];
+      const wOutNewPreview = wOutOld - lr * gradOutW;
+
+      // Hidden edge gradient & update preview for (active pixel -> hIdx)
+      const activePxIdx = state.selection.type === 'edge-ih'
+        ? state.selection.index
+        : (fwd.pixels.findIndex(v => v === 1) !== -1 ? fwd.pixels.findIndex(v => v === 1) : 4);
+      const wHidOld = state.W1[hIdx][activePxIdx];
+      const gradHidW = grads.dW1[hIdx][activePxIdx];
+      const wHidNewPreview = wHidOld - lr * gradHidW;
+
+      const lastSnap = state.lastBackprop;
+
+      return `
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-bold text-rose-600 uppercase">Step 6 of 6 · Backpropagation</span>
+            <h3 class="text-base font-bold text-slate-900">How Gradients Flow Backward &amp; Nudge Line Weights</h3>
+          </div>
+          <button id="inline-run-backprop" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition shadow-xs">
+            ⚡ Apply Update Now
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Backpropagation starts at the output error (<code class="font-mono-code font-bold">∂L/∂y = p - target</code>) and works backward using the chain rule to see whether nudging each <code class="font-mono-code">w</code> and <code class="font-mono-code">b</code> in <code class="font-mono-code">y = w·x + b</code> reduces the loss:
+        </p>
+
+        <!-- Part A: Output Layer Error & Weight Update -->
+        <div class="bg-slate-900 text-slate-100 rounded-xl p-3.5 font-mono-code text-xs space-y-2">
+          <div class="text-rose-300 font-bold">// A. Output Layer Gradient (Out ${oIdx === 0 ? '+' : '-'}):</div>
+          <div>
+            Output error δ_out = p - target = ${fmt(grads.p[oIdx], 3)} - ${grads.target[oIdx]} = <span class="text-amber-300 font-bold">${fmtSigned(grads.dy2[oIdx], 3)}</span>
+          </div>
+          <div class="text-slate-300">
+            Gradient for line weight w(h${hIdx + 1} → Out ${oIdx === 0 ? '+' : '-'}):
+          </div>
+          <div>
+            ∂L/∂w = δ_out · h${hIdx + 1} = (${fmtSigned(grads.dy2[oIdx], 3)}) · (${fmt(fwd.hidden[hIdx].a, 3)}) = <span class="text-rose-300 font-bold">${fmtSigned(gradOutW, 4)}</span>
+          </div>
+          <div class="pt-1.5 border-t border-slate-800 text-emerald-300">
+            w_new = w_old - η · (∂L/∂w) = ${fmtSigned(wOutOld, 3)} - ${fmt(lr, 2)}·(${fmtSigned(gradOutW, 4)}) = <span class="font-bold text-white">${fmtSigned(wOutNewPreview, 3)}</span>
+          </div>
+        </div>
+
+        <!-- Part B: Hidden Layer Chain Rule & Weight Update -->
+        <div class="bg-slate-900 text-slate-100 rounded-xl p-3.5 font-mono-code text-xs space-y-2">
+          <div class="text-indigo-300 font-bold">// B. Hidden Layer Chain Rule (h${hIdx + 1} ← x${activePxIdx + 1}):</div>
+          <div>
+            1) Blame reaching h${hIdx + 1}: ∂L/∂h = Σ(w_out · δ_out) = <span class="text-amber-300">${fmtSigned(grads.dh1[hIdx], 3)}</span>
+          </div>
+          <div>
+            2) Pass through ReLU (y=${fmt(fwd.hidden[hIdx].y, 2)}): δ_h${hIdx + 1} = <span class="text-amber-300 font-bold">${fmtSigned(grads.dy1[hIdx], 3)}</span>
+            ${fwd.hidden[hIdx].y <= 0 ? '<span class="text-slate-400">(0 because ReLU was off!)</span>' : ''}
+          </div>
+          <div>
+            3) Line weight gradient for x${activePxIdx + 1} (val=${fwd.pixels[activePxIdx]}):
+            ∂L/∂w = (${fmtSigned(grads.dy1[hIdx], 3)}) · ${fwd.pixels[activePxIdx]} = <span class="text-rose-300 font-bold">${fmtSigned(gradHidW, 4)}</span>
+          </div>
+          <div class="pt-1.5 border-t border-slate-800 text-emerald-300">
+            w_new = ${fmtSigned(wHidOld, 3)} - ${fmt(lr, 2)}·(${fmtSigned(gradHidW, 4)}) = <span class="font-bold text-white">${fmtSigned(wHidNewPreview, 3)}</span>
+          </div>
+        </div>
+
+        ${lastSnap ? `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-950">
+            <div class="font-bold flex items-center justify-between">
+              <span>✓ Last Applied Update (Step #${lastSnap.stepNumber})</span>
+              <span class="font-mono-code">η = ${fmt(lastSnap.lr, 2)}</span>
+            </div>
+            <div class="mt-1 font-mono-code text-[11px] text-emerald-800">
+              Output biases b2: [${lastSnap.oldb2.map(v => fmtSigned(v, 2)).join(', ')}] → [${lastSnap.newb2.map(v => fmtSigned(v, 2)).join(', ')}]
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderLossChart() {
+      const canvas = document.getElementById('loss-chart');
+      const emptyMsg = document.getElementById('loss-chart-empty');
+      const ctx = canvas.getContext('2d');
+
+      // Handle high-DPI canvas sizing dynamically
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = (rect.width - 16) * dpr;
+      canvas.height = (rect.height - 16) * dpr;
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width - 16;
+      const h = rect.height - 16;
+      ctx.clearRect(0, 0, w, h);
+
+      if (state.lossHistory.length === 0) {
+        emptyMsg.style.display = 'flex';
+        return;
+      }
+      emptyMsg.style.display = 'none';
+
+      const maxLoss = Math.max(2.0, ...state.lossHistory);
+      const pts = state.lossHistory;
+
+      // Subtle horizontal gridlines
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      [0.25, 0.5, 0.75].forEach(frac => {
+        const y = h * frac;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      });
+
+      // Loss Line
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+
+      pts.forEach((lossVal, idx) => {
+        const x = pts.length === 1 ? w / 2 : (idx / (pts.length - 1)) * (w - 16) + 8;
+        const y = h - 8 - (Math.min(lossVal, maxLoss) / maxLoss) * (h - 16);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Latest Point Dot
+      const lastX = pts.length === 1 ? w / 2 : w - 8;
+      const lastVal = pts[pts.length - 1];
+      const lastY = h - 8 - (Math.min(lastVal, maxLoss) / maxLoss) * (h - 16);
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath();
+      ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Label latest loss
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.fillText(`Loss: ${fmt(lastVal, 3)}`, Math.max(8, lastX - 75), Math.max(14, lastY - 8));
+    }
+
+    function renderAll() {
+      const fwd = forwardPass(state.pixels);
+      renderPixelGridAndStrip();
+      renderNetworkSVG(fwd);
+      renderOutputWeightsCards(fwd);
+      renderSummaryCards(fwd);
+      renderMathInspector(fwd);
+      renderLossChart();
+    }
+
+    // --- 7. Event Listeners ---
+    document.addEventListener('DOMContentLoaded', () => {
+      // Start with trained weights first so user immediately sees meaningful vertical/horizontal detectors,
+      // and can click "Reset Random Weights" anytime to watch learning from scratch!
+      initPretrainedWeights();
+
+      // Toggle showing all 27 Input->Hidden line weights vs focused neuron
+      const toggleWeightsBtn = document.getElementById('btn-toggle-all-weights');
+      toggleWeightsBtn.addEventListener('click', () => {
+        state.showAllInputWeights = !state.showAllInputWeights;
+        toggleWeightsBtn.textContent = state.showAllInputWeights
+          ? '🏷️ Line Weights: Showing All 33 Lines (Click to Focus)'
+          : '🏷️ Line Weights: Focused Neuron (Click to Show All 33)';
+        renderAll();
+      });
+
+      // Pattern Presets
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          if (p === 'plus') {
+            state.pixels = [0, 1, 0, 1, 1, 1, 0, 1, 0];
+            state.trueLabel = 0;
+          } else if (p === 'minus') {
+            state.pixels = [0, 0, 0, 1, 1, 1, 0, 0, 0];
+            state.trueLabel = 1;
+          } else if (p === 'noisy-plus') {
+            state.pixels = [1, 1, 0, 1, 1, 1, 0, 1, 0];
+            state.trueLabel = 0;
+          } else if (p === 'clear') {
+            state.pixels = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+          }
+          renderAll();
+        });
+      });
+
+      // True Label Buttons
+      document.getElementById('label-plus').addEventListener('click', () => {
+        state.trueLabel = 0;
+        renderAll();
+      });
+      document.getElementById('label-minus').addEventListener('click', () => {
+        state.trueLabel = 1;
+        renderAll();
+      });
+
+      // Global Weight & Training Buttons
+      document.getElementById('btn-random').addEventListener('click', () => {
+        initRandomWeights();
+        renderAll();
+      });
+      document.getElementById('btn-pretrained').addEventListener('click', () => {
+        initPretrainedWeights();
+        renderAll();
+      });
+      document.getElementById('btn-step-backprop').addEventListener('click', () => {
+        applySingleTrainingStep();
+        state.activeStep = 6;
+        const panel = document.getElementById('math-inspector-panel');
+        panel.classList.remove('backprop-flash');
+        void panel.offsetWidth;
+        panel.classList.add('backprop-flash');
+        renderAll();
+      });
+      document.getElementById('btn-train-100').addEventListener('click', () => {
+        trainBatch100();
+        renderAll();
+      });
+
+      // Learning Rate Slider
+      const lrSlider = document.getElementById('lr-slider');
+      lrSlider.addEventListener('input', (e) => {
+        state.lr = Number(e.target.value);
+        document.getElementById('lr-value').textContent = fmt(state.lr, 2);
+        renderAll();
+      });
+
+      // Step Tabs
+      document.querySelectorAll('.step-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeStep = Number(btn.dataset.step);
+          renderAll();
+        });
+      });
+
+      // Redraw chart on window resize
+      window.addEventListener('resize', renderLossChart);
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python Funksiyalari — Interaktiv O'quv Qo'llanmasi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- O'qish Jarayoni Indikatori -->
+  <div id="scrollProgressContainer">
+    <div id="scrollProgressBar"></div>
+  </div>
+
+  <!-- Yuqori Navigatsiya -->
+  <header class="header">
+    <div class="header-inner container">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-title">Python <span class="highlight">Functions</span></span>
+          <span class="logo-badge">Masterclass</span>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="#intro" class="nav-link active">Asoslar</a>
+        <a href="#builtin-custom" class="nav-link">Turlari</a>
+        <a href="#params-args" class="nav-link">Parametrlar</a>
+        <a href="#return-values" class="nav-link">Return</a>
+        <a href="#special-args" class="nav-link">Standart & Kalit</a>
+        <a href="#best-practices" class="nav-link">Qoidalar</a>
+        <a href="#lab-section" class="nav-link highlight-link">
+          <span class="pulse-dot"></span> Amaliyot (6 Masala)
+        </a>
+        <a href="#quiz-section" class="nav-link quiz-link">Test</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#lab-section" class="btn btn-sm btn-primary">Laboratoriya</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Asosiy Konteyner -->
+  <main class="main-content">
+
+    <!-- HERO SECTION -->
+    <section id="intro" class="hero-section container">
+      <div class="hero-badge animate-fade">
+        <span class="badge-icon">🐍</span> Python For Everybody — 4-Bob
+      </div>
+      <h1 class="hero-title animate-slide">
+        Python Funksiyalari: <span class="gradient-text">Chuqur va Vizual</span> Tushunish
+      </h1>
+      <p class="hero-desc animate-slide delay-1">
+        Dasturlashdagi eng muhim tamoyil: <strong>"Kodni bir marta yoz, ming marta qayta ishlat" (Store and Reuse)</strong>. 
+        Ushbu interaktiv platforma orqali siz funksiyalarning ichki ishlash mexanizmini bosqichma-bosqich o'rganasiz, 
+        kodlarni to'g'ridan-to'g'ri brauzerda ishga tushirasiz va taqdimotdagi 6 ta amaliy masalani to'liq bajarasiz.
+      </p>
+
+      <!-- Tezkor Metrikalar -->
+      <div class="stats-grid animate-slide delay-2">
+        <div class="stat-card">
+          <div class="stat-num">8</div>
+          <div class="stat-label">Asosiy Nazariy Mavzu</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">10+</div>
+          <div class="stat-label">Interaktiv Kod & Konsol</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">6</div>
+          <div class="stat-label">Amaliy Test Sinovlari</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">O'zbek Tilida To'liq</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1-BO'LIM: STORE AND REUSE -->
+    <section class="section container">
+      <div class="section-header">
+        <div class="section-tag">1-Mavzu</div>
+        <h2 class="section-title">Funksiya Nima? "Saqlash va Qayta Ishlatish" (Store & Reuse)</h2>
+        <p class="section-subtitle">
+          Bir xil kodni qayta-qayta yozmaslik uchun biz uni biror nom ostida xotiraga "saqlab" qo'yamiz va kerakli paytda chaqiramiz.
+        </p>
+      </div>
+
+      <div class="card-grid-2">
+        <!-- Nazariya & Tushuntirish -->
+        <div class="theory-card">
+          <div class="concept-badge">💡 Asosiy Konsept</div>
+          <h3 class="theory-title">Funksiya — bu kichik mustaqil dasturcha</h3>
+          <p class="theory-text">
+            Pythonda <strong>funksiya (function)</strong> — bu ma'lum bir vazifani bajarish uchun mo'ljallangan, 
+            nomlangan va qayta ishlatilishi mumkin bo'lgan buyruqlar to'plamidir.
+          </p>
+
+          <div class="feature-box">
+            <div class="feature-icon">📦</div>
+            <div>
+              <strong>1. Saqlash (Store / Definition):</strong>
+              <p>Biz <code>def</code> kalit so'zi orqali funksiya yaratamiz va uni xotiraga kiritamiz. Bu vaqtda kod <em>bajarilmaydi</em>, faqat eslab qolinadi.</p>
+            </div>
+          </div>
+
+          <div class="feature-box">
+            <div class="feature-icon">🚀</div>
+            <div>
+              <strong>2. Qayta ishlatish (Reuse / Call / Invoke):</strong>
+              <p>Funksiya nomini qavslar <code>()</code> bilan yozganimizda, Python o'sha saqlangan kodlar blokiga sakraydi, uni bajaradi va keyin o'z joyiga qaytib keladi.</p>
+            </div>
+          </div>
+
+          <div class="alert-info">
+            <strong>Eslab qoling:</strong> Funksiyani qavslarsiz chaqirib bo'lmaydi! <code>thing</code> shunchaki funksiyaning o'zini bildiradi, <code>thing()</code> esa uni <strong>ishga tushiradi</strong>.
+          </div>
+        </div>
+
+        <!-- Kod va Interaktiv Terminal -->
+        <div class="code-interactive-card">
+          <div class="card-header">
+            <span class="file-name">misol_1_thing.py</span>
+            <span class="badge-tag">Taqdimotdan 1-misol</span>
+          </div>
+
+          <!-- Kod Bloki -->
+          <div class="code-wrapper" id="code-thing">
+            <pre><code class="python"><span class="line" data-line="1"><span class="keyword">def</span> <span class="function">thing</span>():</span>
+<span class="line" data-line="2">    <span class="builtin">print</span>(<span class="string">'Hello'</span>)</span>
+<span class="line" data-line="3">    <span class="builtin">print</span>(<span class="string">'Fun'</span>)</span>
+<span class="line" data-line="4"></span>
+<span class="line" data-line="5"><span class="function">thing</span>()</span>
+<span class="line" data-line="6"><span class="builtin">print</span>(<span class="string">'Zip'</span>)</span>
+<span class="line" data-line="7"><span class="function">thing</span>()</span></code></pre>
+          </div>
+
+          <!-- Qatorma-qator Tahlil Accordion -->
+          <div class="explanation-box">
+            <div class="explanation-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              Qatorma-qator Tahlil (Line-by-line):
+            </div>
+            <ul class="line-list">
+              <li><span class="line-tag">1-qator:</span> <code>def thing():</code> — Python xotirasida <code>thing</code> nomli yangi funksiya ta'riflanadi (hali ishga tushmaydi).</li>
+              <li><span class="line-tag">2-3-qator:</span> Funksiyaning ichki tanasi (body). Bular faqat funksiya chaqirilganda ekranga 'Hello' va 'Fun' chiqaradi.</li>
+              <li><span class="line-tag">5-qator:</span> <code>thing()</code> — 1-marta chaqiruv! Dastur 2-3 qatorlarga o'tadi va Hello, Fun chiqaradi.</li>
+              <li><span class="line-tag">6-qator:</span> <code>print('Zip')</code> — Asosiy dastur davom etadi va 'Zip' so'zini chiqaradi.</li>
+              <li><span class="line-tag">7-qator:</span> <code>thing()</code> — 2-marta chaqiruv! Kod yana qayta ishlatiladi va Hello, Fun chiqaradi.</li>
+            </ul>
+          </div>
+
+          <!-- Ishga tushirish qismi -->
+          <div class="action-footer">
+            <button class="btn btn-primary run-btn" onclick="runSimulatedCode('code-thing-terminal', ['Hello', 'Fun', 'Zip', 'Hello', 'Fun'])">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Ishga tushirish (Run)
+            </button>
+            <span class="run-hint">Kodni bajarib, konsol chiqishini ko'ring</span>
+          </div>
+
+          <!-- Terminal Chiqishi -->
+          <div class="terminal-box" id="code-thing-terminal">
+            <div class="terminal-bar">
+              <span class="t-dot red"></span><span class="t-dot yellow"></span><span class="t-dot green"></span>
+              <span class="t-title">Terminal / Bash Konsoli</span>
+            </div>
+            <div class="terminal-body">
+              <div class="terminal-prompt">$ python3 misol_1_thing.py</div>
+              <div class="terminal-content placeholder-text">Natijani ko'rish uchun "Ishga tushirish" tugmasini bosing...</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 2-BO'LIM: BUILT-IN VA CUSTOM FUNKSIYALAR -->
+    <section id="builtin-custom" class="section container">
+      <div class="section-header">
+        <div class="section-tag">2-Mavzu</div>
+        <h2 class="section-title">Ichki (Built-in) va Foydalanuvchi (Custom) Funksiyalari</h2>
+        <p class="section-subtitle">
+          Pythonda funksiyalar ikkiga bo'linadi: til yaratuvchilari tomonidan tayyor yozilganlar va biz o'zimiz yaratadiganlar.
+        </p>
+      </div>
+
+      <div class="card-grid-2">
+        <!-- Built-in Funksiyalar kartasi -->
+        <div class="feature-card">
+          <div class="type-header">
+            <div class="type-icon blue-icon">⚙️</div>
+            <div>
+              <h3>1. Ichki (Built-in) Funksiyalar</h3>
+              <p class="type-sub">Python bilan tayyor keladi, ularni e'lon qilish shart emas</p>
+            </div>
+          </div>
+          <p class="theory-text">
+            Bular Guido van Rossum va Python jamoasi tomonidan oldindan yozib qo'yilgan. Siz ularni xohlagan paytda nomini yozib chaqirishingiz mumkin.
+          </p>
+
+          <div class="chips-container">
+            <span class="chip"><code>print()</code></span>
+            <span class="chip"><code>input()</code></span>
+            <span class="chip"><code>type()</code></span>
+            <span class="chip"><code>float()</code></span>
+            <span class="chip"><code>int()</code></span>
+            <span class="chip"><code>max()</code></span>
+            <span class="chip"><code>min()</code></span>
+            <span class="chip"><code>len()</code></span>
+          </div>
+
+          <div class="interactive-demo-block">
+            <div class="card-header">
+              <span class="file-name">builtin_max_min.py</span>
+              <span class="badge-tag">Taqdimotdagi max() & min()</span>
+            </div>
+            <div class="code-wrapper">
+              <pre><code class="python"><span class="line"><span class="comment"># Matndagi eng katta va eng kichik belgilarni topish</span></span>
+<span class="line">big = <span class="builtin">max</span>(<span class="string">'Hello world'</span>)</span>
+<span class="line"><span class="builtin">print</span>(<span class="string">"Eng kattasi:"</span>, big)</span>
+<span class="line"></span>
+<span class="line">tiny = <span class="builtin">min</span>(<span class="string">'Hello world'</span>)</span>
+<span class="line"><span class="builtin">print</span>(<span class="string">"Eng kichigi:"</span>, <span class="builtin">repr</span>(tiny))</span></code></pre>
+            </div>
+
+            <div class="action-footer">
+              <button class="btn btn-secondary run-btn" onclick="runSimulatedCode('terminal-builtin', ['Eng kattasi: w', 'Eng kichigi: \' \'  # (bo\'shliq eng kichik ASCII belgi)'])">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Tekshirish
+              </button>
+            </div>
+
+            <div class="terminal-box" id="terminal-builtin">
+              <div class="terminal-bar">
+                <span class="t-dot red"></span><span class="t-dot yellow"></span><span class="t-dot green"></span>
+                <span class="t-title">Natija</span>
+              </div>
+              <div class="terminal-body">
+                <div class="terminal-content placeholder-text">Natija bu yerda paydo bo'ladi...</div>
+              </div>
+            </div>
+
+            <div class="note-box">
+              <strong>Eslatma:</strong> <code>max('Hello world')</code> natijasi <code>'w'</code> bo'ladi, chunki alifbo tartibida (ASCII) <code>'w'</code> eng oxirida turadi. <code>min()</code> esa probel (bo'shliq) belgisini beradi.
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Funksiyalar kartasi -->
+        <div class="feature-card">
+          <div class="type-header">
+            <div class="type-icon green-icon">🛠️</div>
+            <div>
+              <h3>2. O'zimiz Yaratadigan (Custom) Funksiyalar</h3>
+              <p class="type-sub">O'z ehtiyojimiz uchun <code>def</code> bilan yaratamiz</p>
+            </div>
+          </div>
+          <p class="theory-text">
+            Biz o'zimiz yaratgan funksiyalar nomini <strong>"yangi kalit so'z"</strong> deb qarashimiz kerak. Shu sababli boshqa o'zgaruvchilarga bu nomni berishdan saqlanish zarur!
+          </p>
+
+          <div class="visual-box">
+            <h4 class="visual-title">Funksiya — "Qora Quti" (Black Box) modeli</h4>
+            <div class="black-box-diagram">
+              <div class="bb-node input-node">
+                <span class="node-title">Argument (Kiruvchi)</span>
+                <code>'Hello world'</code>
+              </div>
+              <div class="bb-arrow">➔</div>
+              <div class="bb-node box-node">
+                <span class="node-title">Funksiya (Tana)</span>
+                <code>max(...)</code>
+                <span class="bb-sub">Ichki hisob-kitob</span>
+              </div>
+              <div class="bb-arrow">➔</div>
+              <div class="bb-node output-node">
+                <span class="node-title">Natija (Chiquvchi)</span>
+                <code>'w'</code>
+              </div>
+            </div>
+            <p class="diagram-caption">
+              Siz funksiyaga ma'lumot (argument) berasiz, u o'z ichida hisoblaydi va yakuniy natijani (return) beradi.
+            </p>
+          </div>
+
+          <div class="danger-box">
+            <strong>⚠️ Xavfli xato:</strong> Hech qachon o'zgaruvchingizni <code>max = 10</code> yoki <code>print = "Salom"</code> deb nomlamang! Bu holda Pythonning ichki funksiyasi ustiga yozilib (overwrite) qolib, dasturda xatolik yuz beradi.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-BO'LIM: DEF VA IJRO KETMA-KETLIGI -->
+    <section class="section container">
+      <div class="section-header">
+        <div class="section-tag">3-Mavzu</div>
+        <h2 class="section-title">Funksiyani E'lon Qilish (<code>def</code>) va Kodning Ijro Ketma-ketligi</h2>
+        <p class="section-subtitle">
+          Python interpretatori kodni qatorma-qator o'qiydi. Lekin <code>def</code> ga yetganda nima sodir bo'ladi?
+        </p>
+      </div>
+
+      <div class="card-grid-2">
+        <!-- Dastur kod kartasi -->
+        <div class="code-interactive-card">
+          <div class="card-header">
+            <span class="file-name">lyrics_execution_flow.py</span>
+            <span class="badge-tag">Taqdimotdagi print_lyrics()</span>
+          </div>
+
+          <div class="code-wrapper" id="code-lyrics">
+            <pre><code class="python"><span class="line" data-line="1">x = <span class="number">5</span></span>
+<span class="line" data-line="2"><span class="builtin">print</span>(<span class="string">'Hello'</span>)</span>
+<span class="line" data-line="3"></span>
+<span class="line" data-line="4"><span class="keyword">def</span> <span class="function">print_lyrics</span>():</span>
+<span class="line" data-line="5">    <span class="builtin">print</span>(<span class="string">"I'm a lumberjack, and I'm okay."</span>)</span>
+<span class="line" data-line="6">    <span class="builtin">print</span>(<span class="string">'I sleep all night and I work all day.'</span>)</span>
+<span class="line" data-line="7"></span>
+<span class="line" data-line="8"><span class="builtin">print</span>(<span class="string">'Yo'</span>)</span>
+<span class="line" data-line="9"><span class="function">print_lyrics</span>()</span>
+<span class="line" data-line="10">x = x + <span class="number">2</span></span>
+<span class="line" data-line="11"><span class="builtin">print</span>(x)</span></code></pre>
+          </div>
+
+          <!-- Qatorma-qator Izoh -->
+          <div class="explanation-box">
+            <div class="explanation-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              Interpretator Harakatlari (Bosqichma-bosqich):
+            </div>
+            <ul class="line-list">
+              <li><span class="line-tag">1-2 qator:</span> <code>x = 5</code> o'zgaruvchisi yaratiladi, ekranga <strong>Hello</strong> chiqadi.</li>
+              <li><span class="line-tag">4-6 qator:</span> <code>def print_lyrics():</code> ko'rilganda, Python faqat funksiyani ro'yxatga oladi va <strong>5-6 qatorlarni tashlab o'tadi</strong>!</li>
+              <li><span class="line-tag">8 qator:</span> Ekranga <strong>Yo</strong> chiqadi.</li>
+              <li><span class="line-tag">9 qator:</span> <code>print_lyrics()</code> chaqiriladi! Python orqaga — 5 va 6-qatorlarga sakraydi va qo'shiq matnini chop etadi.</li>
+              <li><span class="line-tag">10-11 qator:</span> Funksiyadan qaytib, <code>x = 5 + 2 = 7</code> hisoblanadi va <strong>7</strong> chop etiladi.</li>
+            </ul>
+          </div>
+
+          <div class="action-footer">
+            <button class="btn btn-primary run-btn" onclick="runSimulatedCode('terminal-lyrics', ['Hello', 'Yo', 'I\'m a lumberjack, and I\'m okay.', 'I sleep all night and I work all day.', '7'])">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Ijro Oqimini Ko'rish (Run)
+            </button>
+          </div>
+
+          <div class="terminal-box" id="terminal-lyrics">
+            <div class="terminal-bar">
+              <span class="t-dot red"></span><span class="t-dot yellow"></span><span class="t-dot green"></span>
+              <span class="t-title">Konsol Natijasi</span>
+            </div>
+            <div class="terminal-body">
+              <div class="terminal-content placeholder-text">Natijani ko'rish uchun "Run" tugmasini bosing...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ijro Oqimi Vizualizatsiyasi -->
+        <div class="flow-card">
+          <h3 class="theory-title">Nazorat Oqimi Qanday Sakraydi? (Control Flow)</h3>
+          <p class="theory-text">
+            Yangi boshlovchilar tez-tez adashib, 4-qatorga kelganda funksiya o'z-o'zidan ishlaydi deb o'ylashadi. 
+            Quyidagi oqim sxemasiga qarang:
+          </p>
+
+          <div class="flow-steps">
+            <div class="flow-step">
+              <div class="step-num">1</div>
+              <div class="step-info">
+                <strong>Boshlanishi:</strong>
+                <p>1-qator va 2-qator (Hello chop etiladi)</p>
+              </div>
+            </div>
+            <div class="flow-arrow-down">↓ Sakrash (4-6 qatorlar o'qiladi, lekin bajarilmaydi)</div>
+            <div class="flow-step">
+              <div class="step-num">2</div>
+              <div class="step-info">
+                <strong>8-qatorga o'tish:</strong>
+                <p>To'g'ridan-to'g'ri 'Yo' chop etiladi</p>
+              </div>
+            </div>
+            <div class="flow-arrow-down">↓ Funksiya chaqiruvi (9-qator: print_lyrics())</div>
+            <div class="flow-step highlight-step">
+              <div class="step-num">3</div>
+              <div class="step-info">
+                <strong>Funksiya Tanasi bajariladi:</strong>
+                <p>5-6 qatorlar bajariladi ("I'm a lumberjack...")</p>
+              </div>
+            </div>
+            <div class="flow-arrow-down">↓ Chiqish va qaytish</div>
+            <div class="flow-step">
+              <div class="step-num">4</div>
+              <div class="step-info">
+                <strong>Yakunlash:</strong>
+                <p>10-11 qatorlar (x = 7 chiqariladi)</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="rule-box">
+            <strong>Sintaksis Qoidasi:</strong>
+            <code>def</code> dan keyingi barcha qatorlar <strong>4 ta bo'shliq (Indentation)</strong> bilan surilishi shart. Bo'shliqsiz yozilgan birinchi qatordan boshlab funksiya tanasi tugagan hisoblanadi.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-BO'LIM: PARAMETRLAR VA ARGUMENTLAR -->
+    <section id="params-args" class="section container">
+      <div class="section-header">
+        <div class="section-tag">4-Mavzu</div>
+        <h2 class="section-title">Parametrlar va Argumentlar (O'rtasidagi Farq)</h2>
+        <p class="section-subtitle">
+          Ko'pchilik dasturchilar ularni chalkashtirib yuborishadi. Aslida ularning farqi juda oddiy va mantiqiy!
+        </p>
+      </div>
+
+      <!-- Solishtirma kartalar -->
+      <div class="card-grid-2">
+        <div class="comparison-card param-side">
+          <div class="comp-badge">Funksiya e'lonida</div>
+          <h3>Parametr (Parameter)</h3>
+          <p class="theory-text">
+            Funksiya <code>def</code> bilan yaratilayotganda qavs ichiga yoziladigan <strong>o'zgaruvchidir</strong>. 
+            Bu tashqaridan keladigan qiymatni ushlab oluvchi <strong>"tutqich" (handle)</strong> hisoblanadi.
+          </p>
+          <div class="code-snippet-small">
+            <code>def greet(<span class="hl-param">lang</span>):  # lang — PARAMETR</code>
+          </div>
+        </div>
+
+        <div class="comparison-card arg-side">
+          <div class="comp-badge">Funksiya chaqiruvida</div>
+          <h3>Argument (Argument)</h3>
+          <p class="theory-text">
+            Funksiya chaqirilayotganda unga qavs ichida beriladigan <strong>haqiqiy qiymat yoki ma'lumotdir</strong>. 
+            U parametrga yuklanadi.
+          </p>
+          <div class="code-snippet-small">
+            <code>greet(<span class="hl-arg">'es'</span>)         # 'es' — ARGUMENT</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interaktiv greet(lang) misoli -->
+      <div class="card-full mt-4">
+        <div class="card-grid-2">
+          <div class="code-interactive-card">
+            <div class="card-header">
+              <span class="file-name">greet_lang.py</span>
+              <span class="badge-tag">Taqdimotdagi greet(lang)</span>
+            </div>
+
+            <div class="code-wrapper" id="code-greet">
+              <pre><code class="python"><span class="line" data-line="1"><span class="keyword">def</span> <span class="function">greet</span>(lang):</span>
+<span class="line" data-line="2">    <span class="keyword">if</span> lang == <span class="string">'es'</span>:</span>
+<span class="line" data-line="3">        <span class="builtin">print</span>(<span class="string">'Hola'</span>)</span>
+<span class="line" data-line="4">    <span class="keyword">elif</span> lang == <span class="string">'fr'</span>:</span>
+<span class="line" data-line="5">        <span class="builtin">print</span>(<span class="string">'Bonjour'</span>)</span>
+<span class="line" data-line="6">    <span class="keyword">else</span>:</span>
+<span class="line" data-line="7">        <span class="builtin">print</span>(<span class="string">'Hello'</span>)</span>
+<span class="line" data-line="8"></span>
+<span class="line" data-line="9"><span class="function">greet</span>(<span class="string">'en'</span>)</span>
+<span class="line" data-line="10"><span class="function">greet</span>(<span class="string">'es'</span>)</span>
+<span class="line" data-line="11"><span class="function">greet</span>(<span class="string">'fr'</span>)</span></code></pre>
+            </div>
+
+            <!-- Qatorma-qator Tahlil -->
+            <div class="explanation-box">
+              <div class="explanation-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                Qatorma-qator Tahlil:
+              </div>
+              <ul class="line-list">
+                <li><span class="line-tag">1-qator:</span> <code>def greet(lang):</code> — <code>lang</code> nomli parametr qabul qiluvchi funksiya yaratildi.</li>
+                <li><span class="line-tag">2-7 qator:</span> Agar <code>lang == 'es'</code> bo'lsa 'Hola', <code>'fr'</code> bo'lsa 'Bonjour', aks holda 'Hello' chop etiladi.</li>
+                <li><span class="line-tag">9-qator:</span> <code>greet('en')</code> — Argument: 'en'. 'else' shartiga tushadi va <strong>Hello</strong> chiqadi.</li>
+                <li><span class="line-tag">10-qator:</span> <code>greet('es')</code> — Argument: 'es'. 2-qatordagi shart bajarilib <strong>Hola</strong> chiqadi.</li>
+                <li><span class="line-tag">11-qator:</span> <code>greet('fr')</code> — Argument: 'fr'. 4-qatordagi shart bajarilib <strong>Bonjour</strong> chiqadi.</li>
+              </ul>
+            </div>
+
+            <div class="action-footer">
+              <button class="btn btn-primary run-btn" onclick="runSimulatedCode('terminal-greet', ['Hello', 'Hola', 'Bonjour'])">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Ishga tushirish (Run)
+              </button>
+            </div>
+
+            <div class="terminal-box" id="terminal-greet">
+              <div class="terminal-bar">
+                <span class="t-dot red"></span><span class="t-dot yellow"></span><span class="t-dot green"></span>
+                <span class="t-title">Konsol Natijasi</span>
+              </div>
+              <div class="terminal-body">
+                <div class="terminal-content placeholder-text">Natija bu yerda chiqadi...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bir nechta parametrlar misoli (addtwo) -->
+          <div class="code-interactive-card">
+            <div class="card-header">
+              <span class="file-name">addtwo.py</span>
+              <span class="badge-tag">Bir Nechta Parametrlar</span>
+            </div>
+
+            <div class="code-wrapper" id="code-addtwo">
+              <pre><code class="python"><span class="line" data-line="1"><span class="comment"># Ikkita parametr qabul qiluvchi funksiya</span></span>
+<span class="line" data-line="2"><span class="keyword">def</span> <span class="function">addtwo</span>(a, b):</span>
+<span class="line" data-line="3">    added = a + b</span>
+<span class="line" data-line="4">    <span class="keyword">return</span> added</span>
+<span class="line" data-line="5"></span>
+<span class="line" data-line="6">x = <span class="function">addtwo</span>(<span class="number">3</span>, <span class="number">5</span>)</span>
+<span class="line" data-line="7"><span class="builtin">print</span>(<span class="string">"Natija:"</span>, x)</span></code></pre>
+            </div>
+
+            <div class="explanation-box">
+              <div class="explanation-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                Parametrlar va Argumentlar mosligi:
+              </div>
+              <ul class="line-list">
+                <li><span class="line-tag">2-qator:</span> Funksiyada 2 ta parametr bor: <code>a</code> va <code>b</code>.</li>
+                <li><span class="line-tag">6-qator:</span> Chaqirilganda mos ravishda ikkita argument beriladi: <code>3</code> (a ga o'tadi) va <code>5</code> (b ga o'tadi). Tartib juda muhim!</li>
+                <li><span class="line-tag">3-4 qator:</span> <code>added = 3 + 5 = 8</code> hisoblanadi va <code>return</code> orqali qaytariladi.</li>
+                <li><span class="line-tag">7-qator:</span> Natija ekranga chop etiladi.</li>
+              </ul>
+            </div>
+
+            <div class="action-footer">
+              <button class="btn btn-primary run-btn" onclick="runSimulatedCode('terminal-addtwo', ['Natija: 8'])">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Ishga tushirish (Run)
+              </button>
+            </div>
+
+            <div class="terminal-box" id="terminal-addtwo">
+              <div class="terminal-bar">
+                <span class="t-dot red"></span><span class="t-dot yellow"></span><span class="t-dot green"></span>
+                <span class="t-title">Konsol Natijasi</span>
+              </div>
+              <div class="terminal-body">
+                <div class="terminal-content placeholder-text">Natija bu yerda chiqadi...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-BO'LIM: RETURN QIYMATI VA FRUITFUL VS VOID -->
+    <section id="return-values" class="section container">
+      <div class="section-header">
+        <div class="section-tag">5-Mavzu</div>
+        <h2 class="section-title"><code>return</code> Qiymatlari: Fruitful (Natijali) va Void (Bo'sh) Funksiyalar</h2>
+        <p class="section-subtitle">
+          Funksiya shunchaki ekranga matn chiqarishi mumkin yoki qiymat hisoblab uni dasturga qaytarib berishi mumkin.
+        </p>
+      </div>
+
+      <div class="card-grid-2">
+        <!-- Return nazariyasi -->
+        <div class="theory-card">
+          <div class="concept-badge">⚡ Eng Muhim Farq</div>
+          <h3 class="theory-title"><code>print()</code> va <code>return</code> orasidagi tub farq</h3>
+          <p class="theory-text">
+            Yangi boshlovchilar tez-tez: <em>"Funksiya ichida <code>print()</code> qilsam kifoya emasmi, <code>return</code> nega kerak?"</em> deb so'rashadi.
+          </p>
+
+          <div class="feature-box">
+            <div class="feature-icon">📺</div>
+            <div>
+              <strong>print() — bu ko'rgazma (Monitor):</strong>
+              <p>Faqat foydalanuvchining ko'ziga ekranda matn ko'rsatadi. Dastur u natijadan keyingi hisob-kitoblarda foydalana olmaydi!</p>
+            </div>
+          </div>
+
+          <div class="feature-box">
+            <div class="feature-icon">🎁</div>
+            <div>
+              <strong>return — bu haqiqiy natija (Meva):</strong>
+              <p>Funksiyani darhol yakunlaydi va hisoblangan qiymatni chaqirgan joyga yuboradi. Siz uni o'zgaruvchiga saqlashingiz yoki boshqa amallarda ishlatishingiz mumkin.</p>
+            </div>
+          </div>
+
+          <div class="type-compare-grid mt-4">
+            <div class="type-pill fruitful">
+              <strong>Fruitful (Natijali):</strong>
+              <p><code>return qiymat</code> ishlatadi. Qandaydir haqiqiy ma'lumot qaytaradi.</p>
+            </div>
+            <div class="type-pill void">
+              <strong>Void (Natijasiz):</strong>
+              <p><code>return</code> yo'q yoki shunchaki ish bajaradi. Pythonda bunday funksiya avtomatik <code>None</code> qaytaradi.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Return misoli: greet() with return -->
+        <div class="code-interactive-card">
+          <div class="card-header">
+            <span class="file-name">greet_return.py</span>
+            <span class="badge-tag">Taqdimotdagi Fruitful Greet</span>
+          </div>
+
+          <div class="code-wrapper" id="code-greet-return">
+            <pre><code class="python"><span class="line" data-line="1"><span class="keyword">def</span> <span class="function">greet</span>(lang):</span>
+<span class="line" data-line="2">    <span class="keyword">if</span> lang == <span class="string">'es'</span>:</span>
+<span class="line" data-line="3">        <span class="keyword">return</span> <span class="string">'Hola'</span></span>
+<span class="line" data-line="4">    <span class="keyword">elif</span> lang == <span class="string">'fr'</span>:</span>
+<span class="line" data-line="5">        <span class="keyword">return</span> <span class="string">'Bonjour'</span></span>
+<span class="line" data-line="6">    <span class="keyword">else</span>:</span>
+<span class="line" data-line="7">        <span class="keyword">return</span> <span class="string">'Hello'</span></span>
+<span class="line" data-line="8"></span>
+<span class="line" data-line="9"><span class="builtin">print</span>(<span class="function">greet</span>(<span class="string">'en'</span>), <span class="string">'Glenn'</span>)</span>
+<span class="line" data-line="10"><span class="builtin">print</span>(<span class="function">greet</span>(<span class="string">'es'</span>), <span class="string">'Sally'</span>)</span>
+<span class="line" data-line="11"><span class="builtin">print</span>(<span class="function">greet</span>(<span class="string">'fr'</span>), <span class="string">'Michael'</span>)</span></code></pre>
+          </div>
+
+          <div class="explanation-box">
+            <div class="explanation-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Qatorma-qator Tahlil:
+            </div>
+            <ul class="line-list">
+              <li><span class="line-tag">3, 5, 7 qatorlar:</span> Funksiya ekranga hech narsa chiqarmaydi, balki so'zni <code>return</code> orqali qaytaradi.</li>
+              <li><span class="line-tag">9-qator:</span> <code>greet('en')</code> ifodasi <code>'Hello'</code> ga aylanadi. Shunda <code>print('Hello', 'Glenn')</code> ishlaydi.</li>
+              <li><span class="line-tag">10-qator:</span> <code>greet('es')</code> -> <code>'Hola'</code> qaytaradi. Natija: <code>Hola Sally</code>.</li>
+              <li><span class="line-tag">11-qator:</span> <code>greet('fr')</code> -> <code>'Bonjour'</code> qaytaradi. Natija: <code>Bonjour Michael</code>.</li>
+            </ul>
+          </div>
+
+          <div class="action-footer">
+            <button class="btn btn-primary run-btn" onclick="runSimulatedCode('terminal-greet-return', ['Hello Glenn', 'Hola Sally', 'Bonjour Michael'])">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Ishga tushirish (Run)
+            </button>
+          </div>
+
+          <div class="terminal-box" id="terminal-greet-return">
+            <div class="terminal-bar">
+              <span class="t-dot red"></span><span class="t-dot yellow"></span><span class="t-dot green"></span>
+              <span class="t-title">Konsol Natijasi</span>
+            </div>
+            <div class="terminal-body">
+              <div class="terminal-content placeholder-text">Natija bu yerda chiqadi...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6-BO'LIM: STANDART (DEFAULT) VA KALIT SO'ZLI (KEYWORD) ARGUMENTLAR -->
+    <section id="special-args" class="section container">
+      <div class="section-header">
+        <div class="section-tag">6-Mavzu</div>
+        <h2 class="section-title">Standart (Default) va Kalit So'zli (Keyword) Argumentlar</h2>
+        <p class="section-subtitle">
+          Python funksiyalari argumentlarni yanada qulay va xatosiz uzatish uchun maxsus imkoniyatlarga ega.
+        </p>
+      </div>
+
+      <div class="card-grid-2">
+        <!-- Default Arguments -->
+        <div class="code-interactive-card">
+          <div class="card-header">
+            <span class="file-name">default_args.py</span>
+            <span class="badge-tag">Standart (Default) Qiymat</span>
+          </div>
+
+          <div class="code-wrapper" id="code-default">
+            <pre><code class="python"><span class="line" data-line="1"><span class="comment"># b=2 ko'rinishida standart qiymat berilgan</span></span>
+<span class="line" data-line="2"><span class="keyword">def</span> <span class="function">topower</span>(a, b=<span class="number">2</span>):</span>
+<span class="line" data-line="3">    result = a ** b</span>
+<span class="line" data-line="4">    <span class="keyword">return</span> result</span>
+<span class="line" data-line="5"></span>
+<span class="line" data-line="6"><span class="comment"># 1-holat: b berilmadi (avtomatik b=2 olinadi)</span></span>
+<span class="line" data-line="7">x = <span class="function">topower</span>(<span class="number">3</span>)</span>
+<span class="line" data-line="8"><span class="builtin">print</span>(<span class="string">"3 ning kvadrati:"</span>, x)</span>
+<span class="line" data-line="9"></span>
+<span class="line" data-line="10"><span class="comment"># 2-holat: b ga 3 berildi</span></span>
+<span class="line" data-line="11">y = <span class="function">topower</span>(<span class="number">2</span>, <span class="number">3</span>)</span>
+<span class="line" data-line="12"><span class="builtin">print</span>(<span class="string">"2 ning kubi:"</span>, y)</span></code></pre>
+          </div>
+
+          <div class="explanation-box">
+            <div class="explanation-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+              Tushuntirish:
+            </div>
+            <ul class="line-list">
+              <li>Agar foydalanuvchi chaqirish paytida <code>b</code> argumentini bermasa, avtomatik ravishda <code>b=2</code> deb hisoblanadi.</li>
+              <li><code>topower(3)</code> -> 3 ning 2-darajasi = <strong>9</strong>.</li>
+              <li>Agar <code>topower(2, 3)</code> deb ikkinchi qiymat berilsa, standart qiymat o'rniga berilgan son olinadi: 2 ning 3-darajasi = <strong>8</strong>.</li>
+              <li><strong>Oltin qoida:</strong> Standart qiymatga ega parametrlar har doim oddiy parametrlardan <strong>keyin</strong> yozilishi shart (masalan, <code>def f(a, b=2)</code> to'g'ri, lekin <code>def f(a=2, b)</code> xato!).</li>
+            </ul>
+          </div>
+
+          <div class="action-footer">
+            <button class="btn btn-primary run-btn" onclick="runSimulatedCode('terminal-default', ['3 ning kvadrati: 9', '2 ning kubi: 8'])">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Ishga tushirish (Run)
+            </button>
+          </div>
+
+          <div class="terminal-box" id="terminal-default">
+            <div class="terminal-bar">
+              <span class="t-dot red"></span><span class="t-dot yellow"></span><span class="t-dot green"></span>
+              <span class="t-title">Konsol Natijasi</span>
+            </div>
+            <div class="terminal-body">
+              <div class="terminal-content placeholder-text">Natija bu yerda chiqadi...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keyword Arguments -->
+        <div class="code-interactive-card">
+          <div class="card-header">
+            <span class="file-name">keyword_args.py</span>
+            <span class="badge-tag">Kalit So'zli (Keyword) Argumentlar</span>
+          </div>
+
+          <div class="code-wrapper" id="code-keyword">
+            <pre><code class="python"><span class="line" data-line="1"><span class="keyword">def</span> <span class="function">myname</span>(name, surname):</span>
+<span class="line" data-line="2">    result = name + <span class="string">' '</span> + surname</span>
+<span class="line" data-line="3">    <span class="keyword">return</span> result</span>
+<span class="line" data-line="4"></span>
+<span class="line" data-line="5"><span class="comment"># Tartibni o'zgartirib, nom bilan uzatish</span></span>
+<span class="line" data-line="6">x = <span class="function">myname</span>(surname=<span class="string">'Bond'</span>, name=<span class="string">'James'</span>)</span>
+<span class="line" data-line="7"><span class="builtin">print</span>(x)</span>
+<span class="line" data-line="8"></span>
+<span class="line" data-line="9"><span class="comment"># Odatiy ketma-ketlikda nom bilan uzatish</span></span>
+<span class="line" data-line="10">y = <span class="function">myname</span>(name=<span class="string">'James'</span>, surname=<span class="string">'Bond'</span>)</span>
+<span class="line" data-line="11"><span class="builtin">print</span>(y)</span></code></pre>
+          </div>
+
+          <div class="explanation-box">
+            <div class="explanation-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              Tushuntirish:
+            </div>
+            <ul class="line-list">
+              <li>Oddiy chaqiriqda argumentlar joylashuv tartibiga (positional) qaraydi.</li>
+              <li>Ammo parametr nomini ko'rsatib (<code>surname='Bond'</code>, <code>name='James'</code>) chaqirsak, tartibning mutlaqo ahamiyati qolmaydi!</li>
+              <li>Python parametr nomi orqali har bir qiymatni o'z o'rniga to'g'ri joylashtiradi.</li>
+              <li>Ikkala holatda ham natija bir xil: <strong>James Bond</strong> chiqadi.</li>
+            </ul>
+          </div>
+
+          <div class="action-footer">
+            <button class="btn btn-primary run-btn" onclick="runSimulatedCode('terminal-keyword', ['James Bond', 'James Bond'])">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Ishga tushirish (Run)
+            </button>
+          </div>
+
+          <div class="terminal-box" id="terminal-keyword">
+            <div class="terminal-bar">
+              <span class="t-dot red"></span><span class="t-dot yellow"></span><span class="t-dot green"></span>
+              <span class="t-title">Konsol Natijasi</span>
+            </div>
+            <div class="terminal-body">
+              <div class="terminal-content placeholder-text">Natija bu yerda chiqadi...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-BO'LIM: TO FUNCTION OR NOT TO FUNCTION (QOIDALAR) -->
+    <section id="best-practices" class="section container">
+      <div class="section-header">
+        <div class="section-tag">7-Mavzu</div>
+        <h2 class="section-title">Funksiyalardan Foydalanishning 4 Oltin Qoidasi</h2>
+        <p class="section-subtitle">
+          "Qachon funksiya yozishim kerak va qachon shart emas?" degan savolga professional dasturchilarning javobi:
+        </p>
+      </div>
+
+      <div class="rules-grid">
+        <div class="rule-card">
+          <div class="rule-icon">📖</div>
+          <h3>1. Kodni "Xatboshilar" (Paragraphs)ga ajrating</h3>
+          <p>Kitob o'qiyotganda matn xatboshilarga bo'lingani kabi, kodingizni ham mustaqil fikr va vazifalarga bo'ling hamda ularga tushunarli <strong>aniq nom bering</strong>.</p>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-icon">🔁</div>
+          <h3>2. DRY (Don't Repeat Yourself) — Takrorlamang!</h3>
+          <p>Agar bir xil kodni 2 yoki undan ko'p marta nusxalab (copy-paste) ishlatayotgan bo'lsangiz, demak uni zudlik bilan funksiyaga aylantirish vaqti kelgan!</p>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-icon">🧩</div>
+          <h3>3. Katta masalani bo'laklang (Divide & Conquer)</h3>
+          <p>Agar funksiya juda uzun (50+ qator) bo'lib ketayotgan bo'lsa, uni kichikroq mantiqiy funksiyalarga bo'ling. Har bir funksiya faqat <strong>bitta ishni</strong> a'lo darajada bajarsin.</p>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-icon">📚</div>
+          <h3>4. O'z kutubxonangizni yarating</h3>
+          <p>Doim kerak bo'ladigan hisob-kitoblar (masalan: geometriya, matn tozalash, valyuta konvertori) uchun shaxsiy funksiyalar to'plamini yarating va do'stlaringiz bilan ulashing.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8-BO'LIM: INTERAKTIV AMALIYOT LABORATORIYASI (6 TA MASALA) -->
+    <section id="lab-section" class="section container lab-wrapper">
+      <div class="section-header">
+        <div class="section-tag highlight-tag">8-Mavzu • Faol Mustahkamlash</div>
+        <h2 class="section-title">Interaktiv Laboratoriya (Taqdimotdagi 6 Masala)</h2>
+        <p class="section-subtitle">
+          Taqdimot oxiridagi barcha amaliy topshiriqlarni quyidagi interaktiv muhitda bajaring, 
+          turli qiymatlar kiritib tekshiring va rasmiy yechim kodlarini ko'ring!
+        </p>
+      </div>
+
+      <!-- Tab Buttons for 6 Exercises -->
+      <div class="lab-tabs">
+        <button class="lab-tab active" onclick="switchLabTab(1)">1. To'rtburchak Perimetri</button>
+        <button class="lab-tab" onclick="switchLabTab(2)">2. To'rtburchak Yuzi</button>
+        <button class="lab-tab" onclick="switchLabTab(3)">3. Juft / Toq Son</button>
+        <button class="lab-tab" onclick="switchLabTab(4)">4. 3 Ta Sonning Kattasi</button>
+        <button class="lab-tab" onclick="switchLabTab(5)">5. Faktorial Hisoblash</button>
+        <button class="lab-tab" onclick="switchLabTab(6)">6. Fibonachchi Ketma-ketligi</button>
+      </div>
+
+      <!-- LAB 1: RECTANGLE PERIMETER -->
+      <div class="lab-content-pane active" id="lab-pane-1">
+        <div class="lab-pane-inner">
+          <div class="lab-desc-side">
+            <div class="exercise-badge">1-Masala</div>
+            <h3>To'g'ri to'rtburchak perimetrini hisoblash funksiyasi</h3>
+            <p><strong>Vazifa:</strong> To'g'ri to'rtburchakning ikkita tomoni <code>a</code> va <code>b</code> ni qabul qilib, uning perimetrini hisoblab qaytaruvchi <code>rectangle_perimeter(a, b)</code> funksiyasini tuzing.</p>
+            <div class="formula-box">
+              <strong>Matematik formula:</strong> <code>P = 2 * (a + b)</code>
+            </div>
+
+            <!-- Interaktiv Sinov Qismi -->
+            <div class="interactive-tester">
+              <h4>🎯 Jonli Sinov (Qiymatlarni kiriting):</h4>
+              <div class="input-row">
+                <div class="input-group">
+                  <label for="p1-a">Tomon a:</label>
+                  <input type="number" id="p1-a" value="5" min="0" step="any">
+                </div>
+                <div class="input-group">
+                  <label for="p1-b">Tomon b:</label>
+                  <input type="number" id="p1-b" value="7" min="0" step="any">
+                </div>
+              </div>
+              <button class="btn btn-primary mt-2" onclick="testPerimeter()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Funksiyani Sinash
+              </button>
+              <div class="test-result-box" id="result-p1">
+                <span class="status-badge ready">Sinashga tayyor</span>
+                <div class="calc-output">Hisoblash tugmasini bosing</div>
+              </div>
+            </div>
+
+            <!-- Avtomatlashtirilgan Test Keyslar -->
+            <div class="automated-tests">
+              <h4>Avtomatik Test Sinovlari:</h4>
+              <div class="test-suite">
+                <div class="test-case" id="tc1-1">
+                  <span class="tc-name">Test 1: rectangle_perimeter(5, 7) == 24</span>
+                  <span class="tc-status pending">Kutilmoqda</span>
+                </div>
+                <div class="test-case" id="tc1-2">
+                  <span class="tc-name">Test 2: rectangle_perimeter(10, 20) == 60</span>
+                  <span class="tc-status pending">Kutilmoqda</span>
+                </div>
+                <div class="test-case" id="tc1-3">
+                  <span class="tc-name">Test 3: rectangle_perimeter(3.5, 2.5) == 12.0</span>
+                  <span class="tc-status pending">Kutilmoqda</span>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm mt-2" onclick="runAutomatedPerimeterTests()">Barcha Testlarni Ishga Tushirish</button>
+            </div>
+          </div>
+
+          <!-- Yechim kodi va tushuntirish -->
+          <div class="lab-solution-side">
+            <div class="card-header">
+              <span class="file-name">solution_perimeter.py</span>
+              <span class="badge-tag solution-tag">Tavsiya Etilgan Yechim</span>
+            </div>
+            <div class="code-wrapper">
+              <pre><code class="python"><span class="line"><span class="keyword">def</span> <span class="function">rectangle_perimeter</span>(a, b):</span>
+<span class="line">    <span class="comment"># Formulani hisoblaymiz</span></span>
+<span class="line">    perimeter = <span class="number">2</span> * (a + b)</span>
+<span class="line">    <span class="keyword">return</span> perimeter</span>
+<span class="line"></span>
+<span class="line"><span class="comment"># Funksiyani chaqirib tekshirish:</span></span>
+<span class="line">p1 = <span class="function">rectangle_perimeter</span>(<span class="number">5</span>, <span class="number">7</span>)</span>
+<span class="line"><span class="builtin">print</span>(<span class="string">"Perimetr:"</span>, p1)  <span class="comment"># 24</span></span></code></pre>
+            </div>
+            <div class="explanation-box">
+              <div class="explanation-title">💡 Yechim mantig'i:</div>
+              <p>Funksiya ikkita parametr oladi: <code>a</code> va <code>b</code>. So'ngra ularni qo'shib 2 ga ko'paytiradi va hosil bo'lgan natijani <code>return</code> orqali chaqiruvchiga yuboradi.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 2: RECTANGLE AREA -->
+      <div class="lab-content-pane" id="lab-pane-2">
+        <div class="lab-pane-inner">
+          <div class="lab-desc-side">
+            <div class="exercise-badge">2-Masala</div>
+            <h3>To'g'ri to'rtburchak yuzini hisoblash funksiyasi</h3>
+            <p><strong>Vazifa:</strong> To'g'ri to'rtburchakning tomonlari <code>a</code> va <code>b</code> berilganda uning yuzini hisoblab beruvchi <code>rectangle_area(a, b)</code> funksiyasini yozing.</p>
+            <div class="formula-box">
+              <strong>Matematik formula:</strong> <code>S = a * b</code>
+            </div>
+
+            <!-- Interaktiv Sinov -->
+            <div class="interactive-tester">
+              <h4>🎯 Jonli Sinov:</h4>
+              <div class="input-row">
+                <div class="input-group">
+                  <label for="p2-a">Tomon a:</label>
+                  <input type="number" id="p2-a" value="6" min="0" step="any">
+                </div>
+                <div class="input-group">
+                  <label for="p2-b">Tomon b:</label>
+                  <input type="number" id="p2-b" value="8" min="0" step="any">
+                </div>
+              </div>
+              <button class="btn btn-primary mt-2" onclick="testArea()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Yuzini Hisoblash
+              </button>
+              <div class="test-result-box" id="result-p2">
+                <span class="status-badge ready">Sinashga tayyor</span>
+                <div class="calc-output">Natijani ko'rish uchun bosing</div>
+              </div>
+            </div>
+
+            <!-- Avtomatik Testlar -->
+            <div class="automated-tests">
+              <h4>Avtomatik Test Sinovlari:</h4>
+              <div class="test-suite">
+                <div class="test-case" id="tc2-1"><span class="tc-name">Test 1: rectangle_area(6, 8) == 48</span><span class="tc-status pending">Kutilmoqda</span></div>
+                <div class="test-case" id="tc2-2"><span class="tc-name">Test 2: rectangle_area(12, 5) == 60</span><span class="tc-status pending">Kutilmoqda</span></div>
+                <div class="test-case" id="tc2-3"><span class="tc-name">Test 3: rectangle_area(4.5, 2) == 9.0</span><span class="tc-status pending">Kutilmoqda</span></div>
+              </div>
+              <button class="btn btn-outline btn-sm mt-2" onclick="runAutomatedAreaTests()">Barcha Testlarni Tekshirish</button>
+            </div>
+          </div>
+
+          <div class="lab-solution-side">
+            <div class="card-header">
+              <span class="file-name">solution_area.py</span>
+              <span class="badge-tag solution-tag">Tavsiya Etilgan Yechim</span>
+            </div>
+            <div class="code-wrapper">
+              <pre><code class="python"><span class="line"><span class="keyword">def</span> <span class="function">rectangle_area</span>(a, b):</span>
+<span class="line">    <span class="comment"># Yuzini ko'paytirish orqali topamiz</span></span>
+<span class="line">    area = a * b</span>
+<span class="line">    <span class="keyword">return</span> area</span>
+<span class="line"></span>
+<span class="line"><span class="comment"># Tekshirish</span></span>
+<span class="line">s = <span class="function">rectangle_area</span>(<span class="number">6</span>, <span class="number">8</span>)</span>
+<span class="line"><span class="builtin">print</span>(<span class="string">"To'rtburchak yuzi:"</span>, s)  <span class="comment"># 48</span></span></code></pre>
+            </div>
+            <div class="explanation-box">
+              <div class="explanation-title">💡 Yechim mantig'i:</div>
+              <p>Oddiy va ixcham qilib <code>return a * b</code> deb ham yozish mumkin. Qaytarilgan qiymat keyinchalik har qanday hisob-kitobda ishlatilishi mumkin.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 3: ODD / EVEN CHECKER -->
+      <div class="lab-content-pane" id="lab-pane-3">
+        <div class="lab-pane-inner">
+          <div class="lab-desc-side">
+            <div class="exercise-badge">3-Masala</div>
+            <h3>Juft yoki Toq Sonni Tekshiruvchi Funksiya</h3>
+            <p><strong>Vazifa:</strong> Berilgan butun sonni qabul qilib, agar son juft bo'lsa <code>"Even"</code> (yoki <code>True</code>), toq bo'lsa <code>"Odd"</code> (yoki <code>False</code>) qaytaruvchi <code>is_even_odd(n)</code> funksiyasini yozing.</p>
+            <div class="formula-box">
+              <strong>Mantiqiy qoida:</strong> Agar <code>n % 2 == 0</code> bo'lsa — son juft (Even), aks holda toq (Odd).
+            </div>
+
+            <!-- Interaktiv Sinov -->
+            <div class="interactive-tester">
+              <h4>🎯 Jonli Sinov:</h4>
+              <div class="input-row">
+                <div class="input-group">
+                  <label for="p3-n">Tekshiriluvchi son (n):</label>
+                  <input type="number" id="p3-n" value="17" step="1">
+                </div>
+              </div>
+              <button class="btn btn-primary mt-2" onclick="testOddEven()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Sonni Tekshirish
+              </button>
+              <div class="test-result-box" id="result-p3">
+                <span class="status-badge ready">Sinashga tayyor</span>
+                <div class="calc-output">Sonni kiritib tugmani bosing</div>
+              </div>
+            </div>
+
+            <!-- Avtomatik Testlar -->
+            <div class="automated-tests">
+              <h4>Avtomatik Test Sinovlari:</h4>
+              <div class="test-suite">
+                <div class="test-case" id="tc3-1"><span class="tc-name">Test 1: is_even_odd(10) == "Even"</span><span class="tc-status pending">Kutilmoqda</span></div>
+                <div class="test-case" id="tc3-2"><span class="tc-name">Test 2: is_even_odd(7) == "Odd"</span><span class="tc-status pending">Kutilmoqda</span></div>
+                <div class="test-case" id="tc3-3"><span class="tc-name">Test 3: is_even_odd(0) == "Even"</span><span class="tc-status pending">Kutilmoqda</span></div>
+              </div>
+              <button class="btn btn-outline btn-sm mt-2" onclick="runAutomatedOddEvenTests()">Barcha Testlarni Tekshirish</button>
+            </div>
+          </div>
+
+          <div class="lab-solution-side">
+            <div class="card-header">
+              <span class="file-name">solution_odd_even.py</span>
+              <span class="badge-tag solution-tag">Tavsiya Etilgan Yechim</span>
+            </div>
+            <div class="code-wrapper">
+              <pre><code class="python"><span class="line"><span class="keyword">def</span> <span class="function">is_even_odd</span>(n):</span>
+<span class="line">    <span class="keyword">if</span> n % <span class="number">2</span> == <span class="number">0</span>:</span>
+<span class="line">        <span class="keyword">return</span> <span class="string">"Even"</span>  <span class="comment"># Juft son</span></span>
+<span class="line">    <span class="keyword">else</span>:</span>
+<span class="line">        <span class="keyword">return</span> <span class="string">"Odd"</span>   <span class="comment"># Toq son</span></span>
+<span class="line"></span>
+<span class="line"><span class="comment"># Tekshirish</span></span>
+<span class="line"><span class="builtin">print</span>(<span class="function">is_even_odd</span>(<span class="number">14</span>))  <span class="comment"># Even</span></span>
+<span class="line"><span class="builtin">print</span>(<span class="function">is_even_odd</span>(<span class="number">9</span>))   <span class="comment"># Odd</span></span></code></pre>
+            </div>
+            <div class="explanation-box">
+              <div class="explanation-title">💡 Yechim mantig'i:</div>
+              <p>Pythonda qoldiqli bo'lish operatori <code>%</code> yordamida sonning 2 ga bo'lgandagi qoldig'i tekshiriladi. Qoldiq 0 bo'lsa juft, 1 bo'lsa toq bo'ladi.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 4: FIND MAX OF THREE NUMBERS -->
+      <div class="lab-content-pane" id="lab-pane-4">
+        <div class="lab-pane-inner">
+          <div class="lab-desc-side">
+            <div class="exercise-badge">4-Masala</div>
+            <h3>Uchta Sonning Eng Kattasini Topish (Find Max of 3)</h3>
+            <p><strong>Vazifa:</strong> Uchta son <code>a</code>, <code>b</code> va <code>c</code> ni argument sifatida qabul qilib, ularning eng kattasini aniqlovchi va qaytaruvchi <code>find_max(a, b, c)</code> nomli funksiya yozing.</p>
+            <div class="formula-box">
+              <strong>Shart:</strong> Built-in <code>max()</code> funksiyasini ishlatmasdan, o'z shartli operatorlaringiz (if/elif/else) yordamida algoritmni yarating.
+            </div>
+
+            <!-- Interaktiv Sinov -->
+            <div class="interactive-tester">
+              <h4>🎯 Jonli Sinov:</h4>
+              <div class="input-row">
+                <div class="input-group">
+                  <label for="p4-a">Son a:</label>
+                  <input type="number" id="p4-a" value="25">
+                </div>
+                <div class="input-group">
+                  <label for="p4-b">Son b:</label>
+                  <input type="number" id="p4-b" value="78">
+                </div>
+                <div class="input-group">
+                  <label for="p4-c">Son c:</label>
+                  <input type="number" id="p4-c" value="43">
+                </div>
+              </div>
+              <button class="btn btn-primary mt-2" onclick="testFindMax()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Eng Kattasini Topish
+              </button>
+              <div class="test-result-box" id="result-p4">
+                <span class="status-badge ready">Sinashga tayyor</span>
+                <div class="calc-output">3 ta sonni kiriting va bosing</div>
+              </div>
+            </div>
+
+            <!-- Avtomatik Testlar -->
+            <div class="automated-tests">
+              <h4>Avtomatik Test Sinovlari:</h4>
+              <div class="test-suite">
+                <div class="test-case" id="tc4-1"><span class="tc-name">Test 1: find_max(10, 50, 30) == 50</span><span class="tc-status pending">Kutilmoqda</span></div>
+                <div class="test-case" id="tc4-2"><span class="tc-name">Test 2: find_max(99, 12, 4) == 99</span><span class="tc-status pending">Kutilmoqda</span></div>
+                <div class="test-case" id="tc4-3"><span class="tc-name">Test 3: find_max(-5, -2, -15) == -2</span><span class="tc-status pending">Kutilmoqda</span></div>
+              </div>
+              <button class="btn btn-outline btn-sm mt-2" onclick="runAutomatedFindMaxTests()">Barcha Testlarni Tekshirish</button>
+            </div>
+          </div>
+
+          <div class="lab-solution-side">
+            <div class="card-header">
+              <span class="file-name">solution_find_max.py</span>
+              <span class="badge-tag solution-tag">Tavsiya Etilgan Yechim</span>
+            </div>
+            <div class="code-wrapper">
+              <pre><code class="python"><span class="line"><span class="keyword">def</span> <span class="function">find_max</span>(a, b, c):</span>
+<span class="line">    <span class="comment"># Dastlab a ni eng katta deb qabul qilamiz</span></span>
+<span class="line">    biggest = a</span>
+<span class="line">    <span class="keyword">if</span> b > biggest:</span>
+<span class="line">        biggest = b</span>
+<span class="line">    <span class="keyword">if</span> c > biggest:</span>
+<span class="line">        biggest = c</span>
+<span class="line">    <span class="keyword">return</span> biggest</span>
+<span class="line"></span>
+<span class="line"><span class="comment"># Sinash</span></span>
+<span class="line"><span class="builtin">print</span>(<span class="function">find_max</span>(<span class="number">25</span>, <span class="number">78</span>, <span class="number">43</span>))  <span class="comment"># 78</span></span></code></pre>
+            </div>
+            <div class="explanation-box">
+              <div class="explanation-title">💡 Yechim mantig'i:</div>
+              <p>Klassik dasturlash usuli: dastlab birinchi qiymat <code>biggest</code> deb belgilanadi, keyin esa qolgan har bir son u bilan solishtirilib, kattaroq bo'lsa o'zgartiriladi. Bu usul hatto manfiy sonlarda ham 100% to'g'ri ishlaydi!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 5: FACTORIAL CALCULATION -->
+      <div class="lab-content-pane" id="lab-pane-5">
+        <div class="lab-pane-inner">
+          <div class="lab-desc-side">
+            <div class="exercise-badge">5-Masala</div>
+            <h3>Faktorialni Hisoblash Funksiyasi (Factorial)</h3>
+            <p><strong>Vazifa:</strong> Musbat butun son <code>n</code> ni qabul qilib, uning faktorialini hisoblab qaytaruvchi <code>factorial(n)</code> nomli funksiya yarating.</p>
+            <div class="formula-box">
+              <strong>Matematik formula:</strong> <code>n! = 1 * 2 * 3 * ... * n</code>. <br>
+              Masalan: <code>5! = 5 * 4 * 3 * 2 * 1 = 120</code>. Maxsus qoida: <code>0! = 1</code>.
+            </div>
+
+            <!-- Interaktiv Sinov -->
+            <div class="interactive-tester">
+              <h4>🎯 Jonli Sinov:</h4>
+              <div class="input-row">
+                <div class="input-group">
+                  <label for="p5-n">Musbat son n:</label>
+                  <input type="number" id="p5-n" value="5" min="0" max="20" step="1">
+                </div>
+              </div>
+              <button class="btn btn-primary mt-2" onclick="testFactorial()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Faktorialni Hisoblash
+              </button>
+              <div class="test-result-box" id="result-p5">
+                <span class="status-badge ready">Sinashga tayyor</span>
+                <div class="calc-output">Sonni kiritib bosing (masalan: 5)</div>
+              </div>
+            </div>
+
+            <!-- Avtomatik Testlar -->
+            <div class="automated-tests">
+              <h4>Avtomatik Test Sinovlari:</h4>
+              <div class="test-suite">
+                <div class="test-case" id="tc5-1"><span class="tc-name">Test 1: factorial(5) == 120</span><span class="tc-status pending">Kutilmoqda</span></div>
+                <div class="test-case" id="tc5-2"><span class="tc-name">Test 2: factorial(0) == 1</span><span class="tc-status pending">Kutilmoqda</span></div>
+                <div class="test-case" id="tc5-3"><span class="tc-name">Test 3: factorial(6) == 720</span><span class="tc-status pending">Kutilmoqda</span></div>
+              </div>
+              <button class="btn btn-outline btn-sm mt-2" onclick="runAutomatedFactorialTests()">Barcha Testlarni Tekshirish</button>
+            </div>
+          </div>
+
+          <div class="lab-solution-side">
+            <div class="card-header">
+              <span class="file-name">solution_factorial.py</span>
+              <span class="badge-tag solution-tag">Tavsiya Etilgan Yechim</span>
+            </div>
+            <div class="code-wrapper">
+              <pre><code class="python"><span class="line"><span class="keyword">def</span> <span class="function">factorial</span>(n):</span>
+<span class="line">    <span class="comment"># 0! va 1! holati</span></span>
+<span class="line">    <span class="keyword">if</span> n == <span class="number">0</span> <span class="keyword">or</span> n == <span class="number">1</span>:</span>
+<span class="line">        <span class="keyword">return</span> <span class="number">1</span></span>
+<span class="line">    </span>
+<span class="line">    result = <span class="number">1</span></span>
+<span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="builtin">range</span>(<span class="number">1</span>, n + <span class="number">1</span>):</span>
+<span class="line">        result = result * i</span>
+<span class="line">    <span class="keyword">return</span> result</span>
+<span class="line"></span>
+<span class="line"><span class="comment"># Sinash</span></span>
+<span class="line"><span class="builtin">print</span>(<span class="function">factorial</span>(<span class="number">5</span>))  <span class="comment"># 120</span></span></code></pre>
+            </div>
+            <div class="explanation-box">
+              <div class="explanation-title">💡 Yechim mantig'i:</div>
+              <p>Dastlab natijani <code>1</code> deb olamiz, keyin esa <code>for</code> tsikli orqali 1 dan <code>n</code> gacha bo'lgan har bir songa ko'paytirib boramiz. Yakunda hosil bo'lgan qiymatni <code>return</code> qilamiz.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAB 6: FIBONACCI SEQUENCE -->
+      <div class="lab-content-pane" id="lab-pane-6">
+        <div class="lab-pane-inner">
+          <div class="lab-desc-side">
+            <div class="exercise-badge">6-Masala</div>
+            <h3>Fibonachchi Ketma-ketligi (Fibonacci Sequence)</h3>
+            <p><strong>Vazifa:</strong> Biror <code>n</code> sonini qabul qilib, Fibonachchi ketma-ketligining dastlabki <code>n</code> ta hadini ro'yxat (list) ko'rinishida qaytaruvchi <code>fibonacci(n)</code> funksiyasini yozing.</p>
+            <div class="formula-box">
+              <strong>Ketma-ketlik qoidasi:</strong> Birinchi ikkita had <code>0, 1</code> bo'ladi, keyingi har bir had o'zidan oldingi 2 ta sonning yig'indisiga teng: <br>
+              <code>[0, 1, 1, 2, 3, 5, 8, 13, 21, ...]</code>
+            </div>
+
+            <!-- Interaktiv Sinov -->
+            <div class="interactive-tester">
+              <h4>🎯 Jonli Sinov:</h4>
+              <div class="input-row">
+                <div class="input-group">
+                  <label for="p6-n">Hadlar soni (n):</label>
+                  <input type="number" id="p6-n" value="7" min="1" max="25" step="1">
+                </div>
+              </div>
+              <button class="btn btn-primary mt-2" onclick="testFibonacci()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Ro'yxatni Generatsiya Qilish
+              </button>
+              <div class="test-result-box" id="result-p6">
+                <span class="status-badge ready">Sinashga tayyor</span>
+                <div class="calc-output">Hadlar sonini kiritib tugmani bosing</div>
+              </div>
+            </div>
+
+            <!-- Avtomatik Testlar -->
+            <div class="automated-tests">
+              <h4>Avtomatik Test Sinovlari:</h4>
+              <div class="test-suite">
+                <div class="test-case" id="tc6-1"><span class="tc-name">Test 1: fibonacci(1) == [0]</span><span class="tc-status pending">Kutilmoqda</span></div>
+                <div class="test-case" id="tc6-2"><span class="tc-name">Test 2: fibonacci(5) == [0, 1, 1, 2, 3]</span><span class="tc-status pending">Kutilmoqda</span></div>
+                <div class="test-case" id="tc6-3"><span class="tc-name">Test 3: fibonacci(8) == [0, 1, 1, 2, 3, 5, 8, 13]</span><span class="tc-status pending">Kutilmoqda</span></div>
+              </div>
+              <button class="btn btn-outline btn-sm mt-2" onclick="runAutomatedFibonacciTests()">Barcha Testlarni Tekshirish</button>
+            </div>
+          </div>
+
+          <div class="lab-solution-side">
+            <div class="card-header">
+              <span class="file-name">solution_fibonacci.py</span>
+              <span class="badge-tag solution-tag">Tavsiya Etilgan Yechim</span>
+            </div>
+            <div class="code-wrapper">
+              <pre><code class="python"><span class="line"><span class="keyword">def</span> <span class="function">fibonacci</span>(n):</span>
+<span class="line">    <span class="keyword">if</span> n <= <span class="number">0</span>:</span>
+<span class="line">        <span class="keyword">return</span> []</span>
+<span class="line">    <span class="keyword">elif</span> n == <span class="number">1</span>:</span>
+<span class="line">        <span class="keyword">return</span> [<span class="number">0</span>]</span>
+<span class="line">    </span>
+<span class="line">    seq = [<span class="number">0</span>, <span class="number">1</span>]</span>
+<span class="line">    <span class="keyword">while</span> <span class="builtin">len</span>(seq) < n:</span>
+<span class="line">        next_val = seq[-<span class="number">1</span>] + seq[-<span class="number">2</span>]</span>
+<span class="line">        seq.append(next_val)</span>
+<span class="line">    <span class="keyword">return</span> seq</span>
+<span class="line"></span>
+<span class="line"><span class="comment"># Sinash</span></span>
+<span class="line"><span class="builtin">print</span>(<span class="function">fibonacci</span>(<span class="number">7</span>))  <span class="comment"># [0, 1, 1, 2, 3, 5, 8]</span></span></code></pre>
+            </div>
+            <div class="explanation-box">
+              <div class="explanation-title">💡 Yechim mantig'i:</div>
+              <p>Dastlab ro'yxatga <code>[0, 1]</code> qo'yiladi. So'ngra <code>while</code> sikli orqali oxirgi ikkita element (<code>seq[-1] + seq[-2]</code>) yig'indisi topilib, ro'yxatga <code>append</code> qilib boriladi, toki ro'yxat uzunligi <code>n</code> ga teng bo'lgunicha.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9-BO'LIM: ACTIVE RECALL QUIZ (BILIMNI SINASH) -->
+    <section id="quiz-section" class="section container">
+      <div class="section-header">
+        <div class="section-tag">9-Mavzu • Xotirani Sinash</div>
+        <h2 class="section-title">Active Recall Viktorinasi (O'z bilimingizni sinang)</h2>
+        <p class="section-subtitle">
+          Taqdimotdagi nazariy bilimlarni qanchalik o'zlashtirganingizni ushbu 5 ta savol orqali tekshirib oling!
+        </p>
+      </div>
+
+      <div class="quiz-container">
+        <!-- Savol 1 -->
+        <div class="quiz-card" id="q1">
+          <div class="q-header">
+            <span class="q-number">1-Savol:</span>
+            <h4>Pythonda funksiya e'lon qilish uchun qaysi zaxiralangan kalit so'z ishlatiladi?</h4>
+          </div>
+          <div class="q-options">
+            <button class="q-opt" onclick="checkAnswer(1, this, false)">A) <code>function</code></button>
+            <button class="q-opt" onclick="checkAnswer(1, this, true)">B) <code>def</code></button>
+            <button class="q-opt" onclick="checkAnswer(1, this, false)">C) <code>fun</code></button>
+            <button class="q-opt" onclick="checkAnswer(1, this, false)">D) <code>create</code></button>
+          </div>
+          <div class="q-feedback hidden"></div>
+        </div>
+
+        <!-- Savol 2 -->
+        <div class="quiz-card" id="q2">
+          <div class="q-header">
+            <span class="q-number">2-Savol:</span>
+            <h4>Parametr va Argument orasidagi to'g'ri farq qaysi javobda ko'rsatilgan?</h4>
+          </div>
+          <div class="q-options">
+            <button class="q-opt" onclick="checkAnswer(2, this, false)">A) Argument funksiya e'lonida yoziladi, parametr esa chaqirilganda beriladi</button>
+            <button class="q-opt" onclick="checkAnswer(2, this, true)">B) Parametr — funksiya e'lonidagi "tutqich" o'zgaruvchi, argument esa chaqiruvda uzatiladigan aniq qiymat</button>
+            <button class="q-opt" onclick="checkAnswer(2, this, false)">C) Ikkalasi ham mutlaqo bir xil tushuncha, hech qanday farqi yo'q</button>
+            <button class="q-opt" onclick="checkAnswer(2, this, false)">D) Parametr faqat son bo'lishi mumkin, argument faqat matn bo'ladi</button>
+          </div>
+          <div class="q-feedback hidden"></div>
+        </div>
+
+        <!-- Savol 3 -->
+        <div class="quiz-card" id="q3">
+          <div class="q-header">
+            <span class="q-number">3-Savol:</span>
+            <h4>Agar funksiyada hech qanday <code>return</code> operatori bo'lmasa ("Void" funksiya), u qanday qiymat qaytaradi?</h4>
+          </div>
+          <div class="q-options">
+            <button class="q-opt" onclick="checkAnswer(3, this, false)">A) <code>0</code> (nol)</button>
+            <button class="q-opt" onclick="checkAnswer(3, this, false)">B) <code>False</code></button>
+            <button class="q-opt" onclick="checkAnswer(3, this, true)">C) <code>None</code></button>
+            <button class="q-opt" onclick="checkAnswer(3, this, false)">D) Dastur xatolik (Error) berib to'xtaydi</button>
+          </div>
+          <div class="q-feedback hidden"></div>
+        </div>
+
+        <!-- Savol 4 -->
+        <div class="quiz-card" id="q4">
+          <div class="q-header">
+            <span class="q-number">4-Savol:</span>
+            <h4>Quyidagi kod natijasi nima bo'ladi?</h4>
+            <div class="mini-code">
+              <code>def calc(a, b=2):<br>&nbsp;&nbsp;&nbsp;&nbsp;return a ** b<br>print(calc(3))</code>
+            </div>
+          </div>
+          <div class="q-options">
+            <button class="q-opt" onclick="checkAnswer(4, this, false)">A) 6</button>
+            <button class="q-opt" onclick="checkAnswer(4, this, true)">B) 9</button>
+            <button class="q-opt" onclick="checkAnswer(4, this, false)">C) Xatolik (TypeError: b etishmayapti)</button>
+            <button class="q-opt" onclick="checkAnswer(4, this, false)">D) 8</button>
+          </div>
+          <div class="q-feedback hidden"></div>
+        </div>
+
+        <!-- Savol 5 -->
+        <div class="quiz-card" id="q5">
+          <div class="q-header">
+            <span class="q-number">5-Savol:</span>
+            <h4>Dasturlashdagi mashhur "DRY" tamoyili nimani anglatadi?</h4>
+          </div>
+          <div class="q-options">
+            <button class="q-opt" onclick="checkAnswer(5, this, true)">A) "Don't Repeat Yourself" (O'zingizni takrorlamang, kodni qayta ishlatiladigan qiling)</button>
+            <button class="q-opt" onclick="checkAnswer(5, this, false)">B) "Do Run Yearly" (Kodni har yili qayta yozing)</button>
+            <button class="q-opt" onclick="checkAnswer(5, this, false)">C) "Data Return Yield" (Faqat ma'lumot qaytarish tamoyili)</button>
+            <button class="q-opt" onclick="checkAnswer(5, this, false)">D) "Delete Redundant Yields" (Ortiqcha natijalarni o'chirish)</button>
+          </div>
+          <div class="q-feedback hidden"></div>
+        </div>
+
+        <!-- Viktorina Natijasi -->
+        <div class="quiz-score-box" id="quizSummary">
+          <h3>🎉 Viktorina Natijalari: <span id="scoreText">0 / 5</span></h3>
+          <p id="scoreMessage">Barcha savollarga javob bering va o'z darajangizni baholang!</p>
+          <button class="btn btn-outline btn-sm mt-2" onclick="resetQuiz()">Qayta topshirish</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner container">
+      <div class="footer-col">
+        <h4>Python Functions Masterclass</h4>
+        <p>Ushbu interaktiv o'quv platformasi <em>Functions_Eng.pptx</em> taqdimoti asosida to'liq O'zbek tiliga moslashtirilib, talabalarning chuqur tushunishi va amaliy ko'nikmalarini oshirish uchun yaratildi.</p>
+      </div>
+      <div class="footer-col text-right">
+        <p>© 2026 O'quv Qo'llanmasi. Barcha huquqlar himoyalangan.</p>
+        <p class="footer-sub">Clean White Minimalist UI & Animated Engine</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

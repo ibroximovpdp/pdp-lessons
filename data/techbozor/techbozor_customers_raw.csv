@@ -1,0 +1,213 @@
+customer_id,full_name,gender,city,join_date,age
+65,Malika Rahimova,f,samarkand,2025-03-12,44
+85,ISLOM MIRZAYEV,M,Karshi,2024-08-12,30
+176,Madina Ismoilova,F,Namangan,2024-02-26,54
+102,shahnoza rashidova,F,Samarqand,2024-01-24,38
+152,AKMAL SAIDOV,M,Samarkand,29/04/2023,43
+17,Madina Saidova,Female, Tashkent,2023-09-10,65
+69,Farrukh Ergashev,male,Samarqand,2025-06-04,22
+34,TIMUR XOLMATOV,M,Toshkent,2024-07-06,26
+182,Farrukh Xolmatov,M,tashkent,2023-08-31,42
+150,Kamola Rahimova,F,Samarkand,26.02.2024,62
+67,nodir ismoilov,M,Tashkent,16 Apr 2025,47
+92,Nigora Qodirova,F,Tashkent,2023-10-06,210
+116,Nilufar Ismoilova,F,TASHKENT,2023-10-13,-5
+172,Dilnoza Tursunova,F,TASHKENT,2024-10-08,61
+23,Malika Saidova,Female,Namangan,19.02.2025,29
+57,Gulnora Saidova,Female,Namangan,15/05/2024,34
+52,jasur nazarov,M,Namangan,29/09/2023,26
+181,Aziza Saidova,F,Andijan,2025-05-15,37
+149,Nigora Xolmatova,F,Buxoro,2024-02-23,39
+182,farrukh xolmatov,M,tashkent,2023-08-31,42
+134,Nigora Ismoilova,f,Tashkent ,2024-07-25,44
+180,Shahnoza Tursunova,F,andijan,2023-12-20,55
+88,Dilnoza Ismoilova,f,Tashkent,12/04/2024,26
+109,Rustam Qodirov,m,tashkent,15/08/2024,19
+129,Timur Rashidov,M, Tashkent,2024-07-20,36
+133,BOBUR YUSUPOV,M,Tashkent,10/04/2025,54
+11,Shahnoza Hasanova,f,Bukhara,2023-08-03,
+142,Timur Yusupov,M,Tashkent,2023-03-03,28
+30,Munisa Sobirova,Female,TASHKENT,11/09/2023,32
+136,Feruza Rashidova,F,Nukus,27/01/2025,24
+72,Dilnoza Aliyeva,F,Nukus,2024-03-20,40
+138,Rustam Tursunov,M,TASHKENT,03/01/2023,44
+179,Munisa Saidova,f,Urgench,10/01/2023,47
+54,Feruza Karimova,F,Urgench,16/04/2025,53
+112,Ulugbek Mirzayev,M,Urgench,2024-01-15,22
+110,Laylo Umarova,F,Navoi,23.07.2023,22
+31,Akmal Karimov,M,Fergana,2024-07-21,32
+167,Nodir Rashidov,Male,Toshkent,2024-05-29,55
+20,Bekzod Tursunov,M,Bukhara,26/01/2024,56
+185,Nodir Qodirov,M,Tashkent,13/09/2024,40
+186,Dilshod Saidov,M,,2025-02-12,64
+132,Sabina Aliyeva,F, Tashkent,2024-02-15,49
+123,Mohira Xolmatova,F,Farg'ona,2024-06-27,40
+62,Madina Rashidova,F,samarkand,2024-01-09,20
+63,Gulnora Ismoilova,Female,Urgench,16 Apr 2023,40
+152,akmal saidov,M,Samarkand,29/04/2023,43
+130,Nodir Aliyev,male,tashkent,10/08/2024,36
+118,  Shahnoza  Xolmatova ,female,TASHKENT,30.12.2023,34
+178,NODIR YUSUPOV,male,Tashkent ,17/04/2024,58
+78,Dilshod Mirzayev,M,Urgench,24.01.2024,61
+157,Nigora Ismoilova,F,,2024-04-17,25
+74,DILNOZA MIRZAYEVA,F,tashkent,16 Jun 2024,52
+159,Sabina Xolmatova,F,tashkent,12.04.2024,53
+42,Gulnora Umarova,Female,Toshkent,2023-06-18,42
+177,Rustam Rahimov,M, Tashkent,2024-09-16,42
+94,Dilshod Tursunov,M,Andijan,2024-02-22,39
+89,Nilufar Sobirova,F,Nukus,14/04/2025,64
+104,Aziza Saidova,F,Toshkent,2024-04-26,19
+76,Kamola Qodirova,F,Namangan,2023-11-13,60
+141,Bekzod Aliyev,M,Fergana,19 Aug 2023,59
+114,Munisa Yusupova,F,Andijan,2023-06-30,64
+168,Kamola Sobirova,F,,2024-06-22,
+174,ISLOM RAHIMOV,male,Navoi,2023-11-03,19
+38,Sherzod Nazarov,Male,tashkent,03/07/2024,46
+147,timur rashidov,M,Toshkent,2024-04-26,51
+29,Gulnora Nazarova,F,navoi,16.11.2023,43
+90,Munisa Rahimova,F,Namangan,2024-04-05,
+7,Sevara Rashidova,Female,Andijan,2024-07-03,25
+83,NIGORA ISMOILOVA,F,urgench,2023-11-14,32
+125,Sevara Ismoilova,f,Tashkent ,08/01/2025,30
+40,Islom Aliyev,male,Toshkent,29.10.2024,52
+144,Laylo Saidova,f,Namangan,06/07/2024,49
+59,Madina Saidova,F,Tashkent city,2025-01-29,46
+1,Aziz Saidov,Male,tashkent,2023-08-17,26
+95,Aziza Rashidova,F,Tashkent ,02/05/2025,44
+145,nigora rashidova,F,Andijan,22 Jan 2025,38
+69,farrukh ergashev,male,Samarqand,2025-06-04,22
+106,Aziz Ismoilov,male,tashkent,09/05/2025,19
+99,Farrukh Ergashev,male,Urgench,26 Nov 2024,43
+82,Shahnoza Tursunova,F,samarkand,11.06.2024,60
+91,Timur Xolmatov,M,karshi,2023-09-02,35
+196,  Islom  Qodirov ,M,Karshi,2024-02-23,25
+197,Bobur Rashidov,male,Samarqand,2024-05-19,25
+36,Bekzod Hasanov,M,Andijan,25.02.2024,47
+41,Jasur Ismoilov,m,Toshkent,21.02.2024,49
+33,Jasur Rashidov,M,Samarkand,2023-03-14,50
+119,Sevara Saidova,F,Fergana,2023-01-11,0
+128,zarina hasanova,f,Tashkent,2023-11-06,18
+24,Javlon Nazarov,Male,Toshkent,2024-01-18,28
+19,Nigora Rashidova,F,tashkent,06.06.2023,58
+126,Kamola Rahimova,F,TASHKENT,2023-08-10,65
+164,Laylo Sobirova,female,Samarkand,09 Jun 2025,30
+171,Akmal Umarov,Male,samarkand,03/10/2024,63
+165,FARRUKH ISMOILOV,m,Andijan,2023-02-14,38
+195,Malika Ergasheva,female,Nukus,15/08/2023,59
+190,Sevara Rahimova,f,samarkand,2025-04-24,48
+184,Sevara Karimova,F,Farg'ona,04.06.2025,61
+6,KAMOLA TURSUNOVA,Female,Bukhara,10/04/2023,40
+121,Nodir Xolmatov,M,Andijan,2025-03-22,19
+49,SEVARA NAZAROVA,F,Urgench,03.01.2025,38
+70,Mohira Umarova,f,Urgench,2025-05-13,52
+27,Jasur Xolmatov,M,Toshkent,17.02.2025,52
+175,akmal rashidov,m,samarkand,2024-01-03,41
+113,MALIKA MIRZAYEVA,f,Namangan,2023-04-19,45
+127,sevara qodirova,F,Toshkent,2025-05-02,30
+22,Nilufar Aliyeva,F,,21/03/2024,28
+58,jasur mirzayev,m,Samarkand,15/02/2023,18
+84,Otabek Karimov,Male, Tashkent,2023-09-08,48
+5,BEKZOD ERGASHEV,M,Samarkand,2023-06-09,31
+192,Farrukh Hasanov,Male,Tashkent,20.03.2025,43
+97,Laylo Mirzayeva,F,Fergana,2025-02-04,65
+25,Akmal Xolmatov,M, Tashkent,25.04.2023,41
+12,Nigora Rahimova,f,Fergana,2025-01-16,33
+117,Islom Umarov,male,Samarqand,30/01/2023,49
+6,KAMOLA TURSUNOVA ,Female,Bukhara,10/04/2023,40
+169,  Otabek  Mirzayev ,Male,karshi,08/06/2023,22
+60,Malika Aliyeva,F,Toshkent,23/06/2025,
+131,Sabina Sobirova,F,Samarkand,2023-07-08,21
+154,Sabina Sobirova,F, Tashkent,28 Jul 2023,35
+2,Jasur Mirzayev,M,tashkent,31 Jan 2023,23
+73,Aziza Aliyeva,F,Bukhara,2024-08-13,30
+198,Sherzod Yusupov,M,Bukhara,09 Apr 2024,41
+43,Farrukh Saidov,M,Andijan,20/10/2023,
+139,SABINA QODIROVA,female,Tashkent city,2023-08-26,36
+32,Aziz Tursunov,M,Navoi,2024-10-08,21
+64,Madina Ismoilova,female, Tashkent,2025-03-30,29
+156,Sherzod Rahimov,M,Samarkand,18.07.2024,18
+16,GULNORA XOLMATOVA,F,Buxoro,2025-06-24,59
+161,Jasur Saidov,M,Andijan,2023-12-15,50
+81,  Munisa  Sobirova ,f,Andijan,22 Nov 2024,31
+155,Javlon Sobirov,M,Navoi,2024-05-11,25
+200,  Sevara  Rashidova ,F,Navoi,2024-01-15,31
+87,Sardor Mirzayev,M,TASHKENT,2023-06-30,62
+3,Sherzod Karimov,M,Fergana,2023-07-23,63
+199,Madina Mirzayeva,f,Karshi,12.04.2023,49
+188,Ulugbek Yusupov,M,Tashkent city,30.10.2023,38
+51,Munisa Ergasheva,F,Tashkent,10.01.2023,47
+93,Nigora Yusupova,F, Tashkent,25.08.2023,42
+18,Aziza Umarova,F,Bukhara,13/08/2023,
+35,Zarina Xolmatova,F,andijan,14/07/2023,7
+107,Sherzod Yusupov,M,Namangan,2024-11-16,25
+101,Malika Tursunova,Female,Karshi,2024-03-14,26
+61,Bobur Hasanov,M,Farg'ona,2024-07-19,27
+86,  Sabina  Umarova ,F,Tashkent,01/06/2023,59
+146,Malika Tursunova,f,TASHKENT,21 Nov 2024,54
+9,Jasur Rashidov,M,,22 Aug 2023,36
+153,Islom Mirzayev,M,Tashkent city,2023-07-12,51
+15,Laylo Saidova,F,TASHKENT,2023-08-05,54
+44,MADINA NAZAROVA,f,samarkand,2023-08-11,
+115,Sabina Sobirova,F,Andijan,25/04/2025,64
+103,islom ergashev,M,Samarqand,2025-02-18,42
+2,Jasur Mirzayev ,M,tashkent,31 Jan 2023,23
+195,Malika Ergasheva,female,Nukus,15/08/2023,59
+177,Rustam Rahimov,M, Tashkent,2024-09-16,42
+194,Laylo Hasanova,F,Tashkent,2024-11-22,32
+13,Islom Umarov,M,Samarkand,2024-10-17,62
+56,Timur Qodirov,M,Nukus,04.08.2023,63
+162,Malika Qodirova,f,Samarkand,07.05.2025,55
+170,Sevara Ergasheva,F,nukus,2024-12-10,43
+111,Sardor Qodirov,M,Urgench,2024-09-06,25
+135,Farrukh Sobirov,m,Andijan,01.11.2023,55
+98,Nodir Ismoilov,M,Samarqand,2024-03-22,49
+79,Javlon Umarov,M,Farg'ona,03/05/2025,18
+50,Timur Umarov,M, Tashkent,18.11.2024,59
+10,Sherzod Aliyev,Male,Buxoro,2023-10-12,47
+14,Akmal Rashidov,M,Tashkent,21 Apr 2025,20
+181,aziza saidova,F,Andijan,2025-05-15,37
+137,Dilshod Saidov,Male,Urgench,2023-03-25,28
+28,Otabek Xolmatov,male,Farg'ona,19.06.2023,34
+15,Laylo Saidova ,F,TASHKENT,2023-08-05,54
+108,Islom Saidov,M,Buxoro,2023-06-21,56
+45,Akmal Rashidov,M,TASHKENT,21 Aug 2024,48
+55,Kamola Yusupova,f,Samarqand,2023-04-29,24
+173,  Zarina  Tursunova ,F,Andijan,11.04.2023,58
+166,Laylo Umarova,female,urgench,22/03/2025,59
+68,Feruza Ismoilova,f,Tashkent,2023-01-25,
+4,Zarina Sobirova,F,Fergana,12/10/2023,18
+75,Ulugbek Mirzayev,Male,Tashkent,2024-11-11,39
+48,Bobur Tursunov,M,Andijan,2024-11-04,55
+72,dilnoza aliyeva,F,Nukus,2024-03-20,40
+77,Nilufar Umarova,F,navoi,30.10.2023,53
+127,sevara qodirova,F,Toshkent,2025-05-02,30
+21,Sevara Karimova,female,Urgench,2025-01-08,25
+96,Malika Umarova,female,Namangan,07 Jan 2023,40
+46,Bobur Tursunov,M,tashkent,2023-03-12,56
+47,Sherzod Umarov,M,Toshkent,2025-06-30,54
+53,Nigora Ismoilova,female,Bukhara,2023-10-19,28
+105,Ulugbek Ismoilov,M,Karshi,2023-03-12,59
+148,Sevara Rahimova,F,Fergana,22 Mar 2024,58
+66,Timur Rahimov,M,Navoi,21/04/2023,42
+100,Islom Yusupov,M,Nukus,2024-06-30,19
+191,Nilufar Aliyeva,female,Andijan,2023-03-19,27
+39,Bekzod Rahimov,M,samarkand,2024-04-18,33
+122,Javlon Ismoilov,M,Bukhara,2024-12-09,33
+143,Feruza Sobirova,f,Tashkent,24.04.2024,62
+189,shahnoza nazarova,F,Toshkent,16.03.2025,52
+187,Sardor Rashidov,M,Samarkand,2025-03-18,46
+151,Feruza Umarova,female,Fergana,2023-02-07,47
+8,Nigora Qodirova,F,Karshi,2024-09-25,41
+120,Jasur Ismoilov,M,Andijan,2024-05-15,53
+140,MUNISA TURSUNOVA,F,Urgench,28.08.2023,34
+71,Malika Aliyeva,f,Samarqand,2023-07-02,55
+193,Timur Aliyev,M,Andijan,13.01.2024,61
+17,madina saidova,Female, Tashkent,2023-09-10,65
+37,SARDOR RASHIDOV,m,Bukhara,15/01/2025,39
+163,Madina Sobirova,F,Fergana,10.05.2024,40
+26,Zarina Rashidova,F,TASHKENT,18/06/2025,54
+80,Feruza Nazarova,female,Andijan,15.03.2025,55
+158,Nodir Qodirov,M,Namangan,2024-12-23,35
+183,Feruza Qodirova,F,Tashkent,2025-04-29,60
+124,Nilufar Hasanova,female,Navoi,2024-04-09,35
+160,  Farrukh  Nazarov ,M,Nukus,04.06.2024,65

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>BFS Labirint — Yo'l Topuvchi</title>
+<meta name="description" content="BFS (kenglik bo'yicha qidiruv) algoritmi asosidagi jumboq o'yini.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== KONFETTI ===================== -->
+<canvas id="confetti"></canvas>
+
+<!-- ===================== MENYU ===================== -->
+<section id="screen-menu" class="screen is-active">
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+
+  <div class="menu-inner">
+    <header class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="6" y="6" width="22" height="22" rx="6" class="bm-a"/>
+          <rect x="36" y="6" width="22" height="22" rx="6" class="bm-b"/>
+          <rect x="6" y="36" width="22" height="22" rx="6" class="bm-b"/>
+          <rect x="36" y="36" width="22" height="22" rx="6" class="bm-a"/>
+          <path d="M17 17 L28 28 L47 47" class="bm-line"/>
+        </svg>
+      </div>
+      <h1>BFS <span>LABIRINT</span></h1>
+      <p class="tagline">Kenglik bo'yicha qidiruv — o'yin ko'rinishida</p>
+    </header>
+
+    <div class="menu-actions">
+      <button id="btn-play" class="btn btn-primary btn-lg">
+        <span class="btn-ico">▶</span> O'ynash
+      </button>
+      <button id="btn-how" class="btn btn-ghost btn-lg">? Qanday o'ynaladi</button>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar"><i id="progress-fill"></i></div>
+      <span id="progress-text">0 / 10 bosqich</span>
+    </div>
+
+    <div id="level-grid" class="level-grid"></div>
+
+    <footer class="menu-foot">
+      <span>Algoritm: <b>BFS</b></span>
+      <span class="dot">•</span>
+      <span>Navbat (queue) + ko'rilgan kataklar</span>
+    </footer>
+  </div>
+</section>
+
+<!-- ===================== O'YIN ===================== -->
+<section id="screen-game" class="screen">
+  <div class="glow glow-a"></div>
+
+  <div class="game-inner">
+    <div class="topbar">
+      <button id="btn-back" class="icon-btn" title="Menyuga qaytish">←</button>
+      <div class="level-title">
+        <span id="level-num" class="level-num">1-bosqich</span>
+        <strong id="level-name" class="level-name">Birinchi qadam</strong>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-analysis" class="icon-btn" title="BFS tahlilini ko'rsatish">🔍</button>
+        <button id="btn-sound" class="icon-btn" title="Ovoz">🔊</button>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="hud-chip">
+        <span class="hud-label">Yo'l</span>
+        <span id="hud-steps" class="hud-value">—</span>
+      </div>
+      <div class="hud-chip">
+        <span class="hud-label">Olmos</span>
+        <span id="hud-coins" class="hud-value">0/0</span>
+      </div>
+      <div class="hud-chip">
+        <span class="hud-label">Devor</span>
+        <span id="hud-walls" class="hud-value">0/0</span>
+      </div>
+      <div class="hud-chip hud-chip-wide">
+        <span class="hud-label">Yulduz maqsadi</span>
+        <span id="hud-stars" class="hud-value">—</span>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <div id="board" class="board">
+        <div id="grid" class="grid">
+          <div class="hero-layer" aria-hidden="true">
+            <div id="hero" class="hero">
+              <div class="hero-body">
+                <span class="hero-eye"></span>
+                <span class="hero-eye"></span>
+                <div class="hero-shadow"></div>
+              </div>
+            </div>
+            <div id="cursor" class="cursor"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="status" class="status">
+      <span id="status-ico">💡</span><span id="status-text">Katakni bosib devor qo'ying.</span>
+    </div>
+
+    <div class="controls">
+      <button id="btn-run" class="btn btn-primary">
+        <span class="btn-ico">▶</span> YUR!
+      </button>
+      <button id="btn-clear" class="btn btn-ghost">🧹 Tozalash</button>
+      <button id="btn-reset" class="btn btn-ghost">↺ Qayta</button>
+      <button id="btn-hint" class="btn btn-warn">💡 Yechim</button>
+    </div>
+
+    <div class="speed-row">
+      <span class="speed-label">Tezlik</span>
+      <div class="segmented" id="speed-seg">
+        <button data-speed="210">Sekin</button>
+        <button data-speed="135" class="is-on">O'rta</button>
+        <button data-speed="70">Tez</button>
+      </div>
+      <span class="kbd-hint">↑↓←→ kursor · <b>Bo'shliq</b> devor · <b>Y</b> yurish</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MODAL ===================== -->
+<div id="modal" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

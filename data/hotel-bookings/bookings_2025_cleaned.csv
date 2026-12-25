@@ -1,0 +1,1327 @@
+booking_id,hotel_name,city,country,checkin_date,nights,price_per_night_usd,channel,status,rating,valid_nights
+2766,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-09-14,7,29.0,Booking.com,Completed,3.0,True
+2505,Amir Temur Business,Tashkent,Uzbekistan,2025-06-16,5,111.0,Website,Completed,,True
+3195,Registan Plaza,Samarkand,France,2025-12-19,4,115.0,Booking.com,Completed,,True
+1933,Ark Palace Hotel,Bukhara,Uzbekistan,2025-01-06,3,102.0,Booking.com,Completed,,True
+2900,Registan Plaza,Samarkand,Italy,2025-09-01,3,123.0,Booking.com,Completed,,True
+2312,Tashkent City Tower,Tashkent,Kazakhstan,05/05/2025,3,282.0,Booking.com,Completed,5.0,True
+2477,Navoi Garden Hotel,Toshkent,China,2025-06-26,3,73.0,Website,Completed,4.0,True
+3092,Chorsu Budget Hostel,Tashkent,Turkey,11/11/2025,5,30.0,Travel agency,Completed,4.0,True
+2376,Amir Temur Business,Tashkent,Russia,22/05/2025,3,142.0,Booking.com,Completed,,True
+2566,Tashkent City Tower,Tashkent,South Korea,2025-07-27,1,224.0,travel agency,Completed,4.0,True
+2834,Amir Temur Business,Tashkent,Turkey,24/09/2025,1,152.0,Booking.com,Cancelled,,True
+2973,Kalon Heritage,Bukhara,Uzbekistan,2025-10-04,2,209.0,Booking.com,Completed,5.0,True
+2172,Amir Temur Business,Tashkent,Turkey,2025-04-05,7,141.0,Booking.com,Completed,,True
+2473,Registan Plaza,Samarkand,India,16/06/2025,1,103.0,Website,Completed,5.0,True
+1943,Registan Plaza,Samarkand,India,2025-01-22,2,108.0,Booking.com,Completed,4.0,True
+2568,Tashkent City Tower,Tashkent,Uzbekistan,2025-07-17,2,235.0,Booking.com,Completed,,True
+1926,Amir Temur Business,Tashkent,Germany,14/01/2025,3,133.0,Website,Completed,5.0,True
+2875,Ichan Kala Guesthouse,Khiva,Russia,12/09/2025,1,39.0,Website,Completed,,True
+2251,Lyabi Hauz House, Bukhara ,Tajikistan,2025-04-14,1,61.0,booking.com,Completed,,True
+2999,Ark Palace Hotel,Bukhara,Kazakhstan,2025-10-16,3,116.0,Booking.com,No-show,,True
+2935,Bibi Khanum Boutique,Samarkand,France,28/10/2025,4,240.0,Website,Completed,,True
+2885,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-09-15,1,82.0,booking.com,Completed,5.0,True
+2805,Kalon Heritage,bukhara,France,2025-09-19,5,208.0,Booking.com,Completed,,True
+2813,Chorsu Budget Hostel,Tashkent,Uzbekistan,14/09/2025,2,33.0,Booking.com,Completed,,True
+2001,Amir Temur Business,Tashkent,Tajikistan,2025-02-14,2,115.0,Website,Cancelled,,True
+3097,Tashkent City Tower,Tashkent,Uzbekistan,06/11/2025,3,226.0,booking.com,Completed,4.0,True
+2919,Tashkent City Tower,Tashkent,Uzbekistan,26/10/2025,3,248.0,booking.com,Completed,,True
+2432,Chorsu Budget Hostel,Tashkent,Germany,2025-06-25,3,29.0,Booking.com,Completed,4.0,True
+3023,Ark Palace Hotel,Bukhara,United Kingdom,26/10/2025,3,116.0,Booking.com,Completed,,True
+1987,Navoi Garden Hotel,Tashkent,India,2025-02-07,5,74.0,Website,Completed,2.0,True
+2250,Chorsu Budget Hostel,Tashkent,South Korea,12/04/2025,2,32.0,travel agency,Completed,,True
+2151,Navoi Garden Hotel,Tashkent,Germany,15/04/2025,2,75.0,booking.com,No-show,,True
+2608,Ark Palace Hotel,Buxoro,Russia,19/07/2025,4,100.0,Walk-in,Completed,,True
+1967,Tashkent City Tower,Tashkent,France,2025-01-27,4,230.0,Booking.com,Completed,4.0,True
+2511,Ark Palace Hotel,Bukhara,USA,2025-06-11,4,85.0,Walk-in,Cancelled,,True
+2062,Tashkent City Tower,Tashkent,Tajikistan,10/03/2025,3,246.0,Booking.com,Completed,,True
+2085,Tashkent City Tower,Tashkent,Russia,2025-03-20,4,241.0,Website,Completed,5.0,True
+2686,Tashkent City Tower,Tashkent,Russia,2025-08-02,2,228.0,walk-in,Completed,,True
+2541,Ark Palace Hotel,Bukhara,Uzbekistan,2025-06-07,3,97.0,Travel agency,Completed,5.0,True
+2435,Amir Temur Business,Tashkent,India,2025-06-07,4,118.0,Travel agency,Cancelled,,True
+2685,Khiva Silk Hotel,Khiva,Kazakhstan,2025-08-06,3,66.0,Travel agency,Completed,4.0,True
+2569,Tashkent City Tower,Tashkent,China,2025-07-06,2,239.0,Website,Completed,,True
+2721,Chorsu Budget Hostel, Tashkent ,Uzbekistan,2025-08-16,2,30.0,Booking.com,Completed,3.0,True
+2380,Ark Palace Hotel,Bukhara,Uzbekistan,2025-05-09,3,100.0,Travel agency,Cancelled,,True
+2300,Ark Palace Hotel,Bukhara,Russia,2025-05-27,2,108.0,Website,Cancelled,,True
+2903,Tashkent City Tower,Tashkent,USA,2025-09-23,2,260.0,Booking.com,Completed,5.0,True
+3073,Amir Temur Business,Tashkent,Russia,2025-10-12,2,145.0,Booking.com,Completed,,True
+2920,Afrosiyob Inn,Samarkand,Uzbekistan,2025-10-24,4,64.0,Website,Completed,4.0,True
+2022,Amir Temur Business,Tashkent,Russia,15/02/2025,2,131.0,Travel agency,Completed,5.0,True
+2954,Registan Plaza,Samarkand,Uzbekistan,23/10/2025,3,117.0,Walk-in,Completed,,True
+2848,Amir Temur Business,Tashkent,Turkey,16/09/2025,2,135.0,Travel agency,Cancelled,,True
+2720,Amir Temur Business,Tashkent,Uzbekistan,2025-08-27,2,130.0,Booking.com,Completed,4.0,True
+2839,Amir Temur Business,Tashkent,Japan,2025-09-14,4,145.0,Walk-in,Completed,5.0,True
+2048,Khiva Silk Hotel,Khiva,Kazakhstan,2025-03-14,2,66.0,Website,Completed,4.0,True
+2170,Tashkent City Tower,Tashkent,Japan,2025-04-10,4,266.0,Website,Completed,5.0,True
+2053,Ark Palace Hotel,Bukhara,Uzbekistan,2025-03-14,2,87.0,website,Completed,4.0,True
+2977,Khiva Silk Hotel,Khiva,South Korea,2025-10-03,3,74.0,Website,Cancelled,,True
+2976,Registan Plaza,Samarkand,France,26/10/2025,7,110.0,Travel agency,Completed,5.0,True
+2677,Navoi Garden Hotel,tashkent,Uzbekistan,2025-08-18,1,71.0,Booking.com,Completed,4.0,True
+2508,Amir Temur Business,Tashkent,Russia,17/06/2025,2,123.0,Travel agency,Completed,3.0,True
+2420,Afrosiyob Inn,Samarkand,China,2025-05-05,5,72.0,Booking.com,Completed,3.0,True
+2389,Ichan Kala Guesthouse,Khiva,Uzbekistan,28/05/2025,2,34.0,booking.com,Completed,4.0,True
+2283,Ark Palace Hotel,Bukhara,Germany,2025-05-19,3,102.0,Website,Completed,,True
+2801,Tashkent City Tower,Tashkent,India,09/09/2025,2,254.0,Travel agency,Completed,,True
+3111,Chorsu Budget Hostel,Tashkent,Kazakhstan,2025-11-04,7,28.0,Booking.com,Completed,,True
+1995,Khiva Silk Hotel,Khiva,Uzbekistan,2025-02-27,3,73.0,Travel agency,Completed,,True
+2211,Chorsu Budget Hostel, Tashkent ,Russia,02/04/2025,4,34.0,Travel agency,Completed,,True
+2600,Khiva Silk Hotel,Xiva,Germany,27/07/2025,5,70.0,Travel agency,Completed,5.0,True
+2267,Navoi Garden Hotel,Tashkent,Kazakhstan,2025-04-09,3,82.0,Website,Completed,4.0,True
+3042,Tashkent City Tower,Tashkent,Uzbekistan,2025-10-23,4,259.0,Booking.com,Completed,3.0,True
+3135,Tashkent City Tower,Tashkent,Turkey,2025-11-23,3,216.0,Travel agency,No-show,,True
+2174,Chorsu Budget Hostel,tashkent,Kazakhstan,2025-04-17,4,33.0,travel agency,Completed,4.0,True
+2715,Chorsu Budget Hostel,Tashkent,Russia,2025-08-06,1,29.0,Booking.com,Completed,,True
+2639,Amir Temur Business,Tashkent,Uzbekistan,2025-07-06,2,119.0,Travel agency,Completed,5.0,True
+2063,Registan Plaza,Samarkand,Uzbekistan,2025-03-04,5,107.0,travel agency,Completed,5.0,True
+2358,Tashkent City Tower,Tashkent,India,2025-05-17,2,272.0,Website,Completed,4.0,True
+2456,Tashkent City Tower,Tashkent,Kazakhstan,2025-06-21,1,252.0,Booking.com,No-show,,True
+3098,Chorsu Budget Hostel,Tashkent,South Korea,09/11/2025,5,26.0,Website,Cancelled,,True
+2024,Kalon Heritage,bukhara,Turkey,27/02/2025,5,182.0,Travel agency,Cancelled,,True
+2169,Tashkent City Tower,Tashkent,Kazakhstan,2025-04-02,4,267.0,Travel agency,Completed,4.0,True
+2493,Ichan Kala Guesthouse,Khiva,Russia,06/06/2025,4,35.0,Website,Completed,,True
+2990,Tashkent City Tower,Tashkent,Uzbekistan,04/10/2025,3,286.0,Booking.com,Cancelled,,True
+2991,Bibi Khanum Boutique,Samarkand,Germany,2025-10-21,5,208.0,Booking.com,Completed,5.0,True
+2314,Tashkent City Tower,Tashkent,Russia,2025-05-15,1,261.0,Walk-in,Completed,3.0,True
+2794,Ark Palace Hotel,Bukhara,Turkey,2025-09-07,2,114.0,website,Completed,5.0,True
+2824,Amir Temur Business,Tashkent,Turkey,2025-09-09,5,143.0,Travel agency,Completed,,True
+2122,Tashkent City Tower, Tashkent ,United Kingdom,22/03/2025,2,241.0,booking.com,Completed,4.0,True
+3149,Tashkent City Tower,Tashkent,Turkey,2025-11-24,3,231.0,Website,Completed,,True
+2246,Ichan Kala Guesthouse,Khiva,Uzbekistan,2025-04-07,1,41.0,Booking.com,Completed,,True
+3055,Ark Palace Hotel,Bukhara,Kazakhstan,2025-10-01,3,100.0,Walk-in,Completed,,True
+3075,Registan Plaza,Samarkand,South Korea,2025-10-08,2,109.0,Booking.com,Completed,4.0,True
+2768,Khiva Silk Hotel,Khiva,Uzbekistan,2025-09-19,1,74.0,Website,Completed,3.0,True
+2484,Registan Plaza, Samarkand ,Russia,2025-06-15,4,112.0,Travel agency,Completed,,True
+2183,Amir Temur Business,Tashkent,Turkey,09/04/2025,4,148.0,Booking.com,Cancelled,,True
+2649,Afrosiyob Inn,Samarkand,Uzbekistan,2025-07-12,2,56.0,Booking.com,Completed,4.0,True
+2533,Tashkent City Tower,Tashkent,Japan,2025-06-28,5,218.0,travel agency,Completed,,True
+3087,Amir Temur Business,Tashkent,Russia,2025-11-02,2,115.0,Website,Completed,4.0,True
+2943,Registan Plaza,samarkand,Russia,2025-10-13,5,112.0,Booking.com,Completed,5.0,True
+2092,Ark Palace Hotel,Bukhara,South Korea,2025-03-10,3,101.0,website,Completed,5.0,True
+2743,Ark Palace Hotel,Bukhara,Turkey,2025-08-26,5,86.0,Booking.com,Completed,5.0,True
+2218,Amir Temur Business,Tashkent,Uzbekistan,2025-04-11,4,142.0,Travel agency,Completed,5.0,True
+2441,Afrosiyob Inn,Samarqand,Japan,2025-06-06,2,66.0,Booking.com,Completed,3.0,True
+3142,Tashkent City Tower,Tashkent,France,2025-11-04,5,224.0,Booking.com,Completed,3.0,True
+2404,Ark Palace Hotel,Bukhara,China,19/05/2025,3,102.0,Website,No-show,,True
+2437,Tashkent City Tower,Tashkent,Kazakhstan,2025-06-20,1,212.0,Booking.com,Completed,5.0,True
+2371,Registan Plaza,Samarkand,Uzbekistan,2025-05-27,3,119.0,Booking.com,Completed,5.0,True
+3181,Afrosiyob Inn,Samarkand,China,2025-12-13,4,64.0,Booking.com,Completed,5.0,True
+2326,Ark Palace Hotel,Bukhara,Kazakhstan,2025-05-25,5,101.0,Travel agency,Completed,5.0,True
+2843,Tashkent City Tower,Tashkent,France,2025-09-27,2,276.0,Website,Completed,4.0,True
+2527,Ark Palace Hotel,Bukhara,Uzbekistan,2025-06-22,2,88.0,Website,Completed,4.0,True
+3234,Navoi Garden Hotel,tashkent,Russia,04/12/2025,4,68.0,Booking.com,Completed,4.0,True
+2440,Amir Temur Business,Tashkent,Turkey,16/06/2025,7,113.0,Walk-in,Completed,5.0,True
+2534,Khiva Silk Hotel,khiva,Uzbekistan,2025-06-16,0,63.0,website,Completed,,False
+2152,Tashkent City Tower,Tashkent,Turkey,2025-04-09,3,273.0,Booking.com,Completed,,True
+3169,Tashkent City Tower,Toshkent,Tajikistan,2025-11-03,7,211.0,Booking.com,Completed,4.0,True
+2148,Navoi Garden Hotel,tashkent,Germany,2025-04-02,1,79.0,Website,Completed,5.0,True
+2849,Tashkent City Tower,Tashkent,Uzbekistan,2025-09-21,4,244.0,Walk-in,Completed,,True
+2747,Ark Palace Hotel,Bukhara,Uzbekistan,2025-08-28,2,88.0,website,Completed,,True
+3104,Navoi Garden Hotel,Toshkent,United Kingdom,2025-11-20,5,73.0,Travel agency,Completed,,True
+3071,Navoi Garden Hotel,Tashkent,South Korea,2025-10-26,3,90.0,Booking.com,Completed,3.0,True
+2789,Navoi Garden Hotel,Toshkent,Russia,23/09/2025,5,82.0,Booking.com,Completed,4.0,True
+3018,Afrosiyob Inn,Samarkand,Uzbekistan,27/10/2025,5,71.0,Travel agency,Cancelled,,True
+1981,Tashkent City Tower,Tashkent,Turkey,2025-02-07,1,251.0,website,Completed,,True
+2105,Chorsu Budget Hostel,Tashkent,Tajikistan,2025-03-24,7,25.0,website,Completed,3.0,True
+2681,Amir Temur Business,Toshkent,Kazakhstan,2025-08-28,5,117.0,Website,Completed,4.0,True
+3169,Tashkent City Tower,Toshkent,Tajikistan,2025-11-03,7,211.0,Booking.com,Completed,4.0,True
+1952,Afrosiyob Inn,samarkand,China,22/01/2025,3,55.0,Booking.com,Completed,,True
+2424,Registan Plaza,Samarkand,USA,11/05/2025,4,125.0,Website,Completed,4.0,True
+3051,Amir Temur Business,Tashkent,France,04/10/2025,3,149.0,Booking.com,No-show,,True
+2138,Tashkent City Tower,Tashkent,China,14/04/2025,4,271.0,Travel agency,Completed,,True
+1946,Amir Temur Business,tashkent,France,2025-01-04,4,122.0,Booking.com,Completed,5.0,True
+2346,Ark Palace Hotel,Bukhara,Turkey,2025-05-03,1,105.0,Travel agency,Completed,,True
+2429,Registan Plaza,Samarkand,Uzbekistan,24/05/2025,4,121.0,booking.com,No-show,,True
+2802,Ark Palace Hotel,Bukhara,France,2025-09-18,2,113.0,Booking.com,Cancelled,,True
+2560,Ark Palace Hotel,Bukhara,China,09/07/2025,3,92.0,Website,Cancelled,,True
+2857,Navoi Garden Hotel,Tashkent,France,2025-09-24,2,84.0,Booking.com,Cancelled,,True
+2519,Kalon Heritage,Bukhara,Turkey,2025-06-23,4,192.0,Travel agency,Completed,4.0,True
+2598,Afrosiyob Inn,Samarkand,China,13/07/2025,2,59.0,booking.com,Completed,4.0,True
+2047,Amir Temur Business,Toshkent,Kazakhstan,2025-03-05,7,111.0,Website,Completed,4.0,True
+2498,Amir Temur Business,Tashkent,Russia,2025-06-15,5,126.0,Website,Completed,5.0,True
+2068,Khiva Silk Hotel,Khiva,Uzbekistan,2025-03-02,4,69.0,Travel agency,Completed,3.0,True
+2132,Navoi Garden Hotel,Tashkent,USA,28/04/2025,4,76.0,Booking.com,Completed,4.0,True
+3122,Tashkent City Tower,tashkent,Germany,2025-11-04,5,234.0,Travel agency,Completed,5.0,True
+3024,Navoi Garden Hotel,tashkent,USA,2025-10-26,4,80.0,Booking.com,Completed,2.0,True
+2344,Ark Palace Hotel,Bukhara,India,12/05/2025,3,103.0,Website,Completed,5.0,True
+2693,Tashkent City Tower,tashkent,Russia,09/08/2025,2,226.0,Website,Completed,5.0,True
+2280,Registan Plaza,Samarkand,Uzbekistan,20/05/2025,3,116.0,Booking.com,Completed,3.0,True
+3101,Chorsu Budget Hostel,Tashkent,Italy,11/11/2025,2,26.0,Website,Completed,,True
+2192,Tashkent City Tower,Tashkent,Uzbekistan,12/04/2025,3,288.0,Website,Completed,3.0,True
+2168,Tashkent City Tower,tashkent,Russia,2025-04-14,2,279.0,website,Completed,,True
+2259,Khiva Silk Hotel,Khiva,Russia,2025-04-21,2,83.0,Booking.com,Completed,,True
+2752,Chorsu Budget Hostel,Toshkent,Kazakhstan,2025-08-12,5,26.0,travel agency,Completed,3.0,True
+2041,Amir Temur Business,Tashkent,Kazakhstan,2025-03-21,4,116.0,Website,Completed,,True
+2120,Amir Temur Business,Tashkent,Uzbekistan,2025-03-19,5,124.0,Booking.com,Completed,5.0,True
+3061,Tashkent City Tower,Tashkent,Germany,2025-10-09,4,264.0,Booking.com,Completed,5.0,True
+2986,Chorsu Budget Hostel,Tashkent,France,2025-10-15,3,34.0,Booking.com,Completed,5.0,True
+2173,Bibi Khanum Boutique, Samarkand ,Japan,2025-04-08,2,208.0,booking.com,Completed,4.0,True
+2672,Tashkent City Tower,Tashkent,Russia,2025-08-16,2,240.0,Website,Completed,,True
+2905,Registan Plaza,Samarkand,France,22/09/2025,3,132.0,Walk-in,Completed,5.0,True
+2765,Amir Temur Business,Tashkent,Russia,2025-09-19,4,136.0,Travel agency,Completed,4.0,True
+2090,Tashkent City Tower,Tashkent,Uzbekistan,2025-03-27,7,233.0,Website,Completed,3.0,True
+2521,Afrosiyob Inn, Samarkand ,Uzbekistan,2025-06-06,4,60.0,Website,Cancelled,,True
+3194,Afrosiyob Inn,Samarkand,India,02/12/2025,7,63.0,Booking.com,Completed,,True
+2058,Afrosiyob Inn,samarkand,Italy,2025-03-08,7,61.0,Booking.com,Completed,2.0,True
+2073,Kalon Heritage, Bukhara ,Tajikistan,2025-03-09,4,190.0,Travel agency,Completed,4.0,True
+3081,Tashkent City Tower,Tashkent,Russia,2025-11-13,4,220.0,Travel agency,Completed,5.0,True
+2532,Ark Palace Hotel,Bukhara,Uzbekistan,2025-06-14,4,99.0,Travel agency,Completed,5.0,True
+2908,Lyabi Hauz House,Buxoro,Turkey,2025-10-13,1,67.0,Travel agency,Completed,4.0,True
+2756,Amir Temur Business,Tashkent,Uzbekistan,2025-09-03,5,143.0,Booking.com,Completed,4.0,True
+2609,Khiva Silk Hotel,Xiva,China,03/07/2025,3,69.0,Booking.com,Completed,5.0,True
+3070,Amir Temur Business,Tashkent,China,2025-10-17,5,151.0,Website,No-show,,True
+2478,Lyabi Hauz House,Bukhara,Germany,2025-06-09,1,57.0,Travel agency,Completed,3.0,True
+2295,Chorsu Budget Hostel,tashkent,Japan,2025-05-28,2,29.0,travel agency,Completed,4.0,True
+1989,Khiva Silk Hotel,Khiva,Kazakhstan,2025-02-22,2,67.0,Website,Completed,3.0,True
+2833,Kalon Heritage,Bukhara,Russia,15/09/2025,2,195.0,booking.com,Completed,,True
+2490,Tashkent City Tower,Tashkent,Tajikistan,2025-06-13,2,226.0,Booking.com,Cancelled,,True
+1947,Afrosiyob Inn,Samarkand,France,2025-01-27,2,63.0,Website,No-show,,True
+2103,Ark Palace Hotel,Bukhara,Uzbekistan,2025-03-18,1,89.0,website,Cancelled,,True
+2588,Tashkent City Tower,Tashkent,Kazakhstan,2025-07-19,4,209.0,Booking.com,Cancelled,,True
+2791,Registan Plaza,samarkand,Russia,2025-09-08,4,120.0,Website,Completed,3.0,True
+2620,Chorsu Budget Hostel, Tashkent ,China,2025-07-16,3,25.0,Travel agency,Completed,3.0,True
+2113,Tashkent City Tower,Tashkent,Kazakhstan,24/03/2025,7,232.0,Booking.com,Completed,5.0,True
+2799,Registan Plaza,Samarkand,Russia,2025-09-07,1,130.0,Booking.com,Completed,5.0,True
+2548,Ark Palace Hotel, Bukhara ,Turkey,2025-07-21,4,94.0,Website,Completed,4.0,True
+2258,Amir Temur Business,Tashkent,Russia,2025-04-16,1,136.0,Website,Cancelled,,True
+2359,Lyabi Hauz House,Bukhara,Uzbekistan,2025-05-07,5,60.0,Travel agency,Completed,5.0,True
+3001,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-10-08,1,80.0,Booking.com,Completed,3.0,True
+3196,Registan Plaza,Samarkand,South Korea,2025-12-01,1,107.0,Travel agency,Completed,5.0,True
+2713,Ark Palace Hotel,Bukhara,Uzbekistan,11/08/2025,2,103.0,booking.com,Completed,,True
+2904,Tashkent City Tower,Tashkent,Turkey,2025-09-11,5,243.0,Travel agency,Completed,4.0,True
+2514,Amir Temur Business,Tashkent,Kazakhstan,26/06/2025,2,124.0,Travel agency,Completed,3.0,True
+2978,Tashkent City Tower,Tashkent,Uzbekistan,2025-10-07,3,268.0,Booking.com,Completed,4.0,True
+2141,Ark Palace Hotel,Bukhara,Turkey,2025-04-04,3,99.0,Website,Completed,5.0,True
+2394,Kalon Heritage,Bukhara,Russia,2025-05-20,5,210.0,Booking.com,Completed,5.0,True
+2869,Tashkent City Tower,tashkent,Russia,2025-09-07,4,263.0,Booking.com,Completed,5.0,True
+2239,Chorsu Budget Hostel,tashkent,Russia,15/04/2025,3,30.0,Travel agency,Completed,3.0,True
+2291,Ichan Kala Guesthouse,khiva,France,2025-05-27,5,40.0,Website,Completed,4.0,True
+3086,Amir Temur Business,Tashkent,Turkey,2025-11-04,7,113.0,Travel agency,Completed,4.0,True
+3163,Navoi Garden Hotel,Tashkent,Germany,2025-11-05,7,76.0,Travel agency,Completed,3.0,True
+2537,Registan Plaza, Samarkand ,France,2025-06-04,3,112.0,Website,Completed,3.0,True
+2471,Chorsu Budget Hostel,Tashkent,USA,2025-06-25,2,27.0,Walk-in,Cancelled,,True
+3039,Amir Temur Business,Tashkent,Kazakhstan,2025-10-19,2,137.0,Travel agency,Completed,5.0,True
+3190,Afrosiyob Inn,Samarqand,Russia,2025-12-02,2,55.0,Website,Completed,5.0,True
+2373,Registan Plaza,Samarkand,India,2025-05-18,1,126.0,website,Cancelled,,True
+2293,Amir Temur Business,Tashkent,South Korea,08/05/2025,2,149.0,Booking.com,Completed,4.0,True
+2494,Tashkent City Tower,Tashkent,Uzbekistan,2025-06-02,4,248.0,Booking.com,Completed,5.0,True
+2763,Kalon Heritage,Bukhara,Uzbekistan,2025-09-14,1,206.0,Website,Completed,4.0,True
+2635,Navoi Garden Hotel,Toshkent,Kazakhstan,2025-07-17,1,72.0,Website,Completed,3.0,True
+2513,Registan Plaza,samarkand,China,2025-06-19,2,101.0,Website,Completed,,True
+3109,Navoi Garden Hotel,Tashkent,Turkey,17/11/2025,3,72.0,Travel agency,Completed,5.0,True
+2861,Registan Plaza,Samarkand,Germany,2025-09-18,2,119.0,booking.com,Completed,,True
+1964,Tashkent City Tower,Tashkent,Uzbekistan,2025-01-13,4,247.0,Travel agency,Cancelled,,True
+2179,Kalon Heritage,Bukhara,Germany,23/04/2025,1,204.0,Travel agency,Completed,,True
+2909,Amir Temur Business,Tashkent,Turkey,2025-10-01,2,138.0,Booking.com,Completed,,True
+2775,Tashkent City Tower,Tashkent,Russia,2025-09-21,4,276.0,website,Completed,5.0,True
+3026,Khiva Silk Hotel,Khiva,Uzbekistan,03/10/2025,3,77.0,Travel agency,Cancelled,,True
+2158,Tashkent City Tower,tashkent,USA,2025-04-07,3,254.0,Booking.com,Completed,4.0,True
+2196,Lyabi Hauz House,Bukhara,Kazakhstan,2025-04-16,3,67.0,Booking.com,Completed,4.0,True
+2891,Afrosiyob Inn,Samarkand,Russia,2025-09-14,1,68.0,Website,Completed,,True
+2309,Tashkent City Tower,Tashkent,Uzbekistan,14/05/2025,1,251.0,Website,Completed,5.0,True
+1929,Amir Temur Business,tashkent,Kazakhstan,2025-01-22,2,121.0,Travel agency,Completed,,True
+2610,Ark Palace Hotel,Bukhara,Uzbekistan,24/07/2025,5,88.0,Travel agency,No-show,,True
+1956,Registan Plaza,Samarkand,Russia,2025-01-04,3,101.0,Booking.com,Completed,4.0,True
+2574,Ark Palace Hotel,Bukhara,Germany,2025-07-22,4,87.0,Booking.com,Completed,4.0,True
+2067,Registan Plaza,Samarkand,France,2025-03-09,2,113.0,Travel agency,Cancelled,,True
+2203,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-04-05,2,87.0,Website,Completed,,True
+2929,Khiva Silk Hotel,Khiva,Turkey,2025-10-14,2,77.0,Booking.com,Completed,2.0,True
+3045,Registan Plaza,Samarkand,Italy,2025-10-23,1,110.0,walk-in,Cancelled,,True
+2825,Khiva Silk Hotel,Khiva,Kazakhstan,2025-09-24,2,71.0,Booking.com,Completed,2.0,True
+2847,Tashkent City Tower,Tashkent,Russia,02/09/2025,4,263.0,Booking.com,Cancelled,,True
+2329,Chorsu Budget Hostel,Tashkent,India,2025-05-06,3,34.0,Booking.com,Completed,4.0,True
+2347,Amir Temur Business,Tashkent,China,2025-05-24,1,143.0,booking.com,Completed,5.0,True
+2327,Ark Palace Hotel,Bukhara,Russia,2025-05-07,3,108.0,Travel agency,Completed,5.0,True
+2785,Lyabi Hauz House,Bukhara,Turkey,2025-09-12,4,66.0,Booking.com,Completed,,True
+2777,Amir Temur Business,Tashkent,South Korea,05/09/2025,2,128.0,Booking.com,Completed,5.0,True
+3043,Ichan Kala Guesthouse,Khiva,Turkey,2025-10-01,2,40.0,Booking.com,Cancelled,,True
+2451,Tashkent City Tower,Tashkent,Kazakhstan,2025-06-19,1,237.0,Travel agency,Cancelled,,True
+3170,Bibi Khanum Boutique,Samarqand,Uzbekistan,2025-11-04,2,185.0,travel agency,Completed,5.0,True
+2682,Khiva Silk Hotel,Khiva,USA,2025-08-12,2,69.0,Booking.com,Completed,,True
+3161,Afrosiyob Inn,Samarkand,Germany,2025-11-10,4,60.0,Booking.com,Completed,,True
+2947,Chorsu Budget Hostel,Toshkent,Turkey,24/10/2025,4,33.0,booking.com,Completed,5.0,True
+2018,Amir Temur Business,Tashkent,Uzbekistan,2025-02-15,3,127.0,Website,No-show,,True
+2623,Registan Plaza,Samarkand,Germany,16/07/2025,1,97.0,Booking.com,Cancelled,,True
+2645,Navoi Garden Hotel,Tashkent,Uzbekistan,17/07/2025,3,66.0,Booking.com,Completed,,True
+2072,Tashkent City Tower,Tashkent,India,06/03/2025,2,247.0,Walk-in,Completed,,True
+3106,Tashkent City Tower,Tashkent,China,2025-11-13,1,253.0,Website,Completed,,True
+2860,Chorsu Budget Hostel,Toshkent,Russia,2025-09-24,3,34.0,Travel agency,Completed,3.0,True
+2662,Amir Temur Business,Tashkent,Uzbekistan,2025-08-05,3,119.0,Travel agency,Completed,4.0,True
+2520,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-06-18,2,73.0,Walk-in,Completed,3.0,True
+2109,Afrosiyob Inn,samarkand,Tajikistan,2025-03-28,3,64.0,Website,Completed,,True
+2214,Amir Temur Business,Tashkent,Tajikistan,21/04/2025,2,153.0,Website,Completed,3.0,True
+2337,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-05-25,5,33.0,Website,Completed,4.0,True
+2936,Bibi Khanum Boutique,Samarkand,Turkey,2025-10-05,4,225.0,Walk-in,Completed,,True
+2364,Amir Temur Business,Tashkent,South Korea,03/05/2025,2,145.0,Travel agency,Completed,,True
+3059,Lyabi Hauz House,Bukhara,Japan,02/10/2025,2,62.0,Booking.com,Completed,3.0,True
+2666,Navoi Garden Hotel, Tashkent ,Japan,13/08/2025,4,68.0,Walk-in,Cancelled,,True
+2526,Bibi Khanum Boutique,Samarkand,Kazakhstan,2025-06-06,1,196.0,Booking.com,Completed,,True
+2322,Tashkent City Tower,Tashkent,Uzbekistan,2025-05-04,4,247.0,Website,Completed,5.0,True
+2665,Tashkent City Tower,Tashkent,Kazakhstan,2025-08-02,3,254.0,Walk-in,No-show,,True
+3215,Amir Temur Business,Tashkent,South Korea,21/12/2025,1,110.0,Travel agency,Completed,,True
+2576,Tashkent City Tower,Tashkent,Russia,2025-07-12,2,223.0,Travel agency,Completed,5.0,True
+2760,Amir Temur Business,tashkent,South Korea,2025-09-21,2,130.0,Website,Completed,,True
+1971,Amir Temur Business,Tashkent,Kazakhstan,2025-01-01,4,116.0,Website,Completed,3.0,True
+2536,Amir Temur Business,Tashkent,Turkey,2025-06-17,3,113.0,Booking.com,Completed,4.0,True
+2890,Navoi Garden Hotel,Tashkent,South Korea,2025-09-17,1,86.0,booking.com,Completed,3.0,True
+1993,Chorsu Budget Hostel,Tashkent,Kazakhstan,2025-02-23,2,29.0,Walk-in,Completed,5.0,True
+2594,Amir Temur Business,Tashkent,Germany,20/07/2025,3,115.0,Booking.com,Completed,,True
+2008,Tashkent City Tower,Tashkent,Turkey,02/02/2025,1,223.0,Booking.com,No-show,,True
+2301,Tashkent City Tower,Tashkent,France,2025-05-09,1,261.0,website,Completed,4.0,True
+2892,Tashkent City Tower,Tashkent,South Korea,2025-09-08,2,248.0,Booking.com,Completed,5.0,True
+2321,Amir Temur Business,Tashkent,USA,2025-05-07,4,141.0,Travel agency,Completed,5.0,True
+2425,Amir Temur Business,Tashkent,Tajikistan,04/05/2025,2,143.0,walk-in,Completed,,True
+2100,Navoi Garden Hotel,Tashkent,Russia,2025-03-05,3,66.0,Travel agency,Completed,,True
+2416,Amir Temur Business,Tashkent,Kazakhstan,2025-05-02,4,150.0,Booking.com,Completed,5.0,True
+2647,Kalon Heritage,Bukhara,Turkey,2025-07-19,4,185.0,Website,Completed,4.0,True
+2400,Navoi Garden Hotel,Tashkent,Russia,21/05/2025,1,83.0,Booking.com,Completed,5.0,True
+2381,Amir Temur Business,Tashkent,Russia,2025-05-03,2,142.0,Travel agency,Completed,4.0,True
+3085,Amir Temur Business,tashkent,Russia,2025-11-09,3,113.0,Booking.com,Completed,,True
+2649,Afrosiyob Inn,Samarkand,Uzbekistan,2025-07-12,2,56.0,Booking.com,Completed,4.0,True
+2542,Navoi Garden Hotel,tashkent,Kazakhstan,21/06/2025,5,66.0,Travel agency,Cancelled,,True
+2083,Afrosiyob Inn,Samarkand,South Korea,2025-03-04,3,55.0,Walk-in,Completed,4.0,True
+3050,Navoi Garden Hotel,Toshkent,Germany,2025-10-12,3,79.0,Website,Completed,3.0,True
+2503,Registan Plaza,Samarkand,Germany,02/06/2025,3,101.0,Travel agency,Completed,4.0,True
+2271,Ark Palace Hotel,Bukhara,Uzbekistan,2025-04-24,5,114.0,Booking.com,Cancelled,,True
+1965,Amir Temur Business,tashkent,Uzbekistan,2025-01-19,2,128.0,Booking.com,Completed,5.0,True
+2564,Chorsu Budget Hostel,Tashkent,Germany,2025-07-01,4,25.0,Website,Completed,3.0,True
+2221,Khiva Silk Hotel,Khiva,France,2025-04-17,3,70.0,Booking.com,Completed,4.0,True
+2637,Ark Palace Hotel,Bukhara,Kazakhstan,2025-07-02,3,89.0,Booking.com,Completed,5.0,True
+3014,Navoi Garden Hotel,Tashkent,Uzbekistan,27/10/2025,5,76.0,Booking.com,Completed,4.0,True
+2483,Tashkent City Tower,Tashkent,Germany,2025-06-20,3,209.0,Walk-in,Completed,,True
+2950,Amir Temur Business,Tashkent,India,2025-10-20,7,127.0,Travel agency,Completed,4.0,True
+2457,Chorsu Budget Hostel,Tashkent,Uzbekistan,08/06/2025,4,28.0,Walk-in,Completed,,True
+2433,Ichan Kala Guesthouse,Khiva,Uzbekistan,2025-06-05,2,33.0,Booking.com,Completed,5.0,True
+3130,Amir Temur Business, Tashkent ,Russia,24/11/2025,2,110.0,Website,Completed,4.0,True
+2075,Tashkent City Tower,Tashkent,Russia,2025-03-09,7,218.0,website,Cancelled,,True
+2202,Chorsu Budget Hostel,Tashkent,Turkey,2025-04-17,2,30.0,website,Cancelled,,True
+2736,Lyabi Hauz House,Bukhara,Italy,2025-08-03,5,54.0,Website,Completed,4.0,True
+2396,Ark Palace Hotel,Bukhara,Kazakhstan,2025-05-07,1,116.0,Walk-in,Completed,5.0,True
+2234,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-04-06,1,34.0,Booking.com,Cancelled,,True
+2237,Navoi Garden Hotel,tashkent,South Korea,2025-04-11,1,86.0,Booking.com,Completed,,True
+2668,Amir Temur Business,Tashkent,Uzbekistan,26/08/2025,2,125.0,Travel agency,Completed,3.0,True
+2750,Tashkent City Tower,Tashkent,Turkey,2025-08-25,1,248.0,Walk-in,Completed,,True
+3203,Bibi Khanum Boutique,Samarkand,Germany,2025-12-17,2,199.0,Booking.com,Completed,,True
+2983,Amir Temur Business,Tashkent,Russia,2025-10-16,7,127.0,Website,Completed,5.0,True
+2592,Chorsu Budget Hostel,Tashkent,China,2025-07-18,3,25.0,Travel agency,Cancelled,,True
+2127,Afrosiyob Inn,Samarkand,South Korea,2025-03-22,3,65.0,Website,Completed,5.0,True
+3202,Afrosiyob Inn, Samarkand ,Uzbekistan,2025-12-08,2,65.0,Website,No-show,,True
+2222,Amir Temur Business,Tashkent,Uzbekistan,2025-04-12,4,126.0,Travel agency,Completed,4.0,True
+2136,Registan Plaza,samarkand,France,2025-04-23,4,110.0,Travel agency,Completed,,True
+2027,Khiva Silk Hotel,khiva,Tajikistan,2025-02-02,2,64.0,Website,Completed,,True
+1938,Bibi Khanum Boutique,Samarkand,Uzbekistan,2025-01-15,3,211.0,Travel agency,Completed,4.0,True
+3021,Amir Temur Business,Tashkent,Italy,2025-10-14,1,134.0,Walk-in,Completed,4.0,True
+3057,Ark Palace Hotel,Bukhara,South Korea,2025-10-26,3,98.0,Website,Completed,5.0,True
+2819,Navoi Garden Hotel,Tashkent,Russia,2025-09-12,3,77.0,Travel agency,Completed,5.0,True
+2030,Chorsu Budget Hostel,Tashkent,India,2025-02-16,2,28.0,Booking.com,Completed,4.0,True
+3044,Tashkent City Tower,Tashkent,Kazakhstan,2025-10-13,2,288.0,Travel agency,Completed,5.0,True
+2651,Ark Palace Hotel, Bukhara ,South Korea,2025-08-20,4,98.0,Website,Completed,4.0,True
+2997,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-10-28,3,76.0,Booking.com,Completed,5.0,True
+3162,Amir Temur Business,Tashkent,Russia,2025-11-25,5,119.0,Walk-in,Completed,,True
+2342,Tashkent City Tower,Tashkent,Uzbekistan,04/05/2025,2,269.0,Walk-in,Cancelled,,True
+2303,Amir Temur Business,Tashkent,Turkey,2025-05-07,3,152.0,Walk-in,Completed,5.0,True
+2888,Ark Palace Hotel,bukhara,Turkey,17/09/2025,2,116.0,Booking.com,Completed,4.0,True
+2078,Navoi Garden Hotel, Tashkent ,Turkey,2025-03-18,1,78.0,Travel agency,Completed,,True
+1949,Lyabi Hauz House,Bukhara,Russia,26/01/2025,4,51.0,Booking.com,Completed,,True
+1980,Registan Plaza,Samarkand,France,26/02/2025,1,114.0,Booking.com,Completed,4.0,True
+2959,Tashkent City Tower,Tashkent,Kazakhstan,2025-10-08,4,263.0,booking.com,Completed,4.0,True
+2414,Amir Temur Business,Tashkent,Uzbekistan,2025-05-19,5,131.0,Booking.com,Completed,,True
+1978,Ichan Kala Guesthouse,Khiva,Italy,2025-01-09,1,31.0,Website,Completed,4.0,True
+3227,Registan Plaza,Samarkand,Russia,2025-12-26,1,100.0,Travel agency,Completed,,True
+2213,Amir Temur Business,Toshkent,Uzbekistan,20/04/2025,3,153.0,Booking.com,Cancelled,,True
+2740,Kalon Heritage,Bukhara,Kazakhstan,2025-08-10,3,165.0,Booking.com,Completed,5.0,True
+2584,Bibi Khanum Boutique,Samarkand,Russia,2025-07-07,3,210.0,Booking.com,Completed,4.0,True
+2684,Ark Palace Hotel,Bukhara,Uzbekistan,05/08/2025,5,92.0,Website,Completed,5.0,True
+2792,Amir Temur Business,Tashkent,Uzbekistan,2025-09-02,7,140.0,Booking.com,Completed,4.0,True
+2862,Lyabi Hauz House,Bukhara,France,2025-09-18,3,64.0,Booking.com,Cancelled,,True
+3125,Navoi Garden Hotel,Tashkent,Germany,2025-11-20,2,67.0,Booking.com,Completed,,True
+2987,Amir Temur Business,Tashkent,Uzbekistan,2025-10-10,5,136.0,Booking.com,Completed,4.0,True
+2717,Amir Temur Business,Tashkent,USA,2025-08-23,3,133.0,travel agency,Completed,5.0,True
+2165,Tashkent City Tower,Tashkent,Uzbekistan,2025-04-28,2,249.0,Walk-in,Completed,,True
+2980,Tashkent City Tower,Tashkent,Germany,2025-10-19,3,243.0,Booking.com,Completed,5.0,True
+1935,Registan Plaza,Samarkand,USA,2025-01-22,1,99.0,Website,Completed,4.0,True
+2402,Tashkent City Tower,Tashkent,Kazakhstan,22/05/2025,1,290.0,booking.com,Completed,,True
+2704,Tashkent City Tower,Tashkent,Uzbekistan,2025-08-05,2,247.0,Walk-in,Completed,5.0,True
+2755,Amir Temur Business,tashkent,Japan,02/08/2025,4,110.0,Walk-in,Completed,4.0,True
+2046,Chorsu Budget Hostel,Tashkent,Kazakhstan,2025-03-11,4,28.0,Booking.com,Completed,3.0,True
+2357,Registan Plaza,Samarkand,South Korea,07/05/2025,7,120.0,Travel agency,Completed,3.0,True
+3231,Amir Temur Business,Tashkent,India,2025-12-25,7,127.0,Walk-in,No-show,,True
+2324,Tashkent City Tower,Tashkent,France,2025-05-12,2,273.0,Travel agency,Completed,,True
+2320,Afrosiyob Inn,Samarkand,China,2025-05-02,4,67.0,Booking.com,Completed,,True
+2671,Amir Temur Business,Tashkent,South Korea,25/08/2025,2,121.0,Booking.com,Completed,3.0,True
+2867,Tashkent City Tower,Tashkent,Kazakhstan,05/09/2025,4,262.0,Website,Completed,,True
+3208,Khiva Silk Hotel,Xiva,USA,2025-12-28,7,71.0,Travel agency,Cancelled,,True
+2354,Chorsu Budget Hostel,Tashkent,Kazakhstan,2025-05-13,1,33.0,Booking.com,Cancelled,,True
+2014,Kalon Heritage, Bukhara ,Tajikistan,2025-02-14,3,168.0,Booking.com,Completed,5.0,True
+2690,Tashkent City Tower, Tashkent ,China,2025-08-14,4,230.0,Travel agency,Completed,5.0,True
+2241,Tashkent City Tower,Tashkent,Turkey,2025-04-07,3,270.0,Booking.com,Completed,5.0,True
+3165,Ark Palace Hotel,Bukhara,Kazakhstan,13/11/2025,4,96.0,Website,Completed,4.0,True
+2865,Tashkent City Tower,Tashkent,Russia,2025-09-12,4,266.0,Website,Completed,,True
+3225,Amir Temur Business,Tashkent,India,11/12/2025,2,133.0,Booking.com,Completed,,True
+3146,Afrosiyob Inn,Samarkand,Uzbekistan,2025-11-23,5,67.0,booking.com,Completed,5.0,True
+2412,Afrosiyob Inn,Samarkand,USA,2025-05-03,4,67.0,Travel agency,Completed,3.0,True
+2910,Tashkent City Tower,Tashkent,Russia,2025-10-27,3,283.0,Travel agency,Completed,5.0,True
+2719,Ark Palace Hotel,Bukhara,USA,14/08/2025,2,94.0,Booking.com,Completed,4.0,True
+2957,Registan Plaza,samarkand,Turkey,2025-10-06,1,114.0,Travel agency,Completed,4.0,True
+2284,Navoi Garden Hotel,Tashkent,Germany,2025-05-02,7,77.0,Travel agency,Completed,4.0,True
+2577,Ark Palace Hotel,Bukhara,USA,2025-07-13,1,91.0,Travel agency,Completed,4.0,True
+1991,Tashkent City Tower,Tashkent,Russia,2025-02-12,3,216.0,Website,Completed,4.0,True
+2556,Khiva Silk Hotel,Khiva,Uzbekistan,2025-07-21,3,62.0,Booking.com,Completed,4.0,True
+2817,Amir Temur Business,Tashkent,Uzbekistan,09/09/2025,3,128.0,Website,Completed,4.0,True
+1968,Amir Temur Business,Tashkent,France,2025-01-13,3,123.0,Website,Completed,5.0,True
+3108,Registan Plaza,Samarkand,South Korea,2025-11-28,1,94.0,Travel agency,Completed,,True
+2005,Tashkent City Tower,Tashkent,France,17/02/2025,5,249.0,Website,Completed,5.0,True
+3077,Amir Temur Business,tashkent,France,2025-11-11,1,119.0,Website,Completed,,True
+2260,Bibi Khanum Boutique,Samarkand,Uzbekistan,2025-04-19,2,226.0,Travel agency,Completed,4.0,True
+2375,Amir Temur Business,Tashkent,Russia,2025-05-09,3,129.0,Booking.com,Completed,,True
+2806,Amir Temur Business,Tashkent,Turkey,2025-09-28,2,143.0,Website,Completed,,True
+2625,Chorsu Budget Hostel,tashkent,Uzbekistan,2025-07-15,3,26.0,Booking.com,Completed,4.0,True
+2638,Registan Plaza,Samarkand,India,2025-07-06,2,95.0,Travel agency,Completed,,True
+2007,Ark Palace Hotel,Bukhara,United Kingdom,2025-02-20,3,103.0,Website,Cancelled,,True
+2845,Ark Palace Hotel,Bukhara,Russia,2025-09-13,1,108.0,Booking.com,Completed,4.0,True
+2209,Amir Temur Business,Tashkent,Russia,2025-04-05,2,151.0,Website,Completed,5.0,True
+2899,Ark Palace Hotel, Bukhara ,USA,13/09/2025,5,102.0,Booking.com,Completed,3.0,True
+2487,Afrosiyob Inn,Samarkand,Uzbekistan,2025-06-20,2,60.0,Website,Completed,5.0,True
+3113,Tashkent City Tower,Tashkent,Uzbekistan,2025-11-09,4,214.0,Website,Completed,5.0,True
+2000,Tashkent City Tower,Tashkent,Russia,06/02/2025,1,228.0,Booking.com,Cancelled,,True
+2678,Amir Temur Business,Tashkent,Uzbekistan,2025-08-23,3,123.0,Booking.com,Completed,4.0,True
+2361,Khiva Silk Hotel,Khiva,United Kingdom,21/05/2025,3,73.0,Booking.com,Completed,3.0,True
+2607,Afrosiyob Inn,Samarkand,Kazakhstan,2025-07-13,5,63.0,Website,Completed,,True
+2748,Tashkent City Tower, Tashkent ,Japan,2025-08-21,2,231.0,Website,Completed,4.0,True
+2219,Bibi Khanum Boutique,Samarkand,France,2025-04-04,3,245.0,Travel agency,Completed,,True
+2410,Afrosiyob Inn,Samarkand,Uzbekistan,2025-05-27,5,70.0,Travel agency,Completed,,True
+3054,Afrosiyob Inn,Samarkand,Russia,2025-10-06,1,68.0,Website,Completed,3.0,True
+2616,Navoi Garden Hotel,Tashkent,Russia,2025-07-23,1,66.0,Website,Completed,4.0,True
+2311,Khiva Silk Hotel,Khiva,China,27/05/2025,3,78.0,Travel agency,Completed,,True
+2724,Registan Plaza,Samarkand,Uzbekistan,21/08/2025,3,114.0,Walk-in,Completed,5.0,True
+2356,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-05-19,1,33.0,Travel agency,Completed,4.0,True
+1930,Amir Temur Business,Tashkent,Tajikistan,2025-01-10,2,131.0,Travel agency,Completed,,True
+2319,Tashkent City Tower,Toshkent,Kazakhstan,2025-05-21,2,240.0,Walk-in,Completed,4.0,True
+2940,Chorsu Budget Hostel,Tashkent,Russia,2025-10-15,1,34.0,Booking.com,Completed,4.0,True
+2077,Tashkent City Tower,Tashkent,Russia,2025-03-13,5,242.0,Booking.com,Completed,4.0,True
+2391,Chorsu Budget Hostel,Tashkent,South Korea,2025-05-10,4,35.0,Website,Completed,,True
+2567,Chorsu Budget Hostel,Tashkent,China,2025-07-06,7,27.0,Walk-in,Cancelled,,True
+1982,Registan Plaza,Samarkand,Kazakhstan,2025-02-28,3,102.0,Website,Completed,4.0,True
+2699,Ark Palace Hotel,Bukhara,Uzbekistan,2025-08-02,2,87.0,Website,Completed,4.0,True
+2582,Lyabi Hauz House, Bukhara ,Russia,2025-07-05,3,56.0,Website,Completed,4.0,True
+3131,Tashkent City Tower,Tashkent,Russia,2025-11-28,3,213.0,Booking.com,Completed,,True
+3028,Bibi Khanum Boutique,Samarkand,Uzbekistan,2025-10-08,3,250.0,Travel agency,Completed,,True
+2733,Amir Temur Business,Tashkent,China,2025-08-13,3,124.0,Travel agency,Completed,4.0,True
+3060,Amir Temur Business,Tashkent,Kazakhstan,2025-10-11,1,130.0,booking.com,Completed,4.0,True
+2963,Tashkent City Tower,Tashkent,Uzbekistan,2025-10-18,1,282.0,website,Completed,,True
+2874,Ark Palace Hotel,bukhara,India,2025-09-26,4,100.0,Travel agency,Completed,,True
+2605,Lyabi Hauz House,Bukhara,South Korea,2025-07-02,1,55.0,Walk-in,Completed,4.0,True
+2933,Registan Plaza,Samarkand,Uzbekistan,2025-10-19,2,114.0,Booking.com,Completed,4.0,True
+2746,Ark Palace Hotel,Bukhara,Uzbekistan,2025-08-11,3,87.0,Booking.com,Cancelled,,True
+2398,Navoi Garden Hotel,Tashkent,Turkey,2025-05-17,1,84.0,Booking.com,Completed,3.0,True
+2388,Ichan Kala Guesthouse, Khiva ,Uzbekistan,2025-05-25,2,35.0,travel agency,Completed,,True
+2054,Registan Plaza,Samarkand,Uzbekistan,09/03/2025,3,95.0,booking.com,Completed,,True
+2531,Afrosiyob Inn,Samarkand,Japan,2025-06-12,1,59.0,Walk-in,Completed,3.0,True
+2124,Navoi Garden Hotel,tashkent,Russia,2025-03-21,1,65.0,Travel agency,Completed,4.0,True
+2896,Registan Plaza,Samarkand,Uzbekistan,2025-09-11,2,110.0,Travel agency,Completed,4.0,True
+2810,Afrosiyob Inn,Samarkand,Turkey,2025-09-21,4,71.0,Walk-in,Completed,5.0,True
+2787,Registan Plaza, Samarkand ,South Korea,18/09/2025,2,129.0,booking.com,Completed,,True
+2886,Chorsu Budget Hostel,tashkent,Turkey,2025-09-05,5,31.0,Walk-in,Cancelled,,True
+2399,Ark Palace Hotel,Bukhara,Turkey,2025-05-27,3,110.0,Booking.com,Completed,5.0,True
+2145,Navoi Garden Hotel,Tashkent,USA,2025-04-01,3,83.0,Website,Completed,4.0,True
+2823,Tashkent City Tower, Tashkent ,Turkey,28/09/2025,2,275.0,Travel agency,Cancelled,,True
+2470,Amir Temur Business,Tashkent,Turkey,2025-06-21,2,119.0,Booking.com,Completed,3.0,True
+1927,Tashkent City Tower,Tashkent,Kazakhstan,2025-01-07,2,247.0,Travel agency,Completed,,True
+2038,Amir Temur Business,Tashkent,Russia,2025-03-23,1,119.0,Walk-in,Completed,,True
+2455,Amir Temur Business,Tashkent,Uzbekistan,08/06/2025,2,124.0,website,Cancelled,,True
+2294,Amir Temur Business,Toshkent,Russia,2025-05-25,4,143.0,Website,Completed,4.0,True
+2131,Ark Palace Hotel,Bukhara,South Korea,13/03/2025,4,95.0,Booking.com,Completed,3.0,True
+2769,Tashkent City Tower,Tashkent,China,23/09/2025,2,275.0,Booking.com,Completed,4.0,True
+2198,Tashkent City Tower,Tashkent,Japan,11/04/2025,2,275.0,Travel agency,Completed,4.0,True
+2465,Registan Plaza,Samarkand,Germany,2025-06-01,3,97.0,Travel agency,Completed,3.0,True
+2463,Tashkent City Tower,Tashkent,Uzbekistan,07/06/2025,5,246.0,Travel agency,Completed,4.0,True
+2712,Amir Temur Business,Tashkent,India,21/08/2025,2,118.0,Booking.com,Completed,5.0,True
+2822,Ichan Kala Guesthouse,khiva,Turkey,2025-09-27,2,36.0,Walk-in,Cancelled,,True
+2377,Ichan Kala Guesthouse,khiva,Turkey,2025-05-15,1,37.0,Booking.com,Completed,4.0,True
+2106,Tashkent City Tower,Tashkent,Japan,2025-03-11,1,226.0,Walk-in,Completed,,True
+2696,Tashkent City Tower,Tashkent,Turkey,28/08/2025,3,241.0,Website,Completed,,True
+2784,Chorsu Budget Hostel,Tashkent,South Korea,2025-09-02,3,34.0,Travel agency,Cancelled,,True
+2217,Lyabi Hauz House,Bukhara,Italy,2025-04-11,3,65.0,Website,Completed,,True
+2366,Kalon Heritage,Bukhara,United Kingdom,16/05/2025,1,215.0,Walk-in,Cancelled,,True
+2921,Chorsu Budget Hostel,Tashkent,Turkey,2025-10-23,2,34.0,Booking.com,Completed,5.0,True
+2044,Khiva Silk Hotel,Khiva,China,16/03/2025,4,60.0,booking.com,Completed,,True
+2104,Navoi Garden Hotel,Tashkent,China,2025-03-26,5,65.0,Walk-in,No-show,,True
+2248,Chorsu Budget Hostel,Toshkent,Tajikistan,2025-04-28,5,34.0,Walk-in,Completed,3.0,True
+2705,Tashkent City Tower,Tashkent,Uzbekistan,2025-08-02,3,229.0,Booking.com,Completed,5.0,True
+3009,Ichan Kala Guesthouse,Khiva,Russia,2025-10-05,4,34.0,Travel agency,Completed,,True
+1962,Navoi Garden Hotel,Tashkent,India,2025-01-26,5,70.0,Booking.com,Completed,,True
+2725,Navoi Garden Hotel, Tashkent ,Tajikistan,2025-08-04,2,71.0,Booking.com,Completed,,True
+3120,Amir Temur Business,tashkent,France,2025-11-03,7,119.0,Booking.com,Completed,5.0,True
+2937,Khiva Silk Hotel,Khiva,Japan,2025-10-05,2,74.0,walk-in,Completed,3.0,True
+2764,Afrosiyob Inn,Samarkand,South Korea,21/09/2025,5,69.0,Booking.com,Completed,4.0,True
+2734,Navoi Garden Hotel,Tashkent,South Korea,18/08/2025,1,78.0,Booking.com,Completed,3.0,True
+2360,Tashkent City Tower,tashkent,Tajikistan,2025-05-19,4,275.0,Walk-in,Completed,,True
+2042,Ichan Kala Guesthouse,Khiva,Uzbekistan,19/03/2025,2,36.0,Website,Completed,4.0,True
+1934,Navoi Garden Hotel,Tashkent,Turkey,2025-01-23,1,79.0,Travel agency,Completed,4.0,True
+2796,Registan Plaza,Samarkand,Kazakhstan,2025-09-02,5,112.0,Walk-in,Completed,4.0,True
+3171,Kalon Heritage,Bukhara,Germany,2025-11-18,3,192.0,travel agency,Completed,,True
+2105,Chorsu Budget Hostel,Tashkent,Tajikistan,2025-03-24,7,25.0,website,Completed,3.0,True
+2215,Tashkent City Tower, Tashkent ,France,2025-04-14,2,276.0,Walk-in,Completed,,True
+2894,Navoi Garden Hotel,Tashkent,India,08/09/2025,2,90.0,Booking.com,Completed,,True
+1998,Registan Plaza,Samarkand,Turkey,2025-02-28,2,111.0,Walk-in,Completed,5.0,True
+2156,Amir Temur Business,Tashkent,Uzbekistan,2025-04-16,3,137.0,Booking.com,Completed,,True
+2705,Tashkent City Tower,Tashkent,Uzbekistan,2025-08-02,3,229.0,Booking.com,Completed,5.0,True
+2116,Navoi Garden Hotel,Tashkent,Turkey,2025-03-16,4,68.0,Booking.com,Cancelled,,True
+2529,Tashkent City Tower,Tashkent,South Korea,2025-06-10,3,236.0,Website,Completed,,True
+2621,Amir Temur Business,Tashkent,France,2025-07-11,1,130.0,Website,Completed,3.0,True
+2650,Chorsu Budget Hostel,Tashkent,USA,18/07/2025,7,25.0,Booking.com,Completed,5.0,True
+2583,Tashkent City Tower, Tashkent ,Turkey,25/07/2025,4,248.0,walk-in,Completed,5.0,True
+2010,Amir Temur Business,Tashkent,Kazakhstan,16/02/2025,3,133.0,Website,Completed,,True
+2037,Amir Temur Business,Tashkent,Germany,22/03/2025,3,119.0,travel agency,Completed,5.0,True
+3000,Registan Plaza,Samarqand,USA,2025-10-15,3,113.0,Travel agency,Completed,5.0,True
+2995,Navoi Garden Hotel,Tashkent,United Kingdom,05/10/2025,1,86.0,Travel agency,Completed,4.0,True
+2383,Tashkent City Tower,Tashkent,China,2025-05-20,4,292.0,Travel agency,Completed,5.0,True
+3150,Lyabi Hauz House,Bukhara,Germany,27/11/2025,5,52.0,Website,Completed,3.0,True
+2167,Navoi Garden Hotel,Tashkent,China,02/04/2025,2,91.0,Website,Cancelled,,True
+2026,Afrosiyob Inn,Samarkand,India,28/02/2025,4,56.0,Walk-in,Completed,4.0,True
+2434,Ark Palace Hotel,Bukhara,Italy,14/06/2025,3,89.0,Booking.com,Cancelled,,True
+2840,Lyabi Hauz House,Bukhara,Russia,2025-09-14,3,60.0,Booking.com,No-show,,True
+2636,Navoi Garden Hotel,Tashkent,United Kingdom,2025-07-24,4,72.0,Booking.com,Completed,4.0,True
+3232,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-12-16,4,68.0,Booking.com,Completed,,True
+2602,Amir Temur Business,Tashkent,China,2025-07-16,4,118.0,Website,Completed,,True
+2680,Ark Palace Hotel,Bukhara,Russia,2025-08-13,4,88.0,booking.com,Completed,3.0,True
+3179,Ark Palace Hotel,Bukhara,China,2025-12-28,1,97.0,Travel agency,Completed,4.0,True
+2253,Tashkent City Tower, Tashkent ,USA,23/04/2025,2,290.0,travel agency,Completed,,True
+2261,Ichan Kala Guesthouse,Khiva,Uzbekistan,2025-04-14,5,39.0,travel agency,Completed,,True
+2418,Tashkent City Tower,Tashkent,Germany,2025-05-27,4,245.0,Website,Completed,3.0,True
+2467,Bibi Khanum Boutique,Samarkand,China,2025-06-13,2,198.0,Travel agency,Completed,5.0,True
+3103,Ichan Kala Guesthouse,Khiva,Turkey,2025-11-21,4,30.0,Website,Completed,,True
+2931,Tashkent City Tower,Tashkent,China,2025-10-03,3,267.0,booking.com,Completed,,True
+2443,Amir Temur Business, Tashkent ,India,2025-06-02,3,112.0,booking.com,Completed,5.0,True
+2265,Tashkent City Tower,tashkent,Turkey,2025-04-09,1,267.0,Travel agency,Completed,5.0,True
+3126,Navoi Garden Hotel,Tashkent,Uzbekistan,12/11/2025,2,75.0,Website,Completed,4.0,True
+3219,Ichan Kala Guesthouse,Khiva,China,2025-12-09,4,35.0,Booking.com,Cancelled,,True
+2426,Bibi Khanum Boutique,Samarkand,China,08/05/2025,1,225.0,Booking.com,Completed,4.0,True
+2318,Chorsu Budget Hostel,Tashkent,India,28/05/2025,4,31.0,Travel agency,Cancelled,,True
+2408,Tashkent City Tower,Tashkent,Uzbekistan,27/05/2025,3,290.0,Booking.com,Completed,,True
+2043,Afrosiyob Inn,Samarkand,India,2025-03-21,1,60.0,Walk-in,Completed,,True
+2086,Navoi Garden Hotel,Tashkent,Turkey,2025-03-27,1,70.0,Booking.com,Completed,4.0,True
+3134,Bibi Khanum Boutique, Samarkand ,Japan,2025-11-23,2,204.0,Travel agency,Completed,5.0,True
+2278,Tashkent City Tower,tashkent,Russia,27/05/2025,4,249.0,Travel agency,Completed,3.0,True
+3160,Tashkent City Tower, Tashkent ,China,2025-11-20,2,248.0,travel agency,Completed,5.0,True
+2497,Amir Temur Business,Tashkent,France,2025-06-19,4,126.0,Travel agency,Completed,5.0,True
+2370,Amir Temur Business,Tashkent,South Korea,2025-05-08,2,137.0,Website,Completed,3.0,True
+2403,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-05-01,3,78.0,Booking.com,Completed,4.0,True
+2948,Lyabi Hauz House,Bukhara,Russia,2025-10-16,4,68.0,Booking.com,Completed,,True
+2617,Chorsu Budget Hostel,Tashkent,Germany,2025-07-05,3,28.0,Booking.com,Completed,,True
+3095,Amir Temur Business,Tashkent,Uzbekistan,2025-11-08,3,113.0,Booking.com,Completed,,True
+2190,Amir Temur Business,Tashkent,India,2025-04-13,4,140.0,Booking.com,Completed,,True
+3193,Afrosiyob Inn,Samarkand,Turkey,2025-12-28,2,60.0,Website,Completed,,True
+3041,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-10-24,1,76.0,Booking.com,Cancelled,,True
+2012,Ichan Kala Guesthouse,Khiva,South Korea,2025-02-14,4,36.0,Booking.com,Completed,,True
+3138,Kalon Heritage,bukhara,India,2025-11-22,1,173.0,Website,Completed,,True
+2231,Navoi Garden Hotel,Tashkent,Uzbekistan,20/04/2025,4,88.0,Website,Completed,3.0,True
+3154,Tashkent City Tower,Tashkent,Japan,06/11/2025,7,222.0,website,Completed,,True
+2276,Navoi Garden Hotel, Tashkent ,Russia,2025-05-01,5,86.0,Walk-in,Cancelled,,True
+2841,Amir Temur Business,tashkent,Uzbekistan,2025-09-16,4,140.0,Website,No-show,,True
+3008,Navoi Garden Hotel,Tashkent,Russia,22/10/2025,3,91.0,Website,Completed,4.0,True
+2206,Amir Temur Business,Tashkent,India,26/04/2025,2,146.0,Booking.com,Completed,2.0,True
+2807,Tashkent City Tower,Tashkent,South Korea,03/09/2025,4,268.0,Website,Completed,4.0,True
+2982,Tashkent City Tower,tashkent,India,2025-10-08,3,263.0,Website,Completed,,True
+2628,Tashkent City Tower,Tashkent,China,2025-07-04,2,217.0,Walk-in,Completed,,True
+2334,Chorsu Budget Hostel, Tashkent ,Italy,2025-05-12,4,33.0,Booking.com,Completed,,True
+3127,Navoi Garden Hotel,Tashkent,Russia,2025-11-19,3,66.0,Website,Completed,3.0,True
+2175,Tashkent City Tower,Tashkent,USA,2025-04-06,2,280.0,travel agency,Cancelled,,True
+2107,Registan Plaza,Samarkand,Germany,2025-03-25,4,98.0,Booking.com,No-show,,True
+2856,Khiva Silk Hotel,Khiva,Russia,2025-09-24,2,72.0,Booking.com,Completed,5.0,True
+2938,Tashkent City Tower,Tashkent,China,23/10/2025,1,240.0,Walk-in,Completed,4.0,True
+2310,Ark Palace Hotel,Bukhara,Russia,2025-05-08,3,104.0,Travel agency,Completed,5.0,True
+2918,Tashkent City Tower,Tashkent,Kazakhstan,2025-10-26,3,242.0,Booking.com,Completed,,True
+3116,Chorsu Budget Hostel,tashkent,Kazakhstan,2025-11-19,4,27.0,Walk-in,Completed,,True
+2855,Tashkent City Tower,Tashkent,Turkey,2025-09-08,3,265.0,travel agency,Completed,,True
+2207,Tashkent City Tower,Tashkent,Uzbekistan,2025-04-20,3,269.0,Booking.com,Completed,5.0,True
+2154,Navoi Garden Hotel,tashkent,India,2025-04-06,3,89.0,website,Completed,5.0,True
+2453,Tashkent City Tower,Tashkent,India,2025-06-17,7,220.0,Travel agency,Completed,5.0,True
+2133,Chorsu Budget Hostel,tashkent,Russia,2025-04-10,2,35.0,Website,Completed,4.0,True
+2193,Amir Temur Business,Tashkent,Uzbekistan,07/04/2025,3,146.0,Website,Cancelled,,True
+2378,Lyabi Hauz House,Bukhara,Kazakhstan,2025-05-01,2,66.0,Travel agency,Completed,,True
+2297,Amir Temur Business,Toshkent,India,20/05/2025,4,153.0,Travel agency,Completed,5.0,True
+3099,Tashkent City Tower,tashkent,India,18/11/2025,4,249.0,Travel agency,Completed,5.0,True
+2482,Khiva Silk Hotel,Khiva,United Kingdom,2025-06-20,5,63.0,Website,Completed,,True
+2627,Tashkent City Tower,Toshkent,Italy,2025-07-07,2,235.0,Booking.com,Completed,5.0,True
+2302,Tashkent City Tower, Tashkent ,India,19/05/2025,2,263.0,booking.com,Completed,4.0,True
+1945,Afrosiyob Inn,Samarkand,Tajikistan,15/01/2025,3,59.0,Travel agency,Completed,5.0,True
+3235,Amir Temur Business,Tashkent,Russia,2025-12-21,1,132.0,Booking.com,Cancelled,,True
+2413,Tashkent City Tower,Tashkent,Italy,2025-05-28,5,244.0,Travel agency,Completed,4.0,True
+3129,Afrosiyob Inn,samarkand,Kazakhstan,2025-11-10,3,63.0,Walk-in,Completed,5.0,True
+2962,Khiva Silk Hotel,Khiva,Japan,05/10/2025,3,70.0,Booking.com,Completed,,True
+2528,Amir Temur Business,Toshkent,India,2025-06-08,2,125.0,Booking.com,Completed,5.0,True
+2850,Navoi Garden Hotel,tashkent,Uzbekistan,2025-09-09,3,85.0,Walk-in,Completed,4.0,True
+2545,Amir Temur Business,Tashkent,China,04/07/2025,3,123.0,Travel agency,Cancelled,,True
+2551,Bibi Khanum Boutique,Samarkand,Russia,2025-07-10,3,181.0,Walk-in,No-show,,True
+2771,Ark Palace Hotel,Bukhara,Germany,2025-09-18,2,112.0,Booking.com,Completed,,True
+1936,Amir Temur Business, Tashkent ,China,2025-01-28,2,129.0,travel agency,Completed,5.0,True
+3205,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-12-15,7,27.0,Website,Completed,4.0,True
+2155,Khiva Silk Hotel,Khiva,Japan,2025-04-02,2,83.0,Website,Completed,,True
+3147,Tashkent City Tower,Tashkent,South Korea,07/11/2025,1,227.0,Booking.com,Completed,,True
+2691,Tashkent City Tower,Tashkent,Germany,25/08/2025,1,236.0,Booking.com,Completed,5.0,True
+2562,Chorsu Budget Hostel, Tashkent ,Turkey,10/07/2025,3,29.0,Website,Completed,,True
+2035,Amir Temur Business,Tashkent,Uzbekistan,2025-03-13,3,114.0,Travel agency,Completed,3.0,True
+2587,Tashkent City Tower,Tashkent,Uzbekistan,11/07/2025,4,243.0,booking.com,Completed,4.0,True
+2538,Bibi Khanum Boutique,Samarkand,USA,2025-06-10,2,202.0,Booking.com,Completed,3.0,True
+2735,Kalon Heritage,Bukhara,Uzbekistan,2025-08-16,1,177.0,Travel agency,Completed,4.0,True
+2233,Tashkent City Tower,Tashkent,South Korea,2025-04-26,4,242.0,walk-in,Cancelled,,True
+2397,Tashkent City Tower,tashkent,Uzbekistan,2025-05-02,2,244.0,website,Completed,4.0,True
+2629,Chorsu Budget Hostel,Tashkent,Japan,2025-07-25,2,28.0,Booking.com,Completed,,True
+2292,Navoi Garden Hotel,tashkent,India,2025-05-15,1,90.0,Website,Completed,,True
+3003,Amir Temur Business,Tashkent,United Kingdom,2025-10-02,2,143.0,Booking.com,Completed,3.0,True
+2130,Amir Temur Business,Tashkent,Italy,2025-03-12,2,115.0,Booking.com,Completed,,True
+2139,Tashkent City Tower,Tashkent,Uzbekistan,2025-04-16,2,287.0,Travel agency,Completed,5.0,True
+2066,Tashkent City Tower,Tashkent,Uzbekistan,2025-03-19,3,247.0,Booking.com,Completed,4.0,True
+2349,Chorsu Budget Hostel,Tashkent,Russia,2025-05-20,2,32.0,Booking.com,Completed,3.0,True
+3159,Tashkent City Tower,Tashkent,Uzbekistan,2025-11-12,3,229.0,booking.com,Cancelled,,True
+2707,Amir Temur Business,Tashkent,India,19/08/2025,3,132.0,Website,Completed,4.0,True
+2409,Tashkent City Tower,Tashkent,Uzbekistan,2025-05-02,1,266.0,Walk-in,Completed,4.0,True
+2417,Amir Temur Business,Tashkent,Uzbekistan,2025-05-28,3,152.0,Website,Completed,4.0,True
+2445,Tashkent City Tower,Tashkent,Uzbekistan,2025-06-27,3,227.0,Website,Completed,5.0,True
+2335,Tashkent City Tower,Tashkent,Kazakhstan,2025-05-27,3,287.0,Website,Completed,4.0,True
+2502,Navoi Garden Hotel,Tashkent,China,2025-06-01,1,71.0,Walk-in,Completed,5.0,True
+2013,Afrosiyob Inn,Samarkand,Kazakhstan,2025-02-14,2,67.0,Travel agency,Cancelled,,True
+2096,Tashkent City Tower,Tashkent,Russia,2025-03-03,2,224.0,Travel agency,Cancelled,,True
+2226,Amir Temur Business,Tashkent,Turkey,26/04/2025,2,145.0,Website,Completed,3.0,True
+2274,Bibi Khanum Boutique,Samarkand,Russia,2025-05-07,2,226.0,Travel agency,Cancelled,,True
+3080,Amir Temur Business,Tashkent,South Korea,13/11/2025,1,113.0,Travel agency,Completed,4.0,True
+3052,Chorsu Budget Hostel,Tashkent,Turkey,2025-10-09,1,32.0,Website,Completed,3.0,True
+3067,Bibi Khanum Boutique,Samarkand,Uzbekistan,2025-10-03,3,215.0,Walk-in,Completed,5.0,True
+1959,Registan Plaza,Samarkand,Uzbekistan,2025-01-22,2,101.0,Website,Completed,,True
+2500,Tashkent City Tower,Tashkent,Russia,2025-06-03,2,221.0,Booking.com,No-show,,True
+2082,Navoi Garden Hotel,tashkent,Uzbekistan,2025-03-25,1,72.0,Website,Completed,5.0,True
+2868,Tashkent City Tower,Tashkent,Russia,2025-09-19,4,257.0,Booking.com,Completed,,True
+2889,Tashkent City Tower,Tashkent,China,2025-09-08,4,244.0,booking.com,No-show,,True
+2021,Amir Temur Business,Tashkent,Uzbekistan,2025-02-21,2,121.0,Travel agency,Completed,5.0,True
+2945,Chorsu Budget Hostel,Tashkent,USA,2025-10-26,4,33.0,travel agency,Completed,5.0,True
+2984,Tashkent City Tower,Tashkent,South Korea,2025-10-27,1,289.0,Website,Completed,4.0,True
+3029,Registan Plaza,Samarkand,Turkey,2025-10-09,1,123.0,Booking.com,Cancelled,,True
+2525,Chorsu Budget Hostel,Tashkent,South Korea,2025-06-06,4,28.0,Travel agency,Completed,,True
+2730,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-08-24,2,67.0,Booking.com,Completed,3.0,True
+2446,Navoi Garden Hotel,Tashkent,United Kingdom,2025-06-19,7,66.0,Website,No-show,,True
+2407,Ichan Kala Guesthouse,Khiva,Russia,2025-05-21,2,34.0,Travel agency,Completed,,True
+2510,Ark Palace Hotel, Bukhara ,Uzbekistan,2025-06-15,3,86.0,booking.com,Completed,5.0,True
+3199,Amir Temur Business,Tashkent,Uzbekistan,2025-12-01,4,118.0,Travel agency,Completed,5.0,True
+3218,Chorsu Budget Hostel,Tashkent,India,2025-12-27,2,27.0,Website,Completed,4.0,True
+2580,Navoi Garden Hotel,Tashkent,Russia,2025-07-23,1,70.0,Booking.com,Completed,,True
+2546,Registan Plaza,samarkand,France,2025-07-28,5,103.0,Walk-in,No-show,,True
+2454,Navoi Garden Hotel,Tashkent,Russia,2025-06-04,3,71.0,Booking.com,Completed,,True
+2549,Registan Plaza,Samarkand,Russia,2025-07-21,5,102.0,Travel agency,Completed,5.0,True
+2914,Tashkent City Tower,Tashkent,Italy,2025-10-23,2,271.0,Website,Completed,,True
+2613,Tashkent City Tower,Tashkent,Russia,2025-07-26,3,253.0,travel agency,Completed,2.0,True
+2951,Bibi Khanum Boutique,Samarkand,France,2025-10-02,4,219.0,Travel agency,Completed,5.0,True
+2913,Tashkent City Tower,Tashkent,India,05/10/2025,2,270.0,Website,Completed,4.0,True
+2205,Tashkent City Tower,Tashkent,Uzbekistan,2025-04-24,4,268.0,Website,Completed,,True
+2871,Ark Palace Hotel,Bukhara,Kazakhstan,2025-09-24,3,99.0,Website,Completed,4.0,True
+1973,Amir Temur Business,Tashkent,Tajikistan,2025-01-25,1,123.0,Booking.com,Completed,,True
+2624,Tashkent City Tower,Tashkent,Turkey,2025-07-21,2,245.0,Travel agency,Completed,4.0,True
+2793,Tashkent City Tower,Tashkent,Uzbekistan,2025-09-12,3,266.0,Walk-in,Completed,4.0,True
+2051,Tashkent City Tower,tashkent,China,2025-03-18,2,216.0,travel agency,Completed,5.0,True
+1996,Registan Plaza,Samarkand,France,2025-02-18,5,109.0,Travel agency,Completed,5.0,True
+3084,Tashkent City Tower,Tashkent,Russia,2025-11-04,1,241.0,Booking.com,Completed,,True
+2076,Registan Plaza,Samarkand,China,2025-03-07,7,106.0,booking.com,Cancelled,,True
+3178,Tashkent City Tower,Tashkent,Russia,19/12/2025,4,226.0,Booking.com,Completed,5.0,True
+2332,Bibi Khanum Boutique,Samarkand,Russia,15/05/2025,3,218.0,Booking.com,Cancelled,,True
+3002,Afrosiyob Inn,Samarkand,China,2025-10-14,3,66.0,Travel agency,Completed,,True
+2975,Amir Temur Business,Tashkent,Uzbekistan,2025-10-12,5,146.0,website,Completed,,True
+2512,Registan Plaza,Samarkand,France,2025-06-23,3,100.0,booking.com,Completed,,True
+1925,Tashkent City Tower,Tashkent,China,2025-01-26,4,233.0,Website,Cancelled,,True
+1974,Registan Plaza,samarkand,Turkey,2025-01-27,5,114.0,Website,Cancelled,,True
+2770,Amir Temur Business, Tashkent ,Uzbekistan,2025-09-23,3,131.0,Website,Completed,5.0,True
+2461,Registan Plaza,Samarkand,South Korea,2025-06-12,3,99.0,Website,Completed,,True
+2606,Chorsu Budget Hostel,Tashkent,South Korea,01/07/2025,1,27.0,Travel agency,Completed,4.0,True
+2701,Amir Temur Business,Tashkent,Uzbekistan,2025-08-21,2,113.0,Travel agency,Cancelled,,True
+2996,Tashkent City Tower,Tashkent,Russia,23/10/2025,4,267.0,Website,Completed,4.0,True
+2126,Khiva Silk Hotel,Khiva,Uzbekistan,2025-03-28,5,60.0,Walk-in,Completed,4.0,True
+1976,Ark Palace Hotel,Bukhara,Russia,14/01/2025,2,95.0,Travel agency,Completed,,True
+2119,Tashkent City Tower, Tashkent ,Kazakhstan,14/03/2025,2,214.0,Travel agency,Completed,5.0,True
+2486,Tashkent City Tower,Tashkent,Russia,2025-06-07,4,226.0,Walk-in,Completed,4.0,True
+2578,Tashkent City Tower,Tashkent,Russia,2025-07-21,7,222.0,Booking.com,No-show,,True
+1937,Kalon Heritage,bukhara,Turkey,2025-01-07,1,173.0,Booking.com,Completed,,True
+2307,Chorsu Budget Hostel,tashkent,Tajikistan,11/05/2025,2,30.0,Walk-in,No-show,,True
+2312,Tashkent City Tower,Tashkent,Kazakhstan,05/05/2025,3,282.0,Booking.com,Completed,5.0,True
+2462,Bibi Khanum Boutique,Samarkand,Kazakhstan,05/06/2025,3,190.0,walk-in,Completed,,True
+2851,Amir Temur Business,tashkent,Russia,2025-09-18,3,145.0,Booking.com,Completed,5.0,True
+2518,Lyabi Hauz House,Bukhara,Uzbekistan,10/06/2025,3,60.0,Website,Completed,5.0,True
+2946,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-10-06,4,83.0,Booking.com,Completed,5.0,True
+2180,Navoi Garden Hotel,Tashkent,China,2025-04-22,4,84.0,Website,Completed,,True
+2727,Chorsu Budget Hostel,Tashkent,South Korea,2025-08-27,4,30.0,Website,Completed,,True
+2367,Registan Plaza,samarkand,Uzbekistan,22/05/2025,2,129.0,Travel agency,Completed,,True
+2664,Registan Plaza,Samarqand,Uzbekistan,2025-08-07,2,102.0,Website,Completed,5.0,True
+3137,Ark Palace Hotel,Bukhara,Uzbekistan,2025-11-11,3,95.0,Travel agency,Cancelled,,True
+2711,Navoi Garden Hotel,Tashkent,India,2025-08-12,2,78.0,website,Completed,4.0,True
+2353,Amir Temur Business,Tashkent,China,2025-05-28,4,133.0,Travel agency,Completed,,True
+2448,Khiva Silk Hotel,Khiva,Russia,2025-06-28,5,65.0,Booking.com,Completed,,True
+1958,Tashkent City Tower,Tashkent,Russia,2025-01-25,2,226.0,Travel agency,No-show,,True
+3198,Chorsu Budget Hostel,Tashkent,India,2025-12-07,3,26.0,Booking.com,Completed,,True
+2917,Chorsu Budget Hostel,Tashkent,Tajikistan,2025-10-08,4,30.0,Website,Completed,2.0,True
+3096,Registan Plaza,Samarkand,Kazakhstan,2025-11-14,4,95.0,Booking.com,Completed,4.0,True
+2115,Registan Plaza,samarkand,Russia,2025-03-01,2,111.0,Website,Completed,4.0,True
+3123,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-11-21,5,30.0,Walk-in,Completed,3.0,True
+1972,Tashkent City Tower,Tashkent,Russia,2025-01-15,2,226.0,Travel agency,Completed,,True
+2469,Navoi Garden Hotel,Toshkent,China,2025-06-15,2,72.0,Booking.com,Cancelled,,True
+2401,Tashkent City Tower,Tashkent,USA,2025-05-09,3,254.0,Walk-in,Completed,,True
+2687,Kalon Heritage,Bukhara,India,2025-08-26,5,162.0,Booking.com,Completed,3.0,True
+2006,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-02-28,2,30.0,Website,Completed,4.0,True
+2348,Lyabi Hauz House, Bukhara ,India,24/05/2025,4,62.0,Travel agency,Completed,5.0,True
+2698,Tashkent City Tower,Tashkent,Uzbekistan,2025-08-24,3,244.0,Website,Completed,,True
+3094,Ark Palace Hotel,Bukhara,Turkey,2025-11-12,3,88.0,Travel agency,Completed,,True
+3016,Navoi Garden Hotel,Tashkent,France,2025-10-17,1,86.0,Booking.com,Completed,3.0,True
+3214,Tashkent City Tower,Tashkent,Russia,2025-12-07,7,233.0,booking.com,Completed,,True
+3064,Kalon Heritage, Bukhara ,Uzbekistan,2025-10-27,2,207.0,Website,Completed,5.0,True
+2820,Khiva Silk Hotel,Khiva,Uzbekistan,2025-09-10,1,79.0,Website,Completed,3.0,True
+2125,Ichan Kala Guesthouse, Khiva ,India,2025-03-23,1,32.0,Website,Completed,3.0,True
+2393,Tashkent City Tower,Tashkent,Turkey,16/05/2025,2,270.0,Website,Completed,4.0,True
+2339,Registan Plaza,Samarkand,China,2025-05-19,4,118.0,Booking.com,Completed,4.0,True
+2993,Chorsu Budget Hostel, Tashkent ,Germany,2025-10-25,2,32.0,Website,Completed,,True
+2827,Tashkent City Tower,Tashkent,Kazakhstan,21/09/2025,3,260.0,Website,Cancelled,,True
+2390,Registan Plaza,Samarkand,Uzbekistan,2025-05-12,4,111.0,Website,Completed,5.0,True
+2988,Tashkent City Tower,Tashkent,Uzbekistan,2025-10-27,3,247.0,Booking.com,Completed,3.0,True
+2958,Registan Plaza,samarkand,France,2025-10-02,2,126.0,Travel agency,Completed,,True
+2084,Lyabi Hauz House,Bukhara,Russia,2025-03-27,2,58.0,Travel agency,Completed,2.0,True
+3119,Tashkent City Tower,Tashkent,Uzbekistan,05/11/2025,1,250.0,Booking.com,Cancelled,,True
+2501,Amir Temur Business,Tashkent,South Korea,2025-06-21,2,132.0,Website,Completed,,True
+2907,Khiva Silk Hotel,Khiva,Tajikistan,2025-10-09,1,69.0,Booking.com,Completed,5.0,True
+3224,Khiva Silk Hotel, Khiva ,Uzbekistan,2025-12-04,1,72.0,Booking.com,Completed,4.0,True
+2967,Amir Temur Business,Tashkent,Germany,2025-10-08,4,137.0,Booking.com,Completed,4.0,True
+2723,Lyabi Hauz House,Bukhara,France,08/08/2025,3,52.0,Travel agency,Cancelled,,True
+2619,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-07-10,4,26.0,Booking.com,Completed,5.0,True
+2749,Tashkent City Tower,Tashkent,France,2025-08-26,2,217.0,website,Completed,,True
+2522,Tashkent City Tower,Tashkent,Russia,2025-06-21,5,232.0,Booking.com,Completed,4.0,True
+2836,Ark Palace Hotel,Bukhara,Uzbekistan,2025-09-01,2,109.0,Booking.com,Completed,4.0,True
+2009,Chorsu Budget Hostel,Tashkent,United Kingdom,06/02/2025,3,25.0,booking.com,Completed,4.0,True
+1954,Tashkent City Tower,Tashkent,Kazakhstan,23/01/2025,5,222.0,Booking.com,Completed,4.0,True
+2340,Chorsu Budget Hostel,tashkent,Italy,2025-05-14,3,35.0,Booking.com,Completed,5.0,True
+2821,Tashkent City Tower,Tashkent,Kazakhstan,10/09/2025,1,287.0,Travel agency,Completed,3.0,True
+2111,Afrosiyob Inn,Samarkand,Russia,2025-03-04,2,59.0,Walk-in,Completed,,True
+2944,Amir Temur Business, Tashkent ,Italy,2025-10-25,5,139.0,walk-in,Completed,4.0,True
+2184,Chorsu Budget Hostel,Tashkent,China,2025-04-12,2,35.0,booking.com,Cancelled,,True
+2227,Tashkent City Tower,Tashkent,Japan,2025-04-25,3,283.0,Booking.com,Completed,5.0,True
+3173,Navoi Garden Hotel,Tashkent,Kazakhstan,2025-12-01,4,76.0,Booking.com,Completed,,True
+2263,Amir Temur Business,Tashkent,Russia,2025-04-24,2,138.0,Travel agency,Completed,3.0,True
+2395,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-05-10,4,33.0,Website,Completed,4.0,True
+3166,Tashkent City Tower,Tashkent,Russia,08/11/2025,2,252.0,walk-in,Completed,4.0,True
+2255,Amir Temur Business,Tashkent,Tajikistan,2025-04-08,4,144.0,Booking.com,Completed,5.0,True
+3010,Ark Palace Hotel,Bukhara,Uzbekistan,22/10/2025,4,112.0,Booking.com,Completed,4.0,True
+2964,Tashkent City Tower,Tashkent,India,2025-10-02,1,264.0,Travel agency,Completed,5.0,True
+2069,Tashkent City Tower,Tashkent,USA,2025-03-12,3,240.0,Booking.com,Completed,5.0,True
+3032,Ark Palace Hotel,Bukhara,Uzbekistan,2025-10-22,2,103.0,Travel agency,Completed,,True
+2442,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-06-16,1,26.0,Walk-in,Completed,3.0,True
+2140,Amir Temur Business,Tashkent,South Korea,2025-04-13,2,134.0,Travel agency,Completed,,True
+2596,Navoi Garden Hotel,Tashkent,Kazakhstan,2025-07-17,1,69.0,Website,Cancelled,,True
+3110,Amir Temur Business,Tashkent,China,2025-11-18,3,125.0,Booking.com,Completed,,True
+2579,Khiva Silk Hotel,Khiva,Russia,2025-07-25,3,69.0,Travel agency,Completed,5.0,True
+2061,Registan Plaza, Samarkand ,France,01/03/2025,3,100.0,Booking.com,No-show,,True
+3186,Navoi Garden Hotel,Tashkent,Kazakhstan,19/12/2025,3,65.0,Booking.com,Completed,5.0,True
+2675,Registan Plaza,Samarkand,Germany,2025-08-28,4,100.0,Website,No-show,,True
+2144,Amir Temur Business,Tashkent,South Korea,05/04/2025,3,128.0,Travel agency,Completed,,True
+2197,Navoi Garden Hotel,Tashkent,Italy,2025-04-08,2,86.0,Booking.com,Completed,,True
+2640,Tashkent City Tower,Tashkent,Uzbekistan,19/07/2025,2,232.0,Travel agency,No-show,,True
+2897,Afrosiyob Inn,Samarkand,Russia,2025-09-22,1,67.0,Website,Completed,4.0,True
+2330,Tashkent City Tower,Tashkent,France,2025-05-23,2,254.0,Website,Completed,5.0,True
+3017,Tashkent City Tower,Tashkent,Uzbekistan,06/10/2025,3,265.0,Walk-in,Completed,,True
+2652,Chorsu Budget Hostel,Tashkent,France,2025-08-02,2,28.0,Booking.com,Completed,5.0,True
+2060,Amir Temur Business,Tashkent,China,2025-03-12,4,116.0,Travel agency,Cancelled,,True
+2166,Amir Temur Business,Tashkent,Kazakhstan,02/04/2025,1,135.0,Website,Completed,5.0,True
+2444,Ichan Kala Guesthouse,Khiva,South Korea,2025-06-10,2,35.0,Website,Completed,,True
+2614,Kalon Heritage,Bukhara,Uzbekistan,2025-07-11,4,176.0,Travel agency,Cancelled,,True
+2495,Afrosiyob Inn,Samarkand,Turkey,2025-06-01,3,64.0,Travel agency,Completed,,True
+2142,Ark Palace Hotel,bukhara,Germany,2025-04-14,5,116.0,Travel agency,Completed,4.0,True
+2039,Chorsu Budget Hostel,Tashkent,France,12/03/2025,2,25.0,Booking.com,Completed,,True
+1999,Tashkent City Tower,Tashkent,Russia,2025-02-11,2,232.0,Travel agency,Completed,5.0,True
+2091,Chorsu Budget Hostel,Tashkent,Italy,01/03/2025,2,30.0,Website,Completed,4.0,True
+2182,Bibi Khanum Boutique,Samarkand,Russia,25/04/2025,4,242.0,Website,Completed,,True
+1941,Amir Temur Business,Tashkent,USA,09/01/2025,2,119.0,Travel agency,Cancelled,,True
+1944,Tashkent City Tower,Tashkent,Russia,26/01/2025,1,221.0,Website,Completed,,True
+2838,Tashkent City Tower,Tashkent,South Korea,24/09/2025,2,287.0,Travel agency,Completed,5.0,True
+2247,Ark Palace Hotel,Bukhara,France,2025-04-11,3,112.0,Booking.com,Completed,,True
+2571,Amir Temur Business,Tashkent,Turkey,2025-07-22,2,110.0,Walk-in,Completed,,True
+2878,Amir Temur Business,Tashkent,China,2025-09-17,4,135.0,Booking.com,Completed,,True
+2392,Ichan Kala Guesthouse,Khiva,Turkey,2025-05-18,2,38.0,Travel agency,Completed,5.0,True
+2633,Registan Plaza,samarkand,Russia,2025-07-04,1,110.0,Booking.com,Cancelled,,True
+2224,Chorsu Budget Hostel,Tashkent,Germany,2025-04-09,4,32.0,Booking.com,Completed,4.0,True
+2880,Tashkent City Tower, Tashkent ,Germany,2025-09-23,4,282.0,Walk-in,Completed,5.0,True
+2323,Tashkent City Tower,Tashkent,China,2025-05-05,2,276.0,Booking.com,Completed,,True
+1931,Amir Temur Business,Tashkent,Uzbekistan,11/01/2025,3,112.0,Website,Completed,,True
+3139,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-11-21,3,76.0,website,Cancelled,,True
+2235,Chorsu Budget Hostel,Tashkent,Germany,2025-04-24,3,30.0,Travel agency,Completed,4.0,True
+3180,Tashkent City Tower,Toshkent,Turkey,2025-12-20,3,237.0,Travel agency,Completed,4.0,True
+3107,Afrosiyob Inn,samarkand,Turkey,2025-11-24,2,57.0,Website,Completed,,True
+2744,Ark Palace Hotel,Bukhara,Kazakhstan,2025-08-26,2,98.0,Booking.com,Completed,,True
+2118,Tashkent City Tower, Tashkent ,Russia,28/03/2025,3,222.0,Website,Cancelled,,True
+2157,Tashkent City Tower,Tashkent,Russia,2025-04-19,1,249.0,Travel agency,Completed,5.0,True
+3148,Amir Temur Business,Tashkent,USA,2025-11-17,2,120.0,Booking.com,Completed,5.0,True
+3031,Tashkent City Tower,Tashkent,Kazakhstan,2025-10-07,2,289.0,website,Cancelled,,True
+2459,Tashkent City Tower,Tashkent,Uzbekistan,2025-06-05,2,209.0,Booking.com,Completed,,True
+2088,Registan Plaza,samarkand,France,2025-03-24,1,112.0,Travel agency,Completed,5.0,True
+2187,Ark Palace Hotel, Bukhara ,Germany,2025-04-03,2,118.0,Booking.com,Completed,5.0,True
+2837,Amir Temur Business,Tashkent,Turkey,2025-09-14,2,126.0,Booking.com,Completed,5.0,True
+2927,Ark Palace Hotel,Bukhara,Kazakhstan,05/10/2025,2,113.0,booking.com,Completed,4.0,True
+2065,Tashkent City Tower,Toshkent,Uzbekistan,2025-03-10,4,212.0,Travel agency,Completed,,True
+3136,Chorsu Budget Hostel,Tashkent,South Korea,07/11/2025,3,29.0,Booking.com,Completed,5.0,True
+2783,Ark Palace Hotel,Bukhara,China,2025-09-07,3,106.0,Website,Completed,3.0,True
+2052,Registan Plaza,Samarkand,Italy,01/03/2025,3,97.0,booking.com,Completed,3.0,True
+2942,Afrosiyob Inn,Samarkand,Turkey,2025-10-24,1,72.0,Booking.com,Cancelled,,True
+2853,Tashkent City Tower,Tashkent,India,2025-09-20,3,257.0,Booking.com,Completed,,True
+2932,Afrosiyob Inn,Samarkand,India,2025-10-28,5,64.0,Website,Completed,4.0,True
+2622,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-07-01,7,75.0,Booking.com,Completed,4.0,True
+3085,Amir Temur Business,tashkent,Russia,2025-11-09,3,113.0,Booking.com,Completed,,True
+2563,Tashkent City Tower,Tashkent,India,15/07/2025,2,235.0,Booking.com,Completed,,True
+2475,Registan Plaza,Samarkand,Russia,17/06/2025,3,103.0,Website,Completed,4.0,True
+2915,Amir Temur Business,tashkent,Russia,08/10/2025,3,132.0,Booking.com,Completed,3.0,True
+2844,Navoi Garden Hotel,Tashkent,Russia,2025-09-19,2,86.0,Travel agency,Completed,5.0,True
+2188,Tashkent City Tower,Tashkent,Uzbekistan,2025-04-03,1,241.0,Website,Completed,3.0,True
+2642,Ark Palace Hotel,Bukhara,India,24/07/2025,4,99.0,Booking.com,Completed,4.0,True
+2266,Navoi Garden Hotel,tashkent,Russia,2025-04-26,1,75.0,Booking.com,Completed,,True
+2194,Amir Temur Business,Tashkent,Russia,2025-04-03,2,148.0,Booking.com,Completed,4.0,True
+2923,Tashkent City Tower,Tashkent,USA,2025-10-05,5,254.0,Walk-in,Completed,,True
+2767,Afrosiyob Inn,Samarkand,India,24/09/2025,2,70.0,booking.com,Completed,4.0,True
+2557,Chorsu Budget Hostel,Tashkent,Tajikistan,2025-07-09,4,28.0,Website,No-show,,True
+2171,Registan Plaza,Samarkand,Russia,21/04/2025,3,127.0,Booking.com,Completed,5.0,True
+3011,Ichan Kala Guesthouse,Khiva,Kazakhstan,22/10/2025,4,40.0,Booking.com,Completed,4.0,True
+2925,Registan Plaza,Samarkand,Russia,2025-10-15,2,127.0,Travel agency,Completed,4.0,True
+1951,Tashkent City Tower,Tashkent,China,2025-01-12,1,244.0,Website,Completed,,True
+3048,Kalon Heritage,bukhara,Tajikistan,2025-10-11,3,220.0,Website,Completed,,True
+3153,Ark Palace Hotel,Bukhara,South Korea,2025-11-07,2,96.0,walk-in,Completed,,True
+3102,Navoi Garden Hotel,Tashkent,Japan,2025-11-17,5,73.0,Booking.com,Completed,5.0,True
+3187,Khiva Silk Hotel,Khiva,Japan,2025-12-23,3,67.0,Travel agency,Completed,4.0,True
+2273,Khiva Silk Hotel,Khiva,Uzbekistan,2025-04-13,2,70.0,Travel agency,Completed,4.0,True
+2264,Registan Plaza,samarkand,Uzbekistan,08/04/2025,2,120.0,Website,Completed,,True
+2268,Bibi Khanum Boutique,samarkand,Kazakhstan,2025-04-10,2,207.0,Website,No-show,,True
+2524,Navoi Garden Hotel,Tashkent,Turkey,05/06/2025,3,71.0,Booking.com,Completed,,True
+2674,Ark Palace Hotel,Bukhara,Turkey,20/08/2025,7,93.0,Travel agency,No-show,,True
+2489,Tashkent City Tower,Tashkent,Russia,2025-06-18,3,213.0,Walk-in,Completed,5.0,True
+2663,Amir Temur Business,tashkent,Japan,13/08/2025,4,113.0,Travel agency,Completed,,True
+2114,Afrosiyob Inn,Samarkand,Russia,2025-03-11,2,66.0,Booking.com,Completed,,True
+2045,Afrosiyob Inn,Samarkand,Turkey,2025-03-12,3,66.0,Website,Completed,5.0,True
+3177,Tashkent City Tower, Tashkent ,Turkey,2025-12-22,4,234.0,Booking.com,Completed,5.0,True
+3209,Khiva Silk Hotel,Khiva,Uzbekistan,2025-12-20,2,62.0,Booking.com,Completed,4.0,True
+3191,Tashkent City Tower,Tashkent,Russia,2025-12-07,3,241.0,Travel agency,Completed,3.0,True
+3072,Afrosiyob Inn, Samarkand ,France,2025-10-27,2,64.0,Booking.com,Completed,,True
+2121,Khiva Silk Hotel,Khiva,China,2025-03-04,2,67.0,Website,Completed,4.0,True
+2658,Registan Plaza,Samarkand,United Kingdom,2025-08-12,3,102.0,Booking.com,Completed,,True
+2220,Lyabi Hauz House,Bukhara,Uzbekistan,2025-04-02,4,66.0,Booking.com,Completed,4.0,True
+2262,Navoi Garden Hotel,Tashkent,France,2025-04-19,1,88.0,website,Completed,5.0,True
+2384,Tashkent City Tower,Tashkent,Kazakhstan,2025-05-15,3,287.0,Booking.com,Completed,3.0,True
+3143,Ichan Kala Guesthouse,Khiva,Russia,2025-11-22,2,35.0,website,Completed,,True
+2554,Amir Temur Business,Tashkent,Uzbekistan,2025-07-17,1,114.0,Travel agency,Completed,4.0,True
+2137,Tashkent City Tower,Tashkent,Uzbekistan,13/04/2025,1,290.0,walk-in,Completed,5.0,True
+2742,Tashkent City Tower, Tashkent ,South Korea,05/08/2025,3,224.0,Booking.com,Completed,4.0,True
+2275,Navoi Garden Hotel,Toshkent,Uzbekistan,2025-05-11,3,87.0,Travel agency,Completed,3.0,True
+3184,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-12-18,1,72.0,Booking.com,Completed,4.0,True
+2572,Amir Temur Business,Tashkent,Uzbekistan,20/07/2025,3,123.0,Website,Completed,4.0,True
+2476,Khiva Silk Hotel,khiva,Turkey,2025-06-16,5,62.0,Booking.com,Completed,,True
+2741,Navoi Garden Hotel,Tashkent,United Kingdom,2025-08-01,3,66.0,Booking.com,Completed,3.0,True
+2656,Afrosiyob Inn, Samarkand ,Russia,2025-08-26,3,66.0,Booking.com,Completed,5.0,True
+2692,Afrosiyob Inn,Samarkand,South Korea,2025-08-17,2,58.0,Booking.com,Cancelled,,True
+3164,Ark Palace Hotel, Bukhara ,Kazakhstan,25/11/2025,2,90.0,Booking.com,Completed,,True
+2496,Tashkent City Tower,Tashkent,Germany,2025-06-28,2,225.0,Website,Completed,5.0,True
+2049,Tashkent City Tower,tashkent,Russia,2025-03-04,2,210.0,Walk-in,Completed,4.0,True
+3172,Khiva Silk Hotel,Khiva,Uzbekistan,2025-12-15,1,64.0,Booking.com,Completed,3.0,True
+3100,Ark Palace Hotel,Bukhara,China,2025-11-22,7,88.0,Website,Completed,5.0,True
+1990,Ark Palace Hotel,Bukhara,France,2025-02-12,4,96.0,Booking.com,Completed,4.0,True
+3222,Tashkent City Tower,Tashkent,Uzbekistan,27/12/2025,1,254.0,Booking.com,Completed,4.0,True
+2657,Chorsu Budget Hostel,Tashkent,Kazakhstan,15/08/2025,1,28.0,Website,Completed,,True
+2282,Navoi Garden Hotel,Tashkent,Russia,2025-05-28,4,76.0,Booking.com,Completed,,True
+2081,Tashkent City Tower,Tashkent,Russia,20/03/2025,2,230.0,Walk-in,Completed,4.0,True
+2611,Lyabi Hauz House,Bukhara,Italy,2025-07-11,5,59.0,Booking.com,Completed,4.0,True
+2808,Amir Temur Business,Tashkent,Uzbekistan,2025-09-06,1,151.0,Walk-in,Completed,,True
+2374,Amir Temur Business,Toshkent,India,2025-05-15,3,130.0,Booking.com,Completed,4.0,True
+2643,Ark Palace Hotel,Bukhara,Uzbekistan,28/07/2025,4,88.0,Website,Completed,5.0,True
+3056,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-10-04,3,35.0,Website,Completed,3.0,True
+2285,Registan Plaza,Samarqand,India,2025-05-17,2,127.0,Website,Completed,5.0,True
+2949,Amir Temur Business,Tashkent,Uzbekistan,2025-10-22,2,135.0,Website,Completed,5.0,True
+2159,Chorsu Budget Hostel,Tashkent,Uzbekistan,14/04/2025,4,35.0,Website,Cancelled,,True
+2597,Ark Palace Hotel,Bukhara,Italy,28/07/2025,2,92.0,Booking.com,Completed,,True
+1977,Registan Plaza,Samarkand,Uzbekistan,02/01/2025,4,106.0,Travel agency,Completed,5.0,True
+2019,Registan Plaza,samarkand,Russia,28/02/2025,1,103.0,Booking.com,Completed,4.0,True
+2753,Amir Temur Business,Tashkent,Italy,2025-08-02,4,115.0,Website,Completed,5.0,True
+3144,Registan Plaza,Samarkand,China,2025-11-23,7,109.0,Website,Completed,3.0,True
+2832,Navoi Garden Hotel,Toshkent,USA,2025-09-13,4,75.0,Booking.com,Completed,,True
+2928,Amir Temur Business, Tashkent ,Russia,2025-10-06,4,151.0,Website,Completed,5.0,True
+3152,Khiva Silk Hotel, Khiva ,Uzbekistan,2025-11-24,3,61.0,Booking.com,Completed,5.0,True
+3027,Tashkent City Tower,Tashkent,Japan,2025-10-02,3,254.0,Travel agency,Completed,4.0,True
+2864,Khiva Silk Hotel,Khiva,Uzbekistan,2025-09-08,2,69.0,Booking.com,Completed,5.0,True
+2405,Amir Temur Business,Tashkent,USA,2025-05-03,3,136.0,Booking.com,Cancelled,,True
+2559,Tashkent City Tower,Tashkent,Uzbekistan,2025-07-24,2,240.0,Travel agency,Completed,5.0,True
+2281,Tashkent City Tower,Tashkent,Russia,20/05/2025,4,268.0,Walk-in,Completed,,True
+2941,Afrosiyob Inn,Samarkand,India,2025-10-04,4,75.0,Booking.com,Cancelled,,True
+1966,Tashkent City Tower,Tashkent,Tajikistan,2025-01-18,2,229.0,Walk-in,Completed,,True
+2474,Tashkent City Tower, Tashkent ,China,2025-06-10,3,244.0,Booking.com,Completed,5.0,True
+2509,Amir Temur Business,Tashkent,Uzbekistan,2025-06-24,1,132.0,Booking.com,Cancelled,,True
+1985,Tashkent City Tower,Tashkent,South Korea,2025-02-03,3,241.0,Booking.com,Completed,4.0,True
+2147,Khiva Silk Hotel,Khiva,Germany,06/04/2025,2,81.0,Website,Completed,5.0,True
+2786,Navoi Garden Hotel,Tashkent,China,2025-09-11,3,87.0,Booking.com,Completed,,True
+2830,Navoi Garden Hotel,Tashkent,Uzbekistan,06/09/2025,3,80.0,Website,No-show,,True
+1955,Amir Temur Business, Tashkent ,China,2025-01-27,3,111.0,Booking.com,No-show,,True
+2553,Tashkent City Tower,Tashkent,China,2025-07-04,5,217.0,Travel agency,Completed,4.0,True
+2702,Navoi Garden Hotel,Tashkent,South Korea,2025-08-10,1,75.0,Travel agency,No-show,,True
+2601,Ark Palace Hotel,bukhara,France,2025-07-12,1,95.0,Walk-in,Completed,4.0,True
+2298,Afrosiyob Inn,Samarkand,Japan,19/05/2025,3,72.0,Travel agency,Cancelled,,True
+2225,Tashkent City Tower,Tashkent,Uzbekistan,22/04/2025,4,261.0,Travel agency,Completed,,True
+2094,Amir Temur Business,Tashkent,Germany,2025-03-28,1,131.0,Booking.com,Completed,5.0,True
+2362,Afrosiyob Inn,Samarkand,India,2025-05-18,2,76.0,Travel agency,Cancelled,,True
+2706,Chorsu Budget Hostel,tashkent,United Kingdom,2025-08-28,2,28.0,Website,Completed,4.0,True
+2372,Lyabi Hauz House,bukhara,Turkey,2025-05-20,1,60.0,Website,Completed,,True
+2098,Registan Plaza,Samarkand,South Korea,2025-03-12,2,98.0,Walk-in,Cancelled,,True
+3145,Registan Plaza, Samarkand ,France,2025-11-13,7,115.0,Booking.com,No-show,,True
+2992,Registan Plaza,samarkand,Uzbekistan,10/10/2025,4,132.0,Booking.com,Completed,4.0,True
+2772,Registan Plaza, Samarkand ,Germany,2025-09-11,3,116.0,Website,Completed,3.0,True
+3035,Khiva Silk Hotel,Khiva,USA,2025-10-04,2,77.0,Walk-in,Completed,,True
+3230,Ark Palace Hotel,Bukhara,USA,2025-12-26,30,92.0,Travel agency,Cancelled,,False
+2306,Registan Plaza, Samarkand ,South Korea,2025-05-20,5,118.0,travel agency,Completed,5.0,True
+2939,Lyabi Hauz House,bukhara,Tajikistan,2025-10-06,3,63.0,Walk-in,Completed,,True
+2272,Registan Plaza,Samarkand,Russia,2025-04-04,3,129.0,Website,Completed,5.0,True
+2499,Ark Palace Hotel,Bukhara,United Kingdom,2025-06-20,3,102.0,Booking.com,No-show,,True
+2290,Khiva Silk Hotel,Khiva,Tajikistan,09/05/2025,5,74.0,Website,No-show,,True
+2492,Amir Temur Business,Tashkent,Japan,2025-06-22,2,127.0,Website,Completed,5.0,True
+2488,Tashkent City Tower,Tashkent,Russia,2025-06-16,1,216.0,Travel agency,Completed,5.0,True
+2877,Tashkent City Tower,Tashkent,Uzbekistan,2025-09-12,2,281.0,Booking.com,Completed,5.0,True
+2815,Chorsu Budget Hostel, Tashkent ,Uzbekistan,2025-09-13,2,29.0,travel agency,Completed,4.0,True
+2277,Amir Temur Business,tashkent,Kazakhstan,2025-05-08,1,126.0,Booking.com,Completed,5.0,True
+2644,Ark Palace Hotel,Bukhara,Turkey,16/07/2025,3,98.0,Booking.com,Completed,,True
+2242,Tashkent City Tower,Tashkent,Turkey,2025-04-22,3,249.0,Booking.com,Completed,3.0,True
+3091,Chorsu Budget Hostel,Tashkent,Russia,2025-11-22,2,28.0,Booking.com,Completed,3.0,True
+2439,Amir Temur Business,Tashkent,Italy,2025-06-16,2,117.0,Travel agency,Completed,5.0,True
+2758,Tashkent City Tower,Tashkent,Uzbekistan,11/09/2025,4,253.0,Booking.com,Completed,4.0,True
+3185,Amir Temur Business,Tashkent,Kazakhstan,19/12/2025,2,113.0,Website,Completed,,True
+2754,Khiva Silk Hotel,Khiva,Kazakhstan,17/08/2025,2,65.0,Booking.com,Completed,5.0,True
+3158,Tashkent City Tower,Tashkent,Russia,2025-11-14,3,254.0,Booking.com,Completed,5.0,True
+3174,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-12-27,3,70.0,Travel agency,Completed,4.0,True
+3063,Navoi Garden Hotel,tashkent,Uzbekistan,2025-10-06,2,84.0,Website,Completed,4.0,True
+2352,Tashkent City Tower,Tashkent,Uzbekistan,25/05/2025,5,261.0,Booking.com,Completed,5.0,True
+3118,Registan Plaza, Samarkand ,Uzbekistan,2025-11-04,2,105.0,Booking.com,Completed,5.0,True
+2204,Ark Palace Hotel,Bukhara,Uzbekistan,2025-04-05,1,110.0,Booking.com,Completed,5.0,True
+2232,Ark Palace Hotel,Bukhara,Uzbekistan,28/04/2025,5,112.0,Travel agency,Completed,,True
+3105,Afrosiyob Inn,samarkand,Japan,2025-11-09,3,59.0,Website,Completed,,True
+2506,Bibi Khanum Boutique,Samarkand,Kazakhstan,2025-06-24,2,204.0,Booking.com,Completed,,True
+2305,Registan Plaza,Samarkand,Japan,2025-05-07,2,110.0,Travel agency,Completed,4.0,True
+2930,Navoi Garden Hotel,tashkent,Russia,2025-10-09,3,78.0,Booking.com,Cancelled,,True
+2816,Tashkent City Tower,tashkent,Germany,2025-09-08,2,250.0,Booking.com,Completed,4.0,True
+2023,Amir Temur Business,Tashkent,Russia,2025-02-16,2,119.0,Booking.com,Completed,5.0,True
+3062,Amir Temur Business,Tashkent,France,2025-10-05,4,143.0,Travel agency,Completed,4.0,True
+2479,Amir Temur Business,Tashkent,India,14/06/2025,3,111.0,Website,Completed,3.0,True
+2252,Chorsu Budget Hostel,Tashkent,Russia,2025-04-14,3,33.0,Booking.com,Completed,4.0,True
+2379,Afrosiyob Inn,Samarqand,Germany,17/05/2025,2,75.0,Website,Completed,,True
+2255,Amir Temur Business,Tashkent,Tajikistan,2025-04-08,4,144.0,Booking.com,Completed,5.0,True
+2811,Registan Plaza,Samarkand,Uzbekistan,2025-09-05,4,117.0,Booking.com,Completed,4.0,True
+2411,Chorsu Budget Hostel,Tashkent,Kazakhstan,10/05/2025,4,30.0,Booking.com,Completed,4.0,True
+2355,Tashkent City Tower,Tashkent,Kazakhstan,2025-05-04,3,252.0,Walk-in,Completed,5.0,True
+2057,Chorsu Budget Hostel,Tashkent,South Korea,2025-03-10,2,30.0,Website,Cancelled,,True
+2565,Amir Temur Business,Tashkent,Russia,2025-07-25,2,112.0,Travel agency,Completed,3.0,True
+3058,Registan Plaza,Samarkand,Uzbekistan,2025-10-26,2,116.0,Travel agency,Completed,,True
+2631,Registan Plaza,Samarkand,France,07/07/2025,1,109.0,website,Completed,4.0,True
+3175,Amir Temur Business,Tashkent,Uzbekistan,25/12/2025,7,124.0,Booking.com,Completed,,True
+2994,Amir Temur Business,Tashkent,Russia,2025-10-27,5,153.0,Travel agency,Completed,3.0,True
+2074,Ark Palace Hotel,Bukhara,Russia,2025-03-01,2,96.0,Booking.com,Completed,5.0,True
+2317,Tashkent City Tower,Toshkent,USA,2025-05-12,1,271.0,booking.com,Completed,,True
+2243,Registan Plaza,Samarkand,China,2025-04-10,3,132.0,Travel agency,Completed,5.0,True
+2800,Tashkent City Tower,Tashkent,Uzbekistan,2025-09-16,4,284.0,travel agency,Completed,,True
+2150,Bibi Khanum Boutique,Samarkand,Russia,15/04/2025,4,232.0,Website,Completed,4.0,True
+2661,Amir Temur Business,Tashkent,Russia,2025-08-10,5,116.0,Walk-in,Completed,4.0,True
+2080,Tashkent City Tower,Tashkent,France,2025-03-18,2,247.0,Website,Completed,,True
+2879,Amir Temur Business,Tashkent,Germany,2025-09-04,7,137.0,website,Completed,5.0,True
+2129,Chorsu Budget Hostel,Tashkent,India,2025-03-03,1,26.0,Booking.com,Completed,,True
+2906,Amir Temur Business,Tashkent,Turkey,2025-09-18,5,134.0,travel agency,Cancelled,,True
+2550,Tashkent City Tower,Tashkent,China,2025-07-06,3,244.0,Travel agency,Completed,3.0,True
+3053,Tashkent City Tower,Tashkent,South Korea,2025-10-25,4,253.0,Travel agency,Completed,,True
+2382,Tashkent City Tower,Tashkent,Japan,01/05/2025,2,244.0,Travel agency,Completed,4.0,True
+2555,Amir Temur Business,Tashkent,Uzbekistan,2025-07-18,4,130.0,Booking.com,Completed,3.0,True
+3090,Amir Temur Business,Tashkent,India,2025-11-06,5,119.0,Travel agency,Completed,4.0,True
+3004,Amir Temur Business,Toshkent,Turkey,2025-10-16,1,153.0,Website,Completed,5.0,True
+2128,Tashkent City Tower,Tashkent,Russia,2025-03-28,4,217.0,Booking.com,Completed,,True
+3117,Tashkent City Tower,Tashkent,USA,2025-11-06,3,234.0,Booking.com,Completed,5.0,True
+3089,Khiva Silk Hotel,Khiva,Uzbekistan,14/11/2025,3,68.0,website,Cancelled,,True
+2064,Afrosiyob Inn,Samarkand,France,2025-03-03,3,67.0,travel agency,Completed,5.0,True
+3229,Khiva Silk Hotel,Khiva,Turkey,2025-12-05,1,65.0,Booking.com,Completed,5.0,True
+2660,Khiva Silk Hotel,Khiva,Uzbekistan,2025-08-27,2,68.0,Website,Completed,4.0,True
+2504,Kalon Heritage,Bukhara,Russia,2025-06-07,3,166.0,Travel agency,Completed,5.0,True
+2630,Tashkent City Tower,Tashkent,Italy,27/07/2025,3,218.0,Booking.com,Completed,,True
+2683,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-08-11,2,26.0,Booking.com,Cancelled,,True
+2916,Amir Temur Business,Tashkent,South Korea,08/10/2025,4,142.0,Website,Completed,,True
+2033,Registan Plaza,Samarkand,Uzbekistan,2025-03-16,3,106.0,Booking.com,Completed,,True
+2256,Chorsu Budget Hostel,Tashkent,South Korea,2025-04-05,3,32.0,Website,No-show,,True
+2655,Ichan Kala Guesthouse,Khiva,France,2025-08-05,2,30.0,Travel agency,Cancelled,,True
+3066,Registan Plaza,Samarkand,Kazakhstan,2025-10-26,4,131.0,Website,Completed,,True
+3019,Chorsu Budget Hostel,Tashkent,South Korea,2025-10-04,2,34.0,Booking.com,Completed,,True
+2586,Amir Temur Business,Tashkent,Germany,2025-07-26,4,124.0,Walk-in,Completed,4.0,True
+2254,Tashkent City Tower,Tashkent,India,2025-04-13,4,273.0,Travel agency,Completed,4.0,True
+2240,Tashkent City Tower,Tashkent,Italy,2025-04-19,2,251.0,Booking.com,Completed,5.0,True
+3220,Registan Plaza,samarkand,China,2025-12-14,2,101.0,Booking.com,Completed,4.0,True
+2695,Tashkent City Tower,Tashkent,Tajikistan,2025-08-18,3,243.0,Website,Completed,,True
+2287,Ark Palace Hotel,Bukhara,Japan,06/05/2025,3,110.0,Travel agency,Completed,3.0,True
+2427,Tashkent City Tower,Tashkent,China,2025-05-09,4,277.0,Booking.com,Completed,,True
+3069,Ark Palace Hotel,Bukhara,South Korea,2025-10-06,7,110.0,Website,Completed,,True
+2449,Ark Palace Hotel,Bukhara,Italy,2025-06-01,1,86.0,Walk-in,Completed,4.0,True
+2722,Amir Temur Business,Tashkent,China,2025-08-28,3,121.0,Walk-in,Completed,,True
+2338,Tashkent City Tower,Tashkent,Germany,2025-05-15,7,271.0,Website,No-show,,True
+2365,Afrosiyob Inn,Samarkand,Uzbekistan,14/05/2025,2,66.0,Booking.com,No-show,,True
+2676,Afrosiyob Inn,Samarkand,Kazakhstan,2025-08-09,2,57.0,Booking.com,Completed,3.0,True
+2195,Navoi Garden Hotel,Tashkent,Russia,06/04/2025,3,87.0,Website,Completed,4.0,True
+2438,Chorsu Budget Hostel,Tashkent,USA,2025-06-13,2,29.0,Walk-in,Completed,4.0,True
+2230,Afrosiyob Inn,Samarkand,South Korea,2025-04-15,2,73.0,Travel agency,Completed,5.0,True
+2460,Tashkent City Tower,Tashkent,Kazakhstan,2025-06-10,5,248.0,Booking.com,Cancelled,,True
+2422,Tashkent City Tower,Tashkent,Turkey,2025-05-22,2,250.0,Travel agency,Completed,5.0,True
+2153,Amir Temur Business, Tashkent ,Kazakhstan,2025-04-07,1,129.0,Walk-in,Completed,,True
+2570,Amir Temur Business,Tashkent,Germany,2025-07-10,3,127.0,Travel agency,Completed,5.0,True
+2955,Afrosiyob Inn,Samarkand,Tajikistan,2025-10-07,2,63.0,Walk-in,Completed,4.0,True
+2070,Afrosiyob Inn,Samarkand,Uzbekistan,27/03/2025,4,59.0,Booking.com,No-show,,True
+3079,Navoi Garden Hotel,Tashkent,South Korea,09/11/2025,4,75.0,Website,Completed,4.0,True
+2186,Navoi Garden Hotel,Tashkent,Russia,2025-04-28,2,82.0,Website,Completed,4.0,True
+2669,Chorsu Budget Hostel, Tashkent ,Uzbekistan,2025-08-10,1,26.0,Booking.com,No-show,,True
+1983,Registan Plaza,Samarkand,Turkey,2025-02-14,1,114.0,Booking.com,Cancelled,,True
+2507,Ark Palace Hotel,Bukhara,Germany,2025-06-17,4,87.0,Website,Completed,,True
+2882,Amir Temur Business,Tashkent,Japan,07/09/2025,2,135.0,Booking.com,Completed,,True
+2108,Navoi Garden Hotel,Toshkent,India,2025-03-03,7,68.0,Travel agency,Completed,2.0,True
+2079,Amir Temur Business,Tashkent,Russia,2025-03-05,2,128.0,Travel agency,Completed,3.0,True
+2055,Bibi Khanum Boutique,Samarqand,Germany,2025-03-20,4,213.0,Website,Completed,4.0,True
+2123,Ark Palace Hotel,Bukhara,China,2025-03-14,5,95.0,Travel agency,Completed,4.0,True
+2797,Ark Palace Hotel,Bukhara,United Kingdom,2025-09-15,1,112.0,Website,Completed,4.0,True
+3221,Navoi Garden Hotel,tashkent,China,2025-12-07,1,73.0,Booking.com,Completed,4.0,True
+2325,Chorsu Budget Hostel,Tashkent,South Korea,2025-05-16,3,32.0,Travel agency,Completed,4.0,True
+3027,Tashkent City Tower,Tashkent,Japan,2025-10-02,3,254.0,Travel agency,Completed,4.0,True
+2581,Afrosiyob Inn,Samarkand,India,2025-07-11,3,59.0,Booking.com,Completed,,True
+2697,Tashkent City Tower,Tashkent,France,2025-08-06,2,241.0,Travel agency,Completed,,True
+2298,Afrosiyob Inn,Samarkand,Japan,19/05/2025,3,72.0,Travel agency,Cancelled,,True
+2002,Bibi Khanum Boutique,samarkand,Turkey,2025-02-06,5,199.0,Walk-in,Completed,4.0,True
+2134,Chorsu Budget Hostel,Tashkent,Turkey,01/04/2025,1,29.0,Travel agency,Completed,,True
+2709,Registan Plaza, Samarkand ,China,2025-08-11,3,105.0,Booking.com,No-show,,True
+2924,Kalon Heritage,Bukhara,Germany,18/10/2025,5,188.0,Travel agency,Completed,4.0,True
+2981,Tashkent City Tower,Tashkent,Tajikistan,2025-10-12,7,246.0,Travel agency,Cancelled,,True
+2313,Tashkent City Tower,Tashkent,Russia,2025-05-16,2,267.0,Walk-in,Completed,5.0,True
+2034,Ark Palace Hotel,bukhara,Turkey,06/03/2025,1,91.0,booking.com,Completed,5.0,True
+2858,Tashkent City Tower,Tashkent,Uzbekistan,2025-09-06,1,285.0,Booking.com,Cancelled,,True
+3223,Kalon Heritage,Bukhara,South Korea,2025-12-05,1,159.0,Booking.com,Completed,4.0,True
+2028,Ark Palace Hotel,Bukhara,Russia,2025-02-18,1,102.0,booking.com,Completed,5.0,True
+1928,Amir Temur Business,Tashkent,Uzbekistan,2025-01-17,5,126.0,Website,Completed,4.0,True
+3124,Bibi Khanum Boutique,Samarkand,Kazakhstan,06/11/2025,1,211.0,Website,Completed,4.0,True
+2540,Tashkent City Tower,Tashkent,Uzbekistan,2025-06-22,1,233.0,Travel agency,Completed,5.0,True
+2097,Tashkent City Tower,tashkent,Kazakhstan,2025-03-09,1,253.0,Booking.com,Completed,4.0,True
+2757,Afrosiyob Inn,Samarkand,United Kingdom,2025-09-11,2,70.0,Website,Completed,4.0,True
+2164,Amir Temur Business,Tashkent,South Korea,2025-04-09,5,146.0,travel agency,Cancelled,,True
+2386,Ark Palace Hotel,Bukhara,France,2025-05-26,4,101.0,Travel agency,Completed,3.0,True
+2516,Chorsu Budget Hostel,Tashkent,United Kingdom,2025-06-24,2,30.0,Website,Completed,,True
+2814,Chorsu Budget Hostel,Tashkent,Turkey,2025-09-28,3,31.0,Walk-in,Completed,3.0,True
+2345,Kalon Heritage, Bukhara ,USA,2025-05-23,4,223.0,Travel agency,Completed,3.0,True
+2558,Ark Palace Hotel,Bukhara,Kazakhstan,01/07/2025,3,96.0,Travel agency,Completed,,True
+3036,Amir Temur Business,Tashkent,Uzbekistan,2025-10-09,2,133.0,Booking.com,Completed,5.0,True
+2149,Amir Temur Business,Toshkent,United Kingdom,2025-04-07,4,141.0,travel agency,Completed,,True
+2692,Afrosiyob Inn,Samarkand,South Korea,2025-08-17,2,58.0,Booking.com,Cancelled,,True
+2071,Khiva Silk Hotel,Khiva,Russia,2025-03-27,1,63.0,Booking.com,Completed,5.0,True
+2993,Chorsu Budget Hostel, Tashkent ,Germany,2025-10-25,2,32.0,Website,Completed,,True
+3210,Ark Palace Hotel,Bukhara,Turkey,2025-12-02,7,96.0,Booking.com,Completed,5.0,True
+1963,Amir Temur Business,Tashkent,Kazakhstan,2025-01-14,5,117.0,Travel agency,Completed,4.0,True
+2751,Registan Plaza,samarkand,Kazakhstan,23/08/2025,4,113.0,Website,Completed,,True
+2615,Tashkent City Tower,Tashkent,Russia,17/07/2025,4,221.0,Website,Completed,5.0,True
+2934,Amir Temur Business,Tashkent,Kazakhstan,2025-10-21,3,141.0,booking.com,Completed,5.0,True
+2872,Lyabi Hauz House,Bukhara,Russia,2025-09-05,1,68.0,Website,Cancelled,,True
+2289,Tashkent City Tower,Tashkent,South Korea,2025-05-12,3,247.0,Website,Completed,,True
+1979,Tashkent City Tower,Tashkent,India,06/02/2025,2,221.0,Website,Completed,4.0,True
+3098,Chorsu Budget Hostel,Tashkent,South Korea,09/11/2025,5,26.0,Website,Cancelled,,True
+2708,Tashkent City Tower,Tashkent,Italy,2025-08-07,4,247.0,Walk-in,Cancelled,,True
+2452,Tashkent City Tower,Tashkent,France,2025-06-08,4,253.0,Travel agency,No-show,,True
+2485,Khiva Silk Hotel, Khiva ,Russia,2025-06-23,3,73.0,travel agency,Cancelled,,True
+2788,Tashkent City Tower,Tashkent,Uzbekistan,2025-09-21,2,258.0,Website,Completed,,True
+2895,Ark Palace Hotel,Bukhara,India,2025-09-27,2,108.0,Website,Completed,,True
+1997,Tashkent City Tower,Tashkent,Turkey,2025-02-04,7,220.0,Travel agency,Completed,5.0,True
+2223,Registan Plaza,Samarkand,Japan,2025-04-14,2,121.0,Website,Completed,,True
+2883,Registan Plaza,Samarkand,Kazakhstan,2025-09-10,2,115.0,Travel agency,Completed,,True
+2873,Amir Temur Business,Tashkent,Germany,05/09/2025,2,149.0,booking.com,Completed,5.0,True
+2694,Tashkent City Tower,tashkent,United Kingdom,2025-08-12,2,232.0,Website,No-show,,True
+3030,Tashkent City Tower,Tashkent,United Kingdom,2025-10-07,5,274.0,Walk-in,Completed,4.0,True
+2523,Amir Temur Business,Tashkent,South Korea,21/06/2025,2,124.0,Booking.com,Completed,4.0,True
+2249,Afrosiyob Inn,samarkand,Germany,2025-04-24,7,72.0,Travel agency,Cancelled,,True
+2703,Lyabi Hauz House,Bukhara,Italy,11/08/2025,2,56.0,Booking.com,Completed,,True
+2726,Tashkent City Tower,Tashkent,Kazakhstan,2025-08-26,5,218.0,Travel agency,Cancelled,,True
+2056,Navoi Garden Hotel,tashkent,Uzbekistan,18/03/2025,2,65.0,Website,Cancelled,,True
+2436,Kalon Heritage,Bukhara,South Korea,23/06/2025,3,184.0,Website,Completed,4.0,True
+2604,Registan Plaza,samarkand,Turkey,2025-07-15,3,97.0,Travel agency,Completed,5.0,True
+3121,Tashkent City Tower,Tashkent,Russia,2025-11-26,3,209.0,Travel agency,No-show,,True
+2201,Khiva Silk Hotel,Khiva,USA,2025-04-04,5,81.0,travel agency,Completed,4.0,True
+2842,Ark Palace Hotel,Bukhara,China,11/09/2025,3,110.0,Travel agency,Completed,4.0,True
+1994,Tashkent City Tower,tashkent,Uzbekistan,2025-02-09,2,237.0,Booking.com,Completed,5.0,True
+2544,Amir Temur Business,tashkent,Uzbekistan,2025-06-07,2,128.0,Booking.com,Completed,,True
+2985,Bibi Khanum Boutique,Samarkand,Uzbekistan,2025-10-21,7,247.0,Booking.com,Completed,3.0,True
+2762,Registan Plaza,Samarkand,USA,2025-09-25,2,123.0,Booking.com,Completed,5.0,True
+3189,Tashkent City Tower,Toshkent,Kazakhstan,2025-12-11,5,236.0,Travel agency,Completed,5.0,True
+2828,Amir Temur Business,Tashkent,Russia,20/09/2025,2,141.0,Travel agency,Completed,5.0,True
+2059,Registan Plaza,Samarkand,Uzbekistan,2025-03-04,3,110.0,Booking.com,Completed,,True
+3013,Lyabi Hauz House,Bukhara,Russia,2025-10-02,1,68.0,Travel agency,Completed,3.0,True
+2881,Tashkent City Tower,Tashkent,Uzbekistan,2025-09-07,2,274.0,Travel agency,Completed,,True
+3046,Afrosiyob Inn,Samarkand,South Korea,2025-10-08,4,76.0,Travel agency,No-show,,True
+2716,Tashkent City Tower,Tashkent,Uzbekistan,2025-08-23,7,220.0,Booking.com,Completed,,True
+1953,Amir Temur Business,Tashkent,Uzbekistan,2025-01-19,3,133.0,Travel agency,Completed,,True
+2818,Tashkent City Tower,Tashkent,Russia,2025-09-18,1,276.0,Website,Completed,5.0,True
+2632,Amir Temur Business,Tashkent,India,17/07/2025,3,132.0,Website,Completed,4.0,True
+2911,Afrosiyob Inn,Samarkand,China,2025-10-12,2,73.0,Travel agency,Completed,3.0,True
+2387,Amir Temur Business,Tashkent,Japan,23/05/2025,3,148.0,Travel agency,Completed,,True
+2216,Tashkent City Tower,Tashkent,Uzbekistan,2025-04-01,2,284.0,Travel agency,Completed,,True
+2852,Chorsu Budget Hostel,Tashkent,Turkey,2025-09-12,4,34.0,Booking.com,Completed,5.0,True
+2826,Tashkent City Tower,Tashkent,India,2025-09-27,4,283.0,Booking.com,Completed,5.0,True
+2893,Tashkent City Tower,Tashkent,Uzbekistan,2025-09-04,1,292.0,Travel agency,Completed,5.0,True
+3083,Afrosiyob Inn,samarkand,Uzbekistan,2025-11-08,4,65.0,Booking.com,Completed,5.0,True
+2689,Registan Plaza,samarkand,Russia,2025-08-15,2,112.0,Booking.com,Completed,5.0,True
+2032,Amir Temur Business,Tashkent,France,2025-02-18,2,114.0,Booking.com,Completed,4.0,True
+2795,Tashkent City Tower,Tashkent,Turkey,2025-09-13,3,270.0,Travel agency,Completed,4.0,True
+3151,Khiva Silk Hotel,Khiva,Germany,16/11/2025,4,61.0,Travel agency,Completed,5.0,True
+3188,Amir Temur Business,Tashkent,Tajikistan,2025-12-24,5,132.0,Travel agency,Cancelled,,True
+1942,Chorsu Budget Hostel,Toshkent,Uzbekistan,18/01/2025,5,26.0,Walk-in,Completed,4.0,True
+2228,Afrosiyob Inn,Samarkand,Germany,2025-04-13,2,76.0,website,No-show,,True
+1975,Registan Plaza,Samarkand,Uzbekistan,2025-01-09,2,105.0,Walk-in,Cancelled,,True
+2089,Navoi Garden Hotel,Tashkent,China,2025-03-08,2,72.0,Travel agency,Completed,3.0,True
+2363,Lyabi Hauz House,bukhara,Russia,2025-05-17,3,59.0,website,Completed,5.0,True
+3132,Registan Plaza,Samarkand,China,2025-11-04,1,115.0,Website,Completed,4.0,True
+2626,Registan Plaza,Samarkand,Turkey,2025-07-23,2,115.0,Booking.com,Completed,,True
+3005,Amir Temur Business,tashkent,Uzbekistan,2025-10-20,3,130.0,Booking.com,Completed,4.0,True
+3012,Amir Temur Business,tashkent,Russia,2025-10-01,1,144.0,Booking.com,Completed,4.0,True
+2591,Ark Palace Hotel,bukhara,Uzbekistan,2025-07-25,7,93.0,Travel agency,Completed,,True
+2160,Kalon Heritage,bukhara,Uzbekistan,2025-04-03,5,186.0,Booking.com,Completed,,True
+2491,Chorsu Budget Hostel,Tashkent,Russia,2025-06-10,4,28.0,Booking.com,Completed,,True
+2759,Afrosiyob Inn, Samarkand ,United Kingdom,2025-09-27,5,75.0,Travel agency,Completed,,True
+2902,Khiva Silk Hotel,Khiva,Turkey,2025-09-15,5,73.0,Booking.com,No-show,,True
+2575,Khiva Silk Hotel,Xiva,Germany,2025-07-08,7,61.0,Booking.com,Completed,,True
+2732,Ichan Kala Guesthouse,Khiva,South Korea,2025-08-26,1,33.0,Website,Completed,4.0,True
+3192,Tashkent City Tower,Tashkent,Germany,2025-12-27,3,209.0,Travel agency,No-show,,True
+3082,Tashkent City Tower,Tashkent,South Korea,19/11/2025,3,253.0,Booking.com,Completed,5.0,True
+2036,Navoi Garden Hotel,Tashkent,Russia,2025-03-02,2,70.0,Website,Completed,3.0,True
+2530,Ark Palace Hotel,Bukhara,Russia,13/06/2025,3,96.0,booking.com,Completed,,True
+2535,Ark Palace Hotel,Bukhara,Uzbekistan,2025-06-04,3,91.0,Walk-in,Completed,5.0,True
+2406,Afrosiyob Inn,samarkand,Russia,2025-05-23,4,68.0,Booking.com,Completed,,True
+1988,Amir Temur Business,Tashkent,Uzbekistan,18/02/2025,3,112.0,Website,Completed,,True
+2029,Registan Plaza,Samarkand,Germany,2025-02-25,2,96.0,Travel agency,Completed,5.0,True
+2464,Ark Palace Hotel,Bukhara,Germany,2025-06-14,7,102.0,Booking.com,Cancelled,,True
+2428,Tashkent City Tower,Tashkent,Russia,2025-05-05,3,256.0,Booking.com,Completed,,True
+3141,Amir Temur Business,Tashkent,Kazakhstan,02/11/2025,5,122.0,website,Completed,5.0,True
+3213,Registan Plaza,Samarkand,Turkey,2025-12-03,1,113.0,Booking.com,Cancelled,,True
+2146,Registan Plaza,Samarkand,India,2025-04-05,3,121.0,Booking.com,Cancelled,,True
+2176,Navoi Garden Hotel,Tashkent,Kazakhstan,2025-04-17,4,88.0,Booking.com,No-show,,True
+2779,Registan Plaza,Samarkand,India,2025-09-09,3,127.0,Website,Completed,5.0,True
+2803,Amir Temur Business,Tashkent,Kazakhstan,2025-09-20,5,136.0,booking.com,Completed,5.0,True
+1992,Registan Plaza,Samarkand,Uzbekistan,08/02/2025,4,113.0,Travel agency,Completed,5.0,True
+2031,Tashkent City Tower,Tashkent,Uzbekistan,2025-02-24,1,234.0,Travel agency,Completed,4.0,True
+2423,Ark Palace Hotel,Bukhara,France,06/05/2025,7,117.0,Booking.com,Completed,,True
+2101,Tashkent City Tower,Tashkent,India,28/03/2025,3,229.0,Website,Cancelled,,True
+2776,Afrosiyob Inn,Samarkand,South Korea,2025-09-10,4,63.0,Walk-in,Completed,4.0,True
+2866,Bibi Khanum Boutique,Samarkand,United Kingdom,2025-09-16,5,218.0,Booking.com,Completed,,True
+3140,Registan Plaza,Samarkand,Italy,2025-11-14,3,104.0,Website,Cancelled,,True
+2561,Amir Temur Business, Tashkent ,Uzbekistan,18/07/2025,5,133.0,Travel agency,Completed,2.0,True
+2369,Tashkent City Tower, Tashkent ,Tajikistan,2025-05-12,3,278.0,Booking.com,Completed,4.0,True
+2481,Ark Palace Hotel,Bukhara,Germany,07/06/2025,2,85.0,Walk-in,Completed,3.0,True
+2714,Tashkent City Tower, Tashkent ,Uzbekistan,2025-08-11,3,254.0,booking.com,Completed,4.0,True
+2244,Bibi Khanum Boutique,Samarkand,Germany,2025-04-02,4,208.0,Booking.com,Completed,5.0,True
+3078,Navoi Garden Hotel,Tashkent,Turkey,18/11/2025,5,71.0,Travel agency,Completed,4.0,True
+2782,Amir Temur Business,Tashkent,Turkey,2025-09-20,4,145.0,Travel agency,Completed,,True
+2328,Ark Palace Hotel,Bukhara,Turkey,2025-05-19,1,103.0,Booking.com,Completed,5.0,True
+2729,Amir Temur Business,Tashkent,Russia,2025-08-21,2,129.0,Booking.com,No-show,,True
+3156,Amir Temur Business,Tashkent,Uzbekistan,2025-11-12,3,131.0,Travel agency,Completed,5.0,True
+2738,Tashkent City Tower,Toshkent,Turkey,14/08/2025,2,229.0,website,Completed,3.0,True
+2368,Amir Temur Business,Tashkent,Russia,2025-05-05,3,136.0,Website,Completed,,True
+3076,Tashkent City Tower,Tashkent,Russia,2025-11-17,2,209.0,Booking.com,Completed,5.0,True
+2286,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-05-10,3,79.0,Walk-in,Completed,,True
+2971,Bibi Khanum Boutique,Samarkand,Uzbekistan,2025-10-09,2,220.0,Booking.com,Completed,5.0,True
+2969,Amir Temur Business,Tashkent,Uzbekistan,27/10/2025,3,149.0,booking.com,Completed,5.0,True
+2863,Khiva Silk Hotel,Khiva,India,04/09/2025,3,81.0,Website,Completed,3.0,True
+2450,Amir Temur Business,tashkent,United Kingdom,2025-06-14,2,123.0,Website,Completed,,True
+2781,Tashkent City Tower,Tashkent,China,25/09/2025,1,256.0,Booking.com,Completed,5.0,True
+2102,Afrosiyob Inn,Samarkand,Uzbekistan,2025-03-27,4,61.0,Booking.com,Completed,5.0,True
+2025,Lyabi Hauz House,Bukhara,Germany,2025-02-08,2,52.0,Travel agency,Completed,4.0,True
+2177,Navoi Garden Hotel,Tashkent,USA,16/04/2025,2,82.0,walk-in,Completed,,True
+2135,Tashkent City Tower,Tashkent,Uzbekistan,2025-04-12,2,244.0,travel agency,Completed,5.0,True
+2458,Bibi Khanum Boutique,Samarqand,China,2025-06-11,2,199.0,Website,Cancelled,,True
+2143,Registan Plaza,Samarkand,Turkey,2025-04-20,2,118.0,Walk-in,Completed,5.0,True
+2296,Navoi Garden Hotel,Tashkent,Italy,2025-05-20,2,78.0,Travel agency,Completed,,True
+2547,Tashkent City Tower,Toshkent,Turkey,2025-07-23,2,213.0,Walk-in,Completed,,True
+2654,Tashkent City Tower,Tashkent,Turkey,2025-08-22,5,240.0,Walk-in,Completed,4.0,True
+2859,Chorsu Budget Hostel,Tashkent,France,2025-09-03,4,32.0,Travel agency,Cancelled,,True
+2819,Navoi Garden Hotel,Tashkent,Russia,2025-09-12,3,77.0,Travel agency,Completed,5.0,True
+1986,Navoi Garden Hotel,Tashkent,Russia,11/02/2025,1,65.0,booking.com,Completed,4.0,True
+2178,Ark Palace Hotel,bukhara,Russia,2025-04-18,3,112.0,booking.com,Completed,,True
+3065,Navoi Garden Hotel,Tashkent,United Kingdom,2025-10-03,5,81.0,Booking.com,Completed,4.0,True
+2731,Afrosiyob Inn, Samarkand ,Kazakhstan,05/08/2025,4,59.0,Booking.com,Completed,,True
+2480,Tashkent City Tower,Tashkent,Russia,10/06/2025,2,243.0,Travel agency,Completed,,True
+2634,Amir Temur Business,Tashkent,United Kingdom,2025-07-18,2,112.0,booking.com,Completed,3.0,True
+2953,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-10-24,4,79.0,Booking.com,Completed,3.0,True
+2245,Registan Plaza,Samarkand,Kazakhstan,2025-04-25,1,131.0,Walk-in,Completed,4.0,True
+2238,Ark Palace Hotel,bukhara,Japan,02/04/2025,2,118.0,Website,Completed,5.0,True
+2599,Amir Temur Business,Tashkent,Germany,09/07/2025,2,128.0,Travel agency,Completed,4.0,True
+2467,Bibi Khanum Boutique,Samarkand,China,2025-06-13,2,198.0,Travel agency,Completed,5.0,True
+2989,Afrosiyob Inn,samarkand,Russia,2025-10-19,3,70.0,Booking.com,Completed,4.0,True
+2829,Registan Plaza,Samarkand,Russia,2025-09-27,2,132.0,Travel agency,Completed,4.0,True
+2229,Tashkent City Tower,Tashkent,Turkey,2025-04-05,4,281.0,Booking.com,Completed,4.0,True
+2210,Bibi Khanum Boutique, Samarkand ,China,2025-04-02,3,209.0,Booking.com,Completed,4.0,True
+2236,Registan Plaza,Samarkand,South Korea,2025-04-18,5,109.0,Website,Completed,5.0,True
+2472,Tashkent City Tower,Tashkent,Russia,2025-06-09,1,214.0,Booking.com,Completed,,True
+2331,Tashkent City Tower,Tashkent,Russia,2025-05-28,2,284.0,Website,Completed,5.0,True
+1948,Tashkent City Tower,Tashkent,Turkey,13/01/2025,5,209.0,Website,Completed,5.0,True
+2780,Amir Temur Business,Tashkent,Italy,2025-09-20,7,137.0,Booking.com,Completed,4.0,True
+2385,Amir Temur Business,Tashkent,Uzbekistan,2025-05-20,2,139.0,Travel agency,Completed,4.0,True
+2466,Tashkent City Tower,Tashkent,Uzbekistan,2025-06-07,2,218.0,booking.com,Completed,4.0,True
+3047,Navoi Garden Hotel,Tashkent,Russia,2025-10-17,1,79.0,Booking.com,Completed,4.0,True
+2667,Bibi Khanum Boutique,samarkand,Uzbekistan,2025-08-21,1,191.0,Walk-in,Completed,5.0,True
+2876,Ark Palace Hotel,Bukhara,Uzbekistan,2025-09-20,4,103.0,Booking.com,Completed,5.0,True
+1940,Amir Temur Business,Tashkent,Uzbekistan,24/01/2025,1,115.0,Booking.com,Completed,5.0,True
+3133,Tashkent City Tower,Tashkent,Uzbekistan,2025-11-06,2,254.0,Website,Completed,4.0,True
+2926,Registan Plaza,Samarkand,Turkey,2025-10-09,5,126.0,Travel agency,Completed,4.0,True
+3112,Bibi Khanum Boutique,Samarkand,France,2025-11-23,3,198.0,Travel agency,Completed,,True
+2185,Afrosiyob Inn,Samarkand,South Korea,25/04/2025,4,65.0,Booking.com,Completed,5.0,True
+3049,Lyabi Hauz House,bukhara,Kazakhstan,2025-10-11,2,65.0,Booking.com,Completed,,True
+2351,Afrosiyob Inn,samarkand,Russia,2025-05-23,3,64.0,Booking.com,Completed,5.0,True
+2308,Ark Palace Hotel,Bukhara,Uzbekistan,2025-05-14,5,99.0,Booking.com,Completed,3.0,True
+1957,Navoi Garden Hotel,Tashkent,Kazakhstan,2025-01-27,2,72.0,Booking.com,Completed,3.0,True
+3201,Amir Temur Business,Tashkent,Turkey,2025-12-28,5,133.0,website,Completed,,True
+2646,Chorsu Budget Hostel,Tashkent,Turkey,2025-07-01,1,28.0,Walk-in,Completed,,True
+2679,Registan Plaza,Samarkand,Kazakhstan,2025-08-14,2,95.0,Travel agency,Completed,5.0,True
+1961,Registan Plaza,Samarkand,Uzbekistan,2025-01-06,1,105.0,Walk-in,Completed,5.0,True
+2421,Tashkent City Tower,Tashkent,Kazakhstan,24/05/2025,3,278.0,Website,Completed,5.0,True
+2870,Ark Palace Hotel,Bukhara,Russia,01/09/2025,1,98.0,Booking.com,Cancelled,,True
+2199,Tashkent City Tower,Tashkent,USA,2025-04-13,5,261.0,website,Cancelled,,True
+2016,Navoi Garden Hotel,tashkent,China,2025-02-26,7,67.0,website,Completed,4.0,True
+3217,Amir Temur Business,tashkent,South Korea,2025-12-10,2,112.0,Booking.com,Cancelled,,True
+2968,Lyabi Hauz House,Bukhara,Uzbekistan,2025-10-24,5,62.0,travel agency,Completed,4.0,True
+3033,Chorsu Budget Hostel, Tashkent ,Uzbekistan,20/10/2025,1,29.0,Website,Completed,5.0,True
+2922,Amir Temur Business,Tashkent,USA,2025-10-03,3,147.0,Website,Completed,,True
+2809,Tashkent City Tower,Tashkent,France,2025-09-18,1,252.0,Travel agency,Completed,4.0,True
+2739,Tashkent City Tower,Tashkent,Turkey,2025-08-26,4,233.0,Booking.com,Cancelled,,True
+2333,Kalon Heritage,Bukhara,Russia,2025-05-01,4,202.0,Booking.com,Completed,4.0,True
+2515,Navoi Garden Hotel,Tashkent,Russia,2025-06-13,2,75.0,Travel agency,No-show,,True
+2774,Amir Temur Business,Tashkent,Uzbekistan,2025-09-08,3,126.0,Booking.com,No-show,,True
+2539,Navoi Garden Hotel,Tashkent,Germany,2025-06-25,7,74.0,booking.com,Completed,3.0,True
+2773,Tashkent City Tower,Tashkent,Uzbekistan,01/09/2025,3,270.0,Booking.com,Completed,5.0,True
+3206,Amir Temur Business,Tashkent,Uzbekistan,2025-12-19,2,117.0,Website,Completed,4.0,True
+2336,Tashkent City Tower,Tashkent,India,2025-05-02,3,284.0,Walk-in,Cancelled,,True
+3176,Bibi Khanum Boutique, Samarkand ,Russia,2025-12-20,3,181.0,Booking.com,Completed,4.0,True
+2299,Tashkent City Tower,Tashkent,China,2025-05-10,2,258.0,Booking.com,Completed,4.0,True
+3168,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-11-05,3,26.0,Travel agency,No-show,,True
+2884,Amir Temur Business,Toshkent,Italy,10/09/2025,3,142.0,Booking.com,Completed,5.0,True
+3182,Chorsu Budget Hostel,Tashkent,Japan,2025-12-25,4,29.0,Booking.com,Completed,4.0,True
+2017,Khiva Silk Hotel,Khiva,Russia,2025-02-26,5,64.0,Website,Completed,,True
+2431,Tashkent City Tower,Tashkent,Russia,2025-06-22,4,214.0,Travel agency,Completed,5.0,True
+3020,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-10-20,-1,77.0,Travel agency,Cancelled,,False
+2854,Tashkent City Tower,Tashkent,Turkey,2025-09-06,3,261.0,Booking.com,Completed,5.0,True
+3128,Lyabi Hauz House,Bukhara,Uzbekistan,2025-11-04,3,52.0,Travel agency,Completed,5.0,True
+2200,Tashkent City Tower, Tashkent ,Russia,2025-04-05,3,269.0,Travel agency,Completed,4.0,True
+2974,Amir Temur Business,Tashkent,India,12/10/2025,3,145.0,Booking.com,Completed,5.0,True
+2979,Amir Temur Business,Tashkent,United Kingdom,11/10/2025,5,129.0,Website,Completed,,True
+2812,Tashkent City Tower,tashkent,Russia,2025-09-28,3,246.0,Booking.com,Completed,3.0,True
+3155,Tashkent City Tower,Tashkent,Italy,05/11/2025,2,232.0,Booking.com,No-show,,True
+1939,Ark Palace Hotel,Bukhara,United Kingdom,2025-01-20,2,98.0,booking.com,Completed,5.0,True
+2831,Navoi Garden Hotel,Tashkent,China,24/09/2025,4,81.0,travel agency,Cancelled,,True
+3034,Amir Temur Business,Tashkent,Uzbekistan,2025-10-16,1,139.0,Walk-in,Completed,4.0,True
+2670,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-08-10,4,72.0,Booking.com,Completed,4.0,True
+2653,Amir Temur Business,Tashkent,Germany,2025-08-20,2,126.0,Website,Completed,,True
+2710,Navoi Garden Hotel,Tashkent,Germany,2025-08-10,2,70.0,website,Completed,5.0,True
+2673,Amir Temur Business,Tashkent,Uzbekistan,10/08/2025,3,123.0,Booking.com,Completed,,True
+2181,Tashkent City Tower,Tashkent,France,2025-04-12,2,291.0,website,Completed,5.0,True
+2288,Afrosiyob Inn,Samarkand,Kazakhstan,2025-05-07,1,65.0,Travel agency,Cancelled,,True
+2618,Tashkent City Tower,Tashkent,South Korea,2025-07-10,1,249.0,Travel agency,Completed,,True
+2688,Amir Temur Business, Tashkent ,USA,2025-08-01,3,120.0,website,Completed,,True
+2304,Tashkent City Tower,Tashkent,India,2025-05-04,5,251.0,Website,Completed,5.0,True
+1970,Amir Temur Business,Toshkent,Uzbekistan,2025-01-07,2,111.0,Booking.com,Completed,4.0,True
+2269,Navoi Garden Hotel,Tashkent,Germany,20/04/2025,4,75.0,Booking.com,Completed,,True
+2648,Amir Temur Business,Tashkent,Uzbekistan,2025-07-17,2,131.0,Travel agency,Completed,5.0,True
+2015,Navoi Garden Hotel,Tashkent,South Korea,13/02/2025,3,72.0,website,Completed,3.0,True
+2447,Khiva Silk Hotel,Khiva,Uzbekistan,2025-06-20,4,70.0,Booking.com,Completed,,True
+2004,Lyabi Hauz House,Bukhara,Uzbekistan,2025-02-06,2,51.0,Booking.com,Completed,,True
+2020,Chorsu Budget Hostel,Tashkent,Uzbekistan,2025-02-03,2,30.0,Booking.com,Completed,5.0,True
+2612,Chorsu Budget Hostel,Tashkent,France,2025-07-10,1,26.0,Travel agency,Completed,5.0,True
+2745,Tashkent City Tower,Tashkent,Russia,2025-08-08,4,213.0,Website,Completed,5.0,True
+2430,Chorsu Budget Hostel,Tashkent,Russia,2025-05-19,2,33.0,travel agency,Completed,5.0,True
+2099,Registan Plaza,Samarkand,Kazakhstan,2025-03-12,3,103.0,booking.com,Completed,4.0,True
+3040,Tashkent City Tower,Tashkent,China,2025-10-26,1,247.0,Booking.com,Completed,5.0,True
+2011,Ark Palace Hotel,Bukhara,South Korea,2025-02-24,3,98.0,Website,Completed,4.0,True
+2279,Navoi Garden Hotel,Tashkent,Turkey,2025-05-09,1,76.0,Booking.com,Completed,4.0,True
+2912,Tashkent City Tower,Toshkent,Uzbekistan,2025-10-25,7,274.0,Travel agency,Completed,,True
+3015,Ark Palace Hotel,Bukhara,Uzbekistan,24/10/2025,3,111.0,Travel agency,Completed,,True
+3068,Amir Temur Business,Tashkent,Kazakhstan,02/10/2025,2,150.0,Booking.com,Completed,5.0,True
+2050,Tashkent City Tower,Tashkent,Kazakhstan,2025-03-17,4,251.0,Website,Completed,4.0,True
+2093,Chorsu Budget Hostel,Tashkent,Russia,2025-03-17,4,27.0,Booking.com,Completed,4.0,True
+2898,Chorsu Budget Hostel,Tashkent,Japan,2025-09-13,3,29.0,Booking.com,Completed,5.0,True
+3167,Registan Plaza,Samarkand,China,2025-11-24,2,99.0,Booking.com,Cancelled,,True
+2517,Amir Temur Business,Tashkent,Uzbekistan,01/06/2025,2,129.0,Booking.com,No-show,,True
+2573,Ichan Kala Guesthouse,Khiva,South Korea,2025-07-08,2,34.0,website,Completed,,True
+3037,Navoi Garden Hotel,Tashkent,Japan,2025-10-06,5,79.0,Booking.com,Completed,,True
+2552,Khiva Silk Hotel,Khiva,South Korea,2025-07-23,2,60.0,Booking.com,Completed,5.0,True
+1969,Amir Temur Business,Tashkent,Turkey,2025-01-03,2,114.0,Walk-in,Completed,4.0,True
+2952,Chorsu Budget Hostel,Tashkent,Germany,2025-10-03,3,32.0,Booking.com,Cancelled,,True
+2761,Amir Temur Business,Tashkent,China,2025-09-09,5,144.0,Travel agency,Completed,5.0,True
+2040,Ichan Kala Guesthouse,Khiva,USA,15/03/2025,3,32.0,Booking.com,Completed,5.0,True
+2728,Bibi Khanum Boutique,Samarkand,Russia,2025-08-16,4,214.0,Website,Completed,5.0,True
+2960,Ark Palace Hotel, Bukhara ,Tajikistan,16/10/2025,2,106.0,Booking.com,Completed,5.0,True
+3211,Lyabi Hauz House, Bukhara ,Russia,2025-12-04,5,52.0,Walk-in,Completed,4.0,True
+2778,Navoi Garden Hotel,Tashkent,Germany,28/09/2025,3,89.0,Website,Completed,5.0,True
+2700,Tashkent City Tower,tashkent,United Kingdom,06/08/2025,3,217.0,Booking.com,Cancelled,,True
+2972,Amir Temur Business,Tashkent,France,2025-10-08,4,150.0,Walk-in,Completed,5.0,True
+3038,Khiva Silk Hotel,Khiva,Uzbekistan,10/10/2025,1,75.0,Walk-in,Completed,,True
+2343,Khiva Silk Hotel,Khiva,South Korea,2025-05-09,3,83.0,Website,Completed,5.0,True
+2595,Khiva Silk Hotel,Khiva,Turkey,2025-07-23,3,60.0,Travel agency,Completed,4.0,True
+2163,Tashkent City Tower,Tashkent,Russia,2025-04-23,2,282.0,Travel agency,Cancelled,,True
+2543,Amir Temur Business,Tashkent,China,14/06/2025,1,122.0,Booking.com,Completed,4.0,True
+2257,Ark Palace Hotel,Bukhara,Russia,01/04/2025,3,104.0,Travel agency,Completed,4.0,True
+3183,Navoi Garden Hotel,Tashkent,Kazakhstan,18/12/2025,4,65.0,Booking.com,Completed,3.0,True
+2315,Tashkent City Tower,Tashkent,China,2025-05-19,4,263.0,Travel agency,Completed,,True
+3197,Tashkent City Tower,Tashkent,Uzbekistan,2025-12-28,2,233.0,Booking.com,Completed,5.0,True
+2341,Registan Plaza,samarkand,Russia,2025-05-19,1,117.0,Travel agency,Completed,4.0,True
+2110,Chorsu Budget Hostel,Tashkent,China,2025-03-09,3,25.0,Website,Completed,3.0,True
+3022,Afrosiyob Inn,samarkand,Uzbekistan,2025-10-24,2,70.0,Website,Completed,,True
+2961,Khiva Silk Hotel,Khiva,India,14/10/2025,4,83.0,website,Completed,,True
+1950,Amir Temur Business,Tashkent,Russia,2025-01-08,1,116.0,Website,Cancelled,,True
+3228,Amir Temur Business,Tashkent,Uzbekistan,2025-12-28,3,128.0,Booking.com,Completed,5.0,True
+3007,Amir Temur Business,Tashkent,United Kingdom,12/10/2025,1,127.0,Booking.com,Completed,,True
+2887,Amir Temur Business,Tashkent,Russia,2025-09-09,4,131.0,Travel agency,Completed,,True
+2270,Registan Plaza,Samarkand,Russia,2025-04-02,2,124.0,Travel agency,Cancelled,,True
+2804,Amir Temur Business,Toshkent,Uzbekistan,2025-09-02,2,136.0,Booking.com,Completed,5.0,True
+2189,Bibi Khanum Boutique,Samarkand,France,2025-04-21,3,212.0,Website,Completed,5.0,True
+1984,Kalon Heritage,Bukhara,France,2025-02-23,2,177.0,Website,Completed,5.0,True
+2112,Tashkent City Tower,Tashkent,Russia,21/03/2025,5,247.0,Website,Completed,4.0,True
+2468,Tashkent City Tower,Tashkent,Turkey,2025-06-15,3,253.0,Website,Completed,5.0,True
+2718,Tashkent City Tower,Tashkent,Italy,2025-08-07,5,222.0,Booking.com,Completed,5.0,True
+3207,Tashkent City Tower,Tashkent,Japan,2025-12-14,1,235.0,Walk-in,Completed,,True
+2998,Bibi Khanum Boutique,Samarkand,Uzbekistan,2025-10-14,3,209.0,Booking.com,Completed,5.0,True
+2641,Registan Plaza,Samarkand,Uzbekistan,07/07/2025,3,95.0,Booking.com,Completed,5.0,True
+2208,Ichan Kala Guesthouse,Khiva,Japan,2025-04-04,3,37.0,Website,Completed,,True
+3114,Amir Temur Business,Tashkent,Turkey,25/11/2025,1,118.0,Website,Completed,4.0,True
+2415,Navoi Garden Hotel,Tashkent,Uzbekistan,2025-05-23,3,86.0,Travel agency,Completed,4.0,True
+1960,Khiva Silk Hotel,khiva,Kazakhstan,2025-01-09,5,61.0,Booking.com,Completed,2.0,True
+2846,Ark Palace Hotel,Bukhara,United Kingdom,2025-09-23,2,101.0,Booking.com,Completed,4.0,True
+2790,Afrosiyob Inn,Samarkand,Uzbekistan,2025-09-19,2,75.0,Website,Completed,,True
+3216,Registan Plaza,Samarkand,United Kingdom,2025-12-02,7,108.0,Booking.com,No-show,,True
+3006,Ark Palace Hotel,Bukhara,Tajikistan,2025-10-04,4,113.0,Walk-in,Completed,,True
+3074,Registan Plaza,Samarkand,Uzbekistan,2025-10-17,4,113.0,Booking.com,Completed,4.0,True
+2117,Tashkent City Tower,Tashkent,Uzbekistan,2025-03-21,4,249.0,Website,Completed,2.0,True
+3093,Registan Plaza,Samarkand,Kazakhstan,22/11/2025,5,105.0,Website,Completed,5.0,True
+2590,Bibi Khanum Boutique,Samarkand,India,2025-07-06,3,217.0,Booking.com,Completed,4.0,True
+2162,Amir Temur Business,Tashkent,Russia,2025-04-04,3,139.0,Booking.com,Completed,,True
+2835,Amir Temur Business,Tashkent,India,19/09/2025,3,132.0,Website,Completed,4.0,True
+2965,Tashkent City Tower,tashkent,Italy,2025-10-24,1,242.0,travel agency,Completed,,True
+2095,Amir Temur Business,Tashkent,Turkey,2025-03-02,2,120.0,Walk-in,Completed,5.0,True
+3115,Registan Plaza,samarkand,USA,2025-11-28,2,96.0,Booking.com,Cancelled,,True
+2737,Lyabi Hauz House,Bukhara,Turkey,2025-08-27,2,57.0,Website,Completed,5.0,True
+1932,Afrosiyob Inn,Samarkand,Kazakhstan,2025-01-23,1,66.0,Travel agency,Completed,,True
+2901,Navoi Garden Hotel,Tashkent,Russia,2025-09-18,3,76.0,Booking.com,Completed,4.0,True
+3088,Tashkent City Tower,Tashkent,Russia,2025-11-17,2,220.0,Travel agency,Completed,5.0,True
+2191,Amir Temur Business,Tashkent,Russia,2025-04-19,2,134.0,Booking.com,Cancelled,,True
+2087,Navoi Garden Hotel,Tashkent,Russia,02/03/2025,3,75.0,Website,Completed,5.0,True
+2970,Amir Temur Business,Tashkent,France,25/10/2025,4,135.0,Booking.com,Completed,5.0,True
+2454,Navoi Garden Hotel,Tashkent,Russia,2025-06-04,3,71.0,Booking.com,Completed,,True
+2350,Afrosiyob Inn,Samarkand,Japan,2025-05-26,3,72.0,walk-in,Cancelled,,True
+3226,Amir Temur Business,Tashkent,Kazakhstan,2025-12-10,7,112.0,Travel agency,Completed,4.0,True
+3200,Amir Temur Business, Tashkent ,Russia,2025-12-02,5,128.0,Travel agency,Completed,4.0,True
+3025,Tashkent City Tower,Toshkent,Russia,2025-10-03,2,248.0,Booking.com,Completed,,True
+3233,Tashkent City Tower,Tashkent,Russia,22/12/2025,2,227.0,Walk-in,Completed,,True
+2956,Tashkent City Tower,tashkent,Germany,2025-10-17,2,278.0,Booking.com,No-show,,True
+2419,Ark Palace Hotel,Bukhara,China,07/05/2025,4,118.0,Travel agency,Completed,,True
+2966,Amir Temur Business,Tashkent,South Korea,2025-10-17,4,135.0,Travel agency,Completed,3.0,True
+2161,Tashkent City Tower,Tashkent,Russia,2025-04-21,3,248.0,Walk-in,Completed,,True
+2316,Tashkent City Tower,Tashkent,Uzbekistan,2025-05-15,4,244.0,Booking.com,Completed,5.0,True
+3157,Ark Palace Hotel,Bukhara,Uzbekistan,2025-11-28,4,93.0,Travel agency,Completed,,True
+3212,Registan Plaza,Samarkand,Russia,2025-12-20,1,95.0,Walk-in,Completed,5.0,True
+2589,Afrosiyob Inn,Samarkand,China,24/07/2025,5,56.0,Booking.com,Completed,5.0,True
+2593,Registan Plaza,Samarkand,Uzbekistan,2025-07-14,3,104.0,Booking.com,Completed,5.0,True
+2659,Amir Temur Business,Tashkent,Uzbekistan,2025-08-23,2,131.0,walk-in,Cancelled,,True
+2003,Amir Temur Business,Tashkent,Uzbekistan,2025-02-08,3,114.0,Website,Completed,4.0,True
+3204,Chorsu Budget Hostel,tashkent,China,05/12/2025,1,29.0,Booking.com,Completed,5.0,True
+2798,Bibi Khanum Boutique,samarkand,Germany,2025-09-06,4,216.0,Website,Completed,3.0,True
+2585,Tashkent City Tower,Tashkent,Turkey,2025-07-03,2,213.0,Website,Completed,5.0,True
+2212,Tashkent City Tower,tashkent,Uzbekistan,2025-04-10,1,266.0,Website,Completed,,True
+2603,Bibi Khanum Boutique,Samarkand,Russia,04/07/2025,3,211.0,Walk-in,Completed,5.0,True

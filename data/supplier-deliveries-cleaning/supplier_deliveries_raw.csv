@@ -1,0 +1,401 @@
+delivery_id,supplier,city,brand,product,delivery_date,units,unit_cost
+1,Navo  Tech LLC,tashkent,APPLE,iPhone 15,25.04.2025,20,"11,000,000 so'm"
+2,ORIENT DIGITAL LLC,Tashkent,HP,Pavilion 15,2025-05-03,5,7900000
+3,Amu Supply LLC,Bukhara,LENOVO,IdeaPad 3,18/04/2025,20,5 800 000
+4,navo tech llc,Toshkent,Artel,TV 43,15/02/2025,20,"3,200,000 so'm"
+5,Fergana Trade House,Fergana,Apple,iPhone 15,30/12/2025,10,11 000 000
+6,Navo Tech LLC,tashkent,Lenovo,IdeaPad 3,23/07/2025,20,5 800 000
+7,Navo Tech LLC,Tashkent,hp,Pavilion 15,2025-03-08,50,7900000
+8,Silk  Road Imports,Toshkent,Samsung,TV 55 4K,25.12.2025,20,6600000
+9,Amu Supply LLC,Bukhara,HP,Pavilion 15,2025-07-25,20,"7,900,000"
+10,Orient Digital LLC,tashkent,HP,Pavilion 15,04.07.2025,10,7 900 000
+11,orient digital llc,Tashkent,HP,Pavilion 15,29.05.2025,10,"7,900,000"
+12,Registan Electronics.,Samarkand,lenovo,IdeaPad 3,06/08/2025,50,5800000
+13, Silk Road Imports ,Tashkent,Artel,TV 43,16.03.2025,20,"3,200,000"
+14,Navo  Tech LLC,Toshkent,hp,Pavilion 15,07.05.2025,5,7900000
+15, Registan Electronics ,Samarqand,Artel,TV 43,20.12.2025,25,"3,200,000"
+16,Amu  Supply LLC,Bukhara,HP,Pavilion 15,13/02/2025,20,7900000
+17,Orient Digital LLC,Tashkent,Lenovo,IdeaPad 3,2025-09-24,50,5800000
+18,registan electronics,Samarkand,artel,TV 43,2025-01-14,5,"3,200,000"
+19,orient digital llc,tashkent,lenovo,IdeaPad 3,2025-03-20,20,5800000
+20,Amu Supply LLC,Bukhara,Samsung,TV 55 4K,24.07.2025,5,"6,600,000 so'm"
+21,Orient  Digital LLC,Tashkent,Artel,TV 43,05.09.2025,25,"3,200,000 so'm"
+22,Fergana Trade House,Fergana,Xiaomi,Redmi Note 13,2025-12-05,50,2300000
+23,registan electronics,Samarkand,Xiaomi,Smart Band 9,2025-03-31,10,380 000
+24,Orient Digital LLC,Tashkent,SAMSUNG,TV 55 4K,2025-09-26,50,"6,600,000"
+25,LLC Orient Digital,Tashkent,Artel,TV 43,2025-07-28,20,3200000
+26,Fergana Trade House.,Farg'ona,ARTEL,TV 43,26.02.2025,20,3 200 000
+27,Fergana Trade House,Fergana,Apple,iPhone 15,21.02.2025,50,"11,000,000 so'm"
+28,Amu Supply LLC,Bukhara,Xiaomi,Redmi Note 13,2025-09-17,10,2300000
+29,Navo Tach LLC,Tashkent,Samsung,Galaxy S24,2025-05-12,20,9800000
+30,amu supply llc,Buxoro,hp,Pavilion 15,11.06.2025,50,"7,900,000"
+31,Registan Electronics,Samarqand,HP ,Pavilion 15,01.11.2025,20,"7,900,000"
+32,Amu Supply LLC,Buxoro,apple,AirPods Pro 2,30/05/2025,50,2600000
+33,Registan Electronics,Samarqand,Apple ,iPhone 15,02.06.2025,50,11000000
+34,FERGANA TRADE HOUSE,Fergana,Samsung,TV 55 4K,27.02.2025,10,6 600 000
+35,Amu Supply LLC,Bukhara,Apple,iPhone 15,2025-08-06,20,11 000 000
+36,Silk  Road Imports,tashkent,Xiaomi ,Redmi Note 13,05.10.2025,5,2300000
+37,Navo Tach LLC,Tashkent,Aple,AirPods Pro 2,02.08.2025,10,"2,600,000 so'm"
+38,Fergana Trade House,Farg'ona,Samsung,TV 55 4K,21.09.2025,50,6600000
+39,Navo Tach LLC,Tashkent,Artel ,TV 43,29/08/2025,5,3200000
+40,Registan Electronics,Samarkand,Xiaomi,Smart Band 9,2025-06-25,50,"380,000 so'm"
+41,Amu  Supply LLC,Bukhara,HP,Pavilion 15,2025-04-07,10,7900000
+42,Fergana Trade House,Fergana,Artel,TV 43,20.01.2025,25,3200000
+43,"Amu Supply, LLC",Buxoro,Samsung,Galaxy A15,01.10.2025,10,"1,900,000"
+44,Orient Digital LLC,tashkent,HP,Pavilion 15,2025-09-18,5,7900000
+45,Fergana Trade House,Fergana,Artel,TV 43,25/03/2025,10,3200000
+46,amu supply llc,Bukhara,Artel,TV 43,07.11.2025,25,"3,200,000 so'm"
+47,fergana trade house,Fergana,Xiaomi,Redmi Note 13,2025-04-02,10,"2,300,000 so'm"
+48,Amu Supply LLC,Bukhara,Artel,TV 43,11.07.2025,5,3200000
+49,"Navo Tech, LLC",Tashkent,Apple,AirPods Pro 2,24.02.2025,50,2 600 000
+50,registan electronics,Samarkand,lenovo,IdeaPad 3,2025-03-03,20,5 800 000
+51,Navo Tech LLC,Tashkent,Samsung,Galaxy A15,2025-09-11,50,1 900 000
+52,Registan Electronics,Samarkand,Artel,TV 43,26.07.2025,10,3200000
+53,Registan Electronics,Samarqand,lenovo,IdeaPad 3,2025-04-19,10,5800000
+54,Navo Tech LLC,Toshkent,Apple,AirPods Pro 2,16/08/2025,10,2 600 000
+55,Navo  Tech LLC,tashkent,Apple,AirPods Pro 2,22.10.2025,20,"2,600,000 so'm"
+56, Registan Electronics ,Samarqand,SAMSUNG,TV 55 4K,11.09.2025,25,6 600 000
+57,Amu Supply LLC,Bukhara,Apple,iPhone 15,2025-07-24,25,11000000
+58, Amu Supply LLC ,Bukhara,HP,Pavilion 15,01.09.2025,50,7 900 000
+59,Amu Supply LLC,Bukhara,Apple,AirPods Pro 2,10.01.2025,50,2600000
+60,Fergana Trade House,Fergana,Artel,TV 43,03/10/2025,50,"3,200,000"
+61,Silk Road Imports,tashkent,hp,Pavilion 15,28.12.2025,10,7 900 000
+62,Navo Tech LLC,Tashkent,Samsng,Galaxy S24,03/08/2025,5,"9,800,000 so'm"
+63,registan electronics,Samarkand,Apple ,AirPods Pro 2,12/06/2025,20,2600000
+64,Orient Digital LLC,tashkent,Xiaomi,Redmi Note 13,2025-09-04,50,"2,300,000 so'm"
+65,LLC Orient Digital,Tashkent,apple,iPhone 15,25.10.2025,5,11 000 000
+66, Fergana Trade House ,Farg'ona,Apple,AirPods Pro 2,2025-11-12,5,"2,600,000 so'm"
+67, Registan Electronics ,Samarkand,Xiomi,Redmi Note 13,15/10/2025,50,2 300 000
+68,Orient Digital LLC,Tashkent,Artel,TV 43,08.11.2025,10,3 200 000
+69,FERGANA TRADE HOUSE,Fergana,Xiaomi,Smart Band 9,08.09.2025,10,380 000
+70,AMU SUPPLY LLC,Bukhara,hp,Pavilion 15,2025-03-19,20,"7,900,000 so'm"
+71,Amu Supply LLC,Bukhara,HP,Pavilion 15,2025-12-08,50,7900000
+72,Fergana Trade House,Farg'ona,Artel,TV 43,2025-03-07,20,3200000
+73,Amu Supply LLC,Buxoro,HP,Pavilion 15,07.10.2025,5,7 900 000
+74,Amu Supply LLC.,Bukhara,Lenovo,IdeaPad 3,2025-06-16,10,5800000
+75,Amu Supply LLC,Buxoro,Artel,TV 43,18/06/2025,50,3 200 000
+76,Orient  Digital LLC,tashkent,Xiaomi,Redmi Note 13,2025-05-04,10,"2,300,000"
+77,Orient Digital LLC,Tashkent,Artel,TV 43,24.08.2025,50,3 200 000
+78,Fergana Trade House.,Fergana,HP,Pavilion 15,2025-02-16,10,"7,900,000 so'm"
+79,Amu  Supply LLC,Bukhara,Xiaomi ,Redmi Note 13,30/03/2025,10,2 300 000
+80,Fergana Trade House,Fergana,Xiaomi,Smart Band 9,2025-05-28,25,380000
+81,Registan Electronics,Samarkand,Lenovo,IdeaPad 3,2025-02-25,50,5 800 000
+82,Fergana Trade House,Fergana,Samsng,TV 55 4K,2025-12-10,20,6 600 000
+83,Fergana Trade House,Farg'ona,HP,Pavilion 15,22.05.2025,10,7 900 000
+84,navo tech llc,Tashkent,Lenovo ,IdeaPad 3,2025-11-11,20,5800000
+85,Navo Tech LLC.,Tashkent,XIAOMI,Smart Band 9,10.01.2025,5,"380,000 so'm"
+86,Registan Electronics,Samarqand,Artel ,TV 43,07.06.2025,20,3 200 000
+87,Fergana Trade House,Fergana,Apple,AirPods Pro 2,22.01.2025,20,2 600 000
+88,fergana trade house,Fergana,Lenovo,IdeaPad 3,2025-09-29,5,5 800 000
+89,Silk Road Imports,tashkent,Apple ,iPhone 15,24.09.2025,10,11000000
+90, Fergana Trade House ,Farg'ona,Xiaomi,Redmi Note 13,2025-10-16,10,2 300 000
+91,Navo Tech LLC,Tashkent,Samsung,Galaxy S24,25/07/2025,5,9 800 000
+92,Registan Electronics,Samarqand,SAMSUNG,Galaxy S24,27.03.2025,5,"9,800,000"
+93,fergana trade house,Farg'ona,artel,TV 43,2025-07-02,25,"3,200,000"
+94,Silk Road Imports,Tashkent,Artel,TV 43,2025-01-25,10,3 200 000
+95,Navo Tech LLC.,Tashkent,Lenovo,IdeaPad 3,06.02.2025,25,5 800 000
+96,orient digital llc,tashkent,Samsung,TV 55 4K,2025-06-30,10,6 600 000
+97,Fergana Trade House,Fergana,Samsung,Galaxy S24,2025-12-12,20,"9,800,000 so'm"
+98,Orient Digital LLC,Tashkent,apple,iPhone 15,2025-08-28,5,"11,000,000"
+99,Fergana  Trade House,Fergana,Xiaomi,Smart Band 9,22.12.2025,10,380000
+100,Orient Digital LLC,Toshkent,Samsung,TV 55 4K,2025-09-12,25,"6,600,000 so'm"
+101,Fergana Trade House,Fergana,Samsng,TV 55 4K,10.05.2025,10,6 600 000
+102,Fergana Trade Hause,Fergana,Xiaomi ,Smart Band 9,2025-09-30,5,380 000
+103,Navo Tach LLC,tashkent,Xiaomi,Smart Band 9,2025-03-23,20,380 000
+104,Registan Electronics,Samarkand,Xiomi,Smart Band 9,2025-05-10,5,380 000
+105,"Orient Digital, LLC",tashkent,HP,Pavilion 15,19/02/2025,10,"7,900,000"
+106,Orient Digital LLC.,tashkent,Lenovo,IdeaPad 3,09/05/2025,20,"5,800,000 so'm"
+107,Navo Tach LLC,Toshkent,hp,Pavilion 15,15.04.2025,10,7 900 000
+108,Amu Supply LLC,Bukhara,Artel,TV 43,2025-03-26,50,3 200 000
+109,Silk Rod Imports,Toshkent,HP,Pavilion 15,05/10/2025,20,7900000
+110,Fergana Trade House,Fergana,APPLE,iPhone 15,15.11.2025,50,11000000
+111,ORIENT DIGITAL LLC,Tashkent,ARTEL,TV 43,15.12.2025,5,3 200 000
+112,Orient Digtal LLC,Toshkent,XIAOMI,Smart Band 9,2025-12-07,50,380000
+113,Silk Road Imports,Toshkent,Samsung ,Galaxy S24,27/09/2025,20,9 800 000
+114,Orient Digital LLC,tashkent,apple,iPhone 15,2025-02-24,10,"11,000,000 so'm"
+115,orient digital llc,Tashkent,HP,Pavilion 15,2025-07-11,5,7 900 000
+116,Registan Electronics,Samarkand,Artel,TV 43,2025-08-02,10,3200000
+117,Silk Road Imports,Tashkent,Lenovo ,IdeaPad 3,20.02.2025,25,5 800 000
+118,Fergana Trade House,Fergana,Xiaomi,Redmi Note 13,14/02/2025,10,2300000
+119,Fergana  Trade House,Fergana,Lenovo ,IdeaPad 3,2025-02-16,5,5 800 000
+120,Orient Digital LLC,tashkent,lenovo,IdeaPad 3,2025-02-20,5,5 800 000
+121,Silk Road Imports,Tashkent,lenovo,IdeaPad 3,29.06.2025,10,5800000
+122, Orient Digital LLC ,Tashkent,Samsung,TV 55 4K,26.04.2025,10,6 600 000
+123,FERGANA TRADE HOUSE,Farg'ona,Apple,AirPods Pro 2,07.08.2025,50,2 600 000
+124,SILK ROAD IMPORTS,Toshkent,HP,Pavilion 15,2025-05-10,5,"7,900,000 so'm"
+125, Registan Electronics ,Samarkand,Xiomi,Smart Band 9,2025-03-25,10,"380,000"
+126,Silk Road Imports,Toshkent,samsung,Galaxy A15,04/11/2025,20,1900000
+127,REGISTAN ELECTRONICS,Samarqand,Lenovo,IdeaPad 3,2025-11-10,20,"5,800,000 so'm"
+128,ORIENT DIGITAL LLC,Toshkent,Artel,TV 43,2025-10-27,10,"3,200,000 so'm"
+129,registan electronics,Samarqand,Lenovo,IdeaPad 3,04.07.2025,20,5 800 000
+130,Fergana Trade House,Fergana,Samsung ,Galaxy A15,19/06/2025,20,1900000
+131,Silk Road Imports,Toshkent,Xiomi,Redmi Note 13,09/02/2025,10,2 300 000
+132,Navo Tech LLC,tashkent,Artel,TV 43,29.05.2025,10,3200000
+133,Navo Tech LLC,Tashkent,SAMSUNG,TV 55 4K,18/07/2025,5,6 600 000
+134,Registan Electronics,Samarkand,HP,Pavilion 15,08/04/2025,5,7 900 000
+135,Fergana Trade Hause,Fergana,LENOVO,IdeaPad 3,2025-02-05,20,5 800 000
+136,Navo Tech LLC,tashkent,Apple,iPhone 15,2025-03-07,20,11000000
+137,amu supply llc,Bukhara,Apple,iPhone 15,22/02/2025,10,"11,000,000"
+138,Navo Tech LLC,Toshkent,Apple,iPhone 15,2025-05-22,20,11 000 000
+139,FERGANA TRADE HOUSE,Fergana,Samsung,TV 55 4K,2025-04-26,20,6600000
+140,navo tech llc,Tashkent,Lenovo,IdeaPad 3,2025-10-29,25,5800000
+141,LLC Navo Tech,Tashkent,Artel,TV 43,2025-11-16,10,"3,200,000"
+142, Amu Supply LLC ,Bukhara,Apple,AirPods Pro 2,2025-11-22,5,"2,600,000 so'm"
+143,Amu Supply LLC,Buxoro,SAMSUNG,Galaxy A15,2025-06-07,5,1900000
+144,Registan Electronics.,Samarkand,Xiaomi ,Redmi Note 13,04.02.2025,10,"2,300,000"
+145,Navo  Tech LLC,Toshkent,Samsung,Galaxy S24,2025-04-14,5,9 800 000
+146,ORIENT DIGITAL LLC,Tashkent,Artel,TV 43,04.10.2025,25,"3,200,000 so'm"
+147,Amu  Supply LLC,Bukhara,Lenovo,IdeaPad 3,01/02/2025,25,5 800 000
+148, Fergana Trade House ,Farg'ona,apple,AirPods Pro 2,03.10.2025,50,2600000
+149,Orient Digital LLC,Tashkent,Artel ,TV 43,2025-11-26,20,3200000
+150,Amu Supply LLC,Bukhara,apple,iPhone 15,2025-05-16,5,11000000
+151,Amu Suply LLC,Bukhara,Samsung,Galaxy A15,2025-01-20,25,"1,900,000 so'm"
+152,Amu Supply LLC,Bukhara,XIAOMI,Redmi Note 13,2025-12-26,20,"2,300,000 so'm"
+153,Fergana Trade House,Fergana,Lenovo ,IdeaPad 3,15.02.2025,20,"5,800,000 so'm"
+154,Fergana Trade House,Farg'ona,Artel,TV 43,15/05/2025,50,"3,200,000 so'm"
+155,Registan Electronics,Samarkand,HP,Pavilion 15,2025-04-10,25,"7,900,000 so'm"
+156,registan electronics,Samarkand,HP ,Pavilion 15,27.08.2025,50,"7,900,000 so'm"
+157,"Amu Supply, LLC",Bukhara,Samsung,TV 55 4K,24/01/2025,10,"6,600,000 so'm"
+158,Fergana Trade House,Farg'ona,hp,Pavilion 15,2025-06-10,20,7900000
+159,Silk Rod Imports,Toshkent,xiaomi,Smart Band 9,2025-10-23,10,"380,000 so'm"
+160,silk road imports,Tashkent,HP,Pavilion 15,2025-09-04,10,"7,900,000 so'm"
+161,ORIENT DIGITAL LLC,tashkent,SAMSUNG,Galaxy A15,20.07.2025,5,"1,900,000 so'm"
+162,Navo Tech LLC,Toshkent,samsung,Galaxy A15,2025-01-09,25,1 900 000
+163,Navo Tech LLC,Tashkent,HP,Pavilion 15,16/08/2025,50,7900000
+164,orient digital llc,tashkent,Samsung,Galaxy A15,19.01.2025,10,"1,900,000 so'm"
+165,Orient Digital LLC,Tashkent,Artel,TV 43,2025-02-09,5,3200000
+166, Silk Road Imports ,Tashkent,hp,Pavilion 15,2025-01-20,5,7900000
+167, Silk Road Imports ,tashkent,Lenovo,IdeaPad 3,15/08/2025,5,5800000
+168,Fergana Trade House,Fergana,Xiaomi,Redmi Note 13,2025-02-11,10,2300000
+169,Fergana Trade House,Fergana,lenovo,IdeaPad 3,2025-01-11,50,"5,800,000 so'm"
+170,silk road imports,Tashkent,Xiomi,Redmi Note 13,08.04.2025,10,2300000
+171,Orient Digital LLC,Tashkent,Samsung ,Galaxy S24,13/10/2025,50,"9,800,000"
+172,Amu Supply LLC,Bukhara,Lenovo,IdeaPad 3,2025-06-24,10,"5,800,000"
+173, Registan Electronics ,Samarqand,Samsung,Galaxy S24,13/09/2025,20,9800000
+174,Orient Digital LLC,Toshkent,Xiaomi,Smart Band 9,08/10/2025,25,"380,000"
+175,Amu Supply LLC,Buxoro,Artel,TV 43,2025-07-12,10,3200000
+176,SILK ROAD IMPORTS,Tashkent,HP,Pavilion 15,04.12.2025,50,"7,900,000 so'm"
+177,Silk Road Imports,Toshkent,Artel,TV 43,2025-03-21,25,3200000
+178,ORIENT DIGITAL LLC,Toshkent,Artel,TV 43,2025-12-16,50,"3,200,000"
+179,Navo Tech LLC,Tashkent,HP,Pavilion 15,06.01.2025,10,"7,900,000 so'm"
+180,Silk Road Imports,Toshkent,Xiaomi ,Redmi Note 13,2025-06-25,50,"2,300,000"
+181,Amu  Supply LLC,Buxoro,Lenovo,IdeaPad 3,2025-08-28,20,"5,800,000"
+182,Orient Digital LLC,Toshkent,Artel,TV 43,2025-03-31,5,3200000
+183,Silk Road Imports,Toshkent,Xiaomi,Smart Band 9,2025-12-20,20,380 000
+184,Orient Digital LLC,Toshkent,Apple,AirPods Pro 2,18.01.2025,5,"2,600,000"
+185,Navo Tech LLC.,tashkent,Lenovo,IdeaPad 3,06.09.2025,5,5800000
+186,Registan Electronics,Samarkand,Xiaomi,Redmi Note 13,2025-11-19,10,"2,300,000"
+187,Amu Supply LLC,Bukhara,Lenovo,IdeaPad 3,2025-02-23,10,"5,800,000"
+188,Navo Tech LLC,Toshkent,XIAOMI,Redmi Note 13,2025-06-29,5,"2,300,000"
+189,NAVO TECH LLC,Toshkent,SAMSUNG,Galaxy S24,30/09/2025,10,"9,800,000"
+190,registan electronics,Samarkand,Samsng,TV 55 4K,2025-01-10,50,6 600 000
+191,Silk Road Imports,Tashkent,Aple,iPhone 15,28.02.2025,25,"11,000,000 so'm"
+192,LLC Amu Supply,Buxoro,Artel,TV 43,2025-04-15,20,3200000
+193,"Navo Tech, LLC",Toshkent,Apple,AirPods Pro 2,2025-03-29,10,2600000
+194,Orient Digital LLC.,tashkent,Lenovo,IdeaPad 3,06.02.2025,25,5 800 000
+195,Orient Digital LLC,Tashkent,Samsung,Galaxy S24,2025-08-28,5,9800000
+196,Navo Tech LLC,tashkent,Apple,AirPods Pro 2,2025-07-06,20,"2,600,000 so'm"
+197,Silk Road Imports,tashkent,Xiaomi,Smart Band 9,2025-12-11,20,"380,000 so'm"
+198,Fergana Trade House,Farg'ona,Lenovo,IdeaPad 3,11/05/2025,10,"5,800,000"
+199,orient digital llc,Tashkent,XIAOMI,Redmi Note 13,2025-06-10,20,"2,300,000 so'm"
+200,NAVO TECH LLC,tashkent,Lenovo,IdeaPad 3,2025-07-19,20,5800000
+201,Navo Tach LLC,Tashkent,Lenovo,IdeaPad 3,2025-01-23,25,5800000
+202,Fergana Trade House,Farg'ona,Artel ,TV 43,29.07.2025,20,3 200 000
+203,NAVO TECH LLC,tashkent,Samsung,Galaxy A15,2025-10-19,20,1900000
+204,fergana trade house,Fergana,xiaomi,Redmi Note 13,07/01/2025,50,"2,300,000"
+205,Silk Rod Imports,Tashkent,HP,Pavilion 15,2025-06-09,10,"7,900,000"
+206, Silk Road Imports ,tashkent,Apple,AirPods Pro 2,22/04/2025,5,2600000
+207,Silk  Road Imports,tashkent,Xiaomi,Redmi Note 13,2025-02-27,20,2300000
+208,Amu Supply LLC,Buxoro,Aple,iPhone 15,2025-05-29,10,11000000
+209,REGISTAN ELECTRONICS,Samarkand,Xiaomi,Redmi Note 13,2025-09-30,20,"2,300,000 so'm"
+210,Amu Suply LLC,Bukhara,Lenovo,IdeaPad 3,2025-10-30,10,5 800 000
+211,Navo Tech LLC,Tashkent,Xiaomi ,Smart Band 9,08.09.2025,5,380 000
+212,Fergana Trade House,Fergana,Apple,iPhone 15,2025-11-12,10,11000000
+213,fergana trade house,Fergana,HP,Pavilion 15,2025-08-29,5,7 900 000
+214,Navo Tech LLC,Tashkent,Artel,TV 43,2025-05-13,10,"3,200,000"
+215,Registan Electronic,Samarqand,Lenovo,IdeaPad 3,2025-10-21,20,"5,800,000 so'm"
+216,Navo Tech LLC.,Toshkent,Samsung,Galaxy S24,2025-11-20,10,9800000
+217,LLC Navo Tech,Toshkent,Samsung,Galaxy A15,2025-05-02,5,"1,900,000 so'm"
+218,Fergana Trade House.,Fergana,artel,TV 43,26/08/2025,20,"3,200,000 so'm"
+219,Fergana Trade House,Farg'ona,lenovo,IdeaPad 3,08/01/2025,5,5800000
+220,Registan Electronics,Samarkand,Aple,AirPods Pro 2,2025-07-13,5,"2,600,000 so'm"
+221,Fergana  Trade House,Fergana,Artel,TV 43,05/02/2025,5,3200000
+222,Amu Supply LLC,Buxoro,HP,Pavilion 15,30/11/2025,50,"7,900,000 so'm"
+223, Registan Electronics ,Samarkand,HP,Pavilion 15,08.05.2025,5,7900000
+224,"Orient Digital, LLC",Tashkent,Artel,TV 43,2025-10-17,10,"3,200,000"
+225, Silk Road Imports ,Tashkent,Apple,AirPods Pro 2,2025-06-05,10,2 600 000
+226,navo tech llc,Toshkent,Artel ,TV 43,09.07.2025,10,"3,200,000 so'm"
+227,Registan Electronics,Samarqand,XIAOMI,Smart Band 9,2025-06-15,50,380000
+228,Navo Tech LLC,tashkent,ARTEL,TV 43,2025-07-24,5,3 200 000
+229,Registan  Electronics,Samarqand,xiaomi,Smart Band 9,29.11.2025,20,"380,000 so'm"
+230, Silk Road Imports ,Tashkent,samsung,Galaxy S24,2025-11-10,5,9 800 000
+231,ORIENT DIGITAL LLC,tashkent,lenovo,IdeaPad 3,2025-12-11,50,5800000
+232,Amu Supply LLC,Bukhara,Artel ,TV 43,2025-02-08,20,"3,200,000"
+233,Registan Electronics,Samarkand,Samsung,Galaxy S24,2025-11-11,25,"9,800,000 so'm"
+234,Amu Supply LLC,Bukhara,apple,AirPods Pro 2,26/07/2025,50,2600000
+235,Orient Digtal LLC,Toshkent,hp,Pavilion 15,2025-09-11,10,7900000
+236,Silk Road Imports,Toshkent,Samsung,Galaxy A15,14/09/2025,50,"1,900,000 so'm"
+237,LLC Navo Tech,tashkent,Xiaomi,Smart Band 9,17/11/2025,20,380000
+238,FERGANA TRADE HOUSE,Fergana,LENOVO,IdeaPad 3,2025-10-20,20,5 800 000
+239,Fergana Trade House,Fergana,Artel,TV 43,2025-06-12,20,"3,200,000"
+240,Registan  Electronics,Samarqand,artel,TV 43,07.12.2025,25,3 200 000
+241,Fergana Trade House,Fergana,HP ,Pavilion 15,2025-09-15,10,7900000
+242,Fergana Trade House,Fergana,Lenovo,IdeaPad 3,2025-09-08,20,"5,800,000 so'm"
+243,Silk Road Imports,Tashkent,samsung,Galaxy A15,2025-10-18,5,1900000
+244,registan electronics,Samarkand,Samsung,Galaxy S24,29/09/2025,5,"9,800,000 so'm"
+245,Amu Supply LLC,Bukhara,Aple,AirPods Pro 2,01/09/2025,20,2 600 000
+246,Fergana Trade House,Fergana,Xiomi,Redmi Note 13,29/09/2025,10,2300000
+247,"Navo Tech, LLC",Tashkent,Artel,TV 43,2025-04-19,10,3 200 000
+248,LLC Orient Digital,Toshkent,Xiaomi,Smart Band 9,2025-07-27,20,380 000
+249,Silk Road Imports,Tashkent,Xiomi,Redmi Note 13,26/03/2025,50,"2,300,000"
+250,Orient Digital LLC.,Toshkent,Lenovo,IdeaPad 3,26/04/2025,10,5800000
+251,Silk Road Imports,Tashkent,Samsung,TV 55 4K,01/08/2025,10,"6,600,000 so'm"
+252,NAVO TECH LLC,Tashkent,Apple ,iPhone 15,2025-04-11,10,11000000
+253,Fergana Trade House.,Fergana,Apple,AirPods Pro 2,25.05.2025,50,"2,600,000"
+254,Orient Digital LLC,Tashkent,Lenovo,IdeaPad 3,30/11/2025,20,5800000
+255,Amu Supply LLC,Bukhara,Artel,TV 43,22.11.2025,10,"3,200,000 so'm"
+256,Amu  Supply LLC,Bukhara,Lenovo,IdeaPad 3,2025-07-21,50,"5,800,000"
+257,Fergana Trade House,Farg'ona,Samsung,Galaxy A15,30.08.2025,50,"1,900,000 so'm"
+258,Registan Electronics,Samarkand,Artel,TV 43,08.08.2025,5,3200000
+259,Navo Tech LLC,tashkent,Artel,TV 43,2025-08-20,5,3200000
+260,Silk Road Imports,Tashkent,Artel,TV 43,16.04.2025,50,3200000
+261,Amu Supply LLC,Buxoro,Apple,AirPods Pro 2,2025-11-10,50,2 600 000
+262, Registan Electronics ,Samarqand,XIAOMI,Redmi Note 13,24.06.2025,50,2300000
+263,Fergana Trade House,Fergana,Xiaomi,Redmi Note 13,14/08/2025,10,"2,300,000 so'm"
+264,Registan Electronics,Samarqand,Lenovo,IdeaPad 3,07.06.2025,25,"5,800,000"
+265,Amu Supply LLC,Buxoro,Apple,iPhone 15,2025-11-08,50,"11,000,000 so'm"
+266,Amu  Supply LLC,Bukhara,Lenovo,IdeaPad 3,20.11.2025,10,5 800 000
+267,silk road imports,tashkent,Lenovo,IdeaPad 3,11.06.2025,20,5800000
+268,Amu Supply LLC,Bukhara,Artel,TV 43,05.12.2025,20,3 200 000
+269,Amu  Supply LLC,Bukhara,Xiaomi,Smart Band 9,31.08.2025,10,380000
+270,Fergana Trade House,Fergana,Samsung,TV 55 4K,2025-01-25,20,6 600 000
+271,Registan Electronic,Samarkand,apple,iPhone 15,10.09.2025,10,11000000
+272,Navo Tech LLC,Tashkent,Samsung,Galaxy S24,2025-12-22,25,"9,800,000 so'm"
+273, Silk Road Imports ,tashkent,Aple,iPhone 15,2025-06-14,10,11000000
+274,Amu Supply LLC,Buxoro,Apple ,iPhone 15,2025-07-28,5,"11,000,000"
+275,LLC Amu Supply,Buxoro,Apple,iPhone 15,2025-09-23,10,"11,000,000"
+276,Orient Digtal LLC,tashkent,Samsung,TV 55 4K,2025-02-18,10,"6,600,000"
+277,Orient Digital LLC,tashkent,Samsng,Galaxy A15,2025-07-22,20,1900000
+278,orient digital llc,Tashkent,HP,Pavilion 15,2025-09-19,10,7 900 000
+279,Navo Tech LLC,tashkent,Xiomi,Smart Band 9,2025-03-06,10,380000
+280,Amu Supply LLC,Bukhara,HP,Pavilion 15,2025-08-13,10,7900000
+281,Orient Digital LLC,Toshkent,ARTEL,TV 43,22.04.2025,25,3 200 000
+282,LLC Amu Supply,Bukhara,Lenovo,IdeaPad 3,08.01.2025,50,5800000
+283,fergana trade house,Fergana,Xiaomi,Redmi Note 13,2025-02-20,20,"2,300,000 so'm"
+284,Amu Supply LLC,Bukhara,apple,iPhone 15,2025-07-10,10,11 000 000
+285,Amu Supply LLC,Buxoro,apple,AirPods Pro 2,2025-12-22,25,2 600 000
+286,Orient Digtal LLC,Tashkent,Apple,iPhone 15,06.04.2025,50,"11,000,000 so'm"
+287,Amu Supply LLC,Bukhara,Lenovo,IdeaPad 3,2025-02-27,20,5800000
+288,Navo Tech LLC,tashkent,Xiomi,Redmi Note 13,2025-12-03,50,2 300 000
+289,ORIENT DIGITAL LLC,Tashkent,Lenovo,IdeaPad 3,20.07.2025,20,5 800 000
+290,SILK ROAD IMPORTS,Tashkent,Samsung,Galaxy S24,20.05.2025,20,"9,800,000"
+291,Navo  Tech LLC,tashkent,HP,Pavilion 15,2025-08-30,20,7900000
+292,Registan Electronics,Samarqand,Apple,iPhone 15,24/01/2025,10,"11,000,000"
+293,Navo Tach LLC,Toshkent,Lenovo,IdeaPad 3,30/07/2025,50,5800000
+294,Fergana Trade Hause,Fergana,Lenovo,IdeaPad 3,02.06.2025,5,5800000
+295,Orient Digital LLC,Tashkent,Xiaomi,Smart Band 9,2025-06-10,10,"380,000 so'm"
+296,Orient Digital LLC,Toshkent,Lenovo,IdeaPad 3,01.05.2025,20,5 800 000
+297,Amu Suply LLC,Bukhara,HP,Pavilion 15,23.07.2025,10,7900000
+298,Silk  Road Imports,tashkent,Samsung,TV 55 4K,17.08.2025,50,6 600 000
+299, Registan Electronics ,Samarqand,artel,TV 43,21.10.2025,25,"3,200,000"
+300,Registan Electronics,Samarqand,Artel,TV 43,2025-03-07,10,3200000
+301,Silk Road Imports,Tashkent,Apple,iPhone 15,2025-10-23,20,11 000 000
+302,Orient Digital LLC,Toshkent,Xiaomi,Redmi Note 13,27/07/2025,20,2300000
+303,Amu Supply LLC,Bukhara,Lenovo,IdeaPad 3,09/02/2025,5,"5,800,000 so'm"
+304,Registan Electronics,Samarkand,Lenovo,IdeaPad 3,07/07/2025,10,5 800 000
+305,Amu Supply LLC,Buxoro,Artel,TV 43,2025-07-10,20,"3,200,000 so'm"
+306,Navo Tach LLC,Tashkent,HP,Pavilion 15,23/01/2025,10,7900000
+307, Orient Digital LLC ,Tashkent,Apple,AirPods Pro 2,2025-09-13,50,"2,600,000 so'm"
+308,Silk Road Imports,Toshkent,HP,Pavilion 15,28/11/2025,50,7900000
+309,Navo Tech LLC,Toshkent,Lenovo ,IdeaPad 3,2025-09-28,20,5800000
+310,Navo Tech LLC,Tashkent,samsung,Galaxy A15,2025-03-24,5,1 900 000
+311, Silk Road Imports ,Tashkent,samsung,TV 55 4K,16.06.2025,10,6600000
+312,Navo Tech LLC,tashkent,Lenovo,IdeaPad 3,2025-02-15,10,"5,800,000"
+313,Registan Electronics,Samarqand,artel,TV 43,2025-05-09,20,3200000
+314,Amu Supply LLC,Bukhara,LENOVO,IdeaPad 3,23/01/2025,10,"5,800,000 so'm"
+315,Silk Road Imports,Tashkent,Artel,TV 43,01.09.2025,5,3 200 000
+316,Navo Tech LLC,Tashkent,Samsng,Galaxy A15,2025-03-28,20,"1,900,000"
+317,Registan Electronic,Samarqand,Xiaomi,Redmi Note 13,2025-04-28,10,"2,300,000"
+318,Fergana Trade House.,Farg'ona,Xiaomi,Smart Band 9,19/08/2025,25,380000
+319,FERGANA TRADE HOUSE,Fergana,Artel,TV 43,10/04/2025,5,"3,200,000"
+320,navo tech llc,Tashkent,Samsung,Galaxy A15,2025-07-30,20,1900000
+321,Amu Supply LLC,Bukhara,Apple ,AirPods Pro 2,2025-08-25,10,"2,600,000"
+322,AMU SUPPLY LLC,Bukhara,Samsung,TV 55 4K,01.03.2025,20,"6,600,000"
+323,registan electronics,Samarqand,ARTEL,TV 43,2025-11-16,10,3200000
+324,Fergana Trade Hause,Fergana,Xiomi,Smart Band 9,2025-04-23,25,380 000
+325,Navo Tech LLC,Toshkent,HP,Pavilion 15,2025-09-08,5,"7,900,000 so'm"
+326,Amu Supply LLC,Bukhara,xiaomi,Redmi Note 13,30.05.2025,50,"2,300,000"
+327,Navo Tech LLC,Tashkent,APPLE,iPhone 15,23.06.2025,25,11000000
+328,Navo Tech LLC,Toshkent,Samsung,Galaxy A15,25/11/2025,10,1900000
+329,Orient Digital LLC,tashkent,LENOVO,IdeaPad 3,2025-02-20,10,5800000
+330,LLC Orient Digital,Tashkent,Apple,AirPods Pro 2,16/03/2025,25,2600000
+331,Orient Digtal LLC,Tashkent,apple,iPhone 15,23.01.2025,20,11000000
+332,silk road imports,tashkent,Lenovo,IdeaPad 3,2025-01-07,5,5800000
+333,LLC Amu Supply,Bukhara,Apple,AirPods Pro 2,16.10.2025,50,2600000
+334,Navo Tach LLC,Tashkent,xiaomi,Redmi Note 13,11.04.2025,20,2 300 000
+335,Amu Supply LLC,Bukhara,apple,iPhone 15,20.11.2025,20,11000000
+336,"Orient Digital, LLC",tashkent,lenovo,IdeaPad 3,20/04/2025,10,"5,800,000 so'm"
+337,Amu Supply LLC,Bukhara,Artel,TV 43,2025-10-21,20,3200000
+338, Silk Road Imports ,Tashkent,samsung,TV 55 4K,2025-01-21,20,6 600 000
+339,Registan Electronics,Samarqand,Artel,TV 43,03/11/2025,5,3200000
+340,REGISTAN ELECTRONICS,Samarkand,HP,Pavilion 15,2025-06-18,10,7 900 000
+341,Silk Road Imports,Tashkent,HP,Pavilion 15,2025-05-21,50,7900000
+342,Fergana Trade House,Fergana,lenovo,IdeaPad 3,25/12/2025,25,5800000
+343,Registan  Electronics,Samarqand,samsung,Galaxy A15,20/03/2025,20,1 900 000
+344,Amu Supply LLC,Bukhara,HP,Pavilion 15,2025-05-02,50,7 900 000
+345,Silk Road Imports.,tashkent,Artel,TV 43,2025-09-14,10,3200000
+346,Orient Digital LLC,Toshkent,Artel,TV 43,28.07.2025,20,3 200 000
+347,Navo Tech LLC,tashkent,Artel,TV 43,28.01.2025,10,3200000
+348,Silk Road Imports,tashkent,HP,Pavilion 15,09.06.2025,20,"7,900,000 so'm"
+349,amu supply llc,Bukhara,Xiaomi,Smart Band 9,10.03.2025,50,380000
+350, Registan Electronics ,Samarkand,HP,Pavilion 15,26/12/2025,5,"7,900,000 so'm"
+351,Amu Supply LLC,Bukhara,HP,Pavilion 15,14.12.2025,5,7900000
+352,Navo Tech LLC,Toshkent,Apple,iPhone 15,2025-05-12,20,11 000 000
+353, Amu Supply LLC ,Buxoro,Artel,TV 43,29/09/2025,10,"3,200,000"
+354,Silk  Road Imports,Tashkent,Artel,TV 43,13.03.2025,20,3200000
+355,navo tech llc,Toshkent,Lenovo ,IdeaPad 3,2025-03-13,20,"5,800,000"
+356,Silk Road Imports,Tashkent,Samsung,Galaxy S24,15/05/2025,25,"9,800,000 so'm"
+357,Amu Supply LLC,Bukhara,ARTEL,TV 43,2025-12-28,20,"3,200,000"
+358,NAVO TECH LLC,tashkent,Apple,AirPods Pro 2,2025-05-24,20,2600000
+359,Amu  Supply LLC,Bukhara,HP,Pavilion 15,21.02.2025,20,"7,900,000 so'm"
+360, Registan Electronics ,Samarkand,Artel,TV 43,2025-01-06,20,"3,200,000"
+361,Fergana Trade House,Farg'ona,xiaomi,Smart Band 9,07.10.2025,20,380 000
+362,navo tech llc,Toshkent,Samsung,Galaxy S24,2025-06-09,5,9800000
+363,ORIENT DIGITAL LLC,Tashkent,Artel,TV 43,13/12/2025,20,"3,200,000 so'm"
+364,Navo Tach LLC,Tashkent,HP,Pavilion 15,14.02.2025,50,"7,900,000"
+365,Registan Electronics,Samarkand,HP,Pavilion 15,23/01/2025,20,7 900 000
+366,Navo Tech LLC,Tashkent,Artel,TV 43,2025-05-26,5,"3,200,000 so'm"
+367,Registan Electronic,Samarkand,Aple,AirPods Pro 2,2025-01-10,20,2600000
+368,Fergana Trade House,Farg'ona,xiaomi,Redmi Note 13,25.09.2025,10,2300000
+369,Silk Road Imports,Tashkent,Samsung,Galaxy A15,2025-06-24,10,1 900 000
+370,Registan Electronics,Samarqand,Samsung,Galaxy S24,2025-06-13,10,9800000
+371,Navo Tach LLC,Tashkent,Apple,AirPods Pro 2,2025-10-01,20,2600000
+372,amu supply llc,Buxoro,Apple ,AirPods Pro 2,01.10.2025,20,2 600 000
+373,Registan Electronics,Samarqand,Samsung ,Galaxy A15,24/07/2025,20,1900000
+374,Navo Tech LLC,tashkent,Artel,TV 43,23.09.2025,50,3200000
+375,ORIENT DIGITAL LLC,Tashkent,Apple,iPhone 15,04.11.2025,20,11000000
+376,Registan Electronics,Samarqand,hp,Pavilion 15,2025-06-21,20,7900000
+377,silk road imports,Toshkent,Apple,iPhone 15,2025-04-12,10,11000000
+378,Orient  Digital LLC,tashkent,Xiaomi,Smart Band 9,2025-08-22,20,"380,000 so'm"
+379,Navo Tech LLC,Tashkent,Apple,AirPods Pro 2,13/02/2025,25,2600000
+380, Fergana Trade House ,Fergana,Artel,TV 43,19.04.2025,10,3200000
+381,"Navo Tech, LLC",Tashkent,HP,Pavilion 15,2025-05-01,25,7900000
+382, Silk Road Imports ,tashkent,APPLE,iPhone 15,04.12.2025,10,11 000 000
+383,Orient Digital LLC,Tashkent,samsung,Galaxy A15,2025-12-02,50,1 900 000
+384,Registan Electronics,Samarqand,apple,AirPods Pro 2,2025-01-11,20,2600000
+385,Silk Rod Imports,Tashkent,HP,Pavilion 15,2025-10-19,50,"7,900,000"
+386,Orient Digital LLC.,tashkent,SAMSUNG,TV 55 4K,2025-01-25,50,6 600 000
+387,navo tech llc,Tashkent,HP,Pavilion 15,06.12.2025,20,7 900 000
+388,Navo Tech LLC,Tashkent,HP,Pavilion 15,2025-05-11,25,7900000
+389,Navo Tech LLC,Tashkent,HP,Pavilion 15,11.12.2025,25,7 900 000
+390,Navo  Tech LLC,tashkent,Xiaomi,Redmi Note 13,2025-03-17,20,2 300 000
+391,Navo  Tech LLC,Toshkent,Samsung,Galaxy S24,01.09.2025,25,9800000
+392,amu supply llc,Bukhara,Xiaomi,Redmi Note 13,2025-07-11,25,"2,300,000 so'm"
+393,Silk Road Imports,Toshkent,SAMSUNG,TV 55 4K,2025-05-13,50,6 600 000
+394,Amu  Supply LLC,Buxoro,Lenovo ,IdeaPad 3,02.10.2025,5,"5,800,000 so'm"
+395, Amu Supply LLC ,Bukhara,Artel,TV 43,2025-04-11,10,"3,200,000"
+396,Registan Electronics,Samarkand,Apple,iPhone 15,15/05/2025,10,11000000
+397,Amu Supply LLC,Bukhara,apple,iPhone 15,14.03.2025,20,11000000
+398,Orient Digtal LLC,Tashkent,Apple,iPhone 15,01.12.2025,10,11000000
+399,Silk Rod Imports,Toshkent,Lenovo,IdeaPad 3,2025-06-03,50,5800000
+400,SILK ROAD IMPORTS,Tashkent,Xiaomi,Redmi Note 13,16.09.2025,10,2300000

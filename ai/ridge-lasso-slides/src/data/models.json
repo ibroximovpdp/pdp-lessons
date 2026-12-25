@@ -1,0 +1,908 @@
+{
+  "meta": {
+    "seed": 42,
+    "nTotal": 160,
+    "mTrain": 120,
+    "nTest": 40,
+    "featureNames": [
+      "area",
+      "rooms",
+      "location",
+      "age",
+      "condition",
+      "garden",
+      "noise"
+    ],
+    "lambdaGrid": [
+      0,
+      1,
+      5,
+      20,
+      80,
+      200,
+      400,
+      700,
+      1100,
+      1600,
+      2400,
+      3500
+    ]
+  },
+  "scaler": {
+    "means": [
+      134.101,
+      3.725,
+      6.104,
+      24.52,
+      6.485,
+      55.771,
+      0.107
+    ],
+    "stds": [
+      32.088,
+      0.957,
+      2.286,
+      12.883,
+      1.964,
+      22.152,
+      0.977
+    ]
+  },
+  "sampleRows": [
+    {
+      "area": 155.0,
+      "rooms": 4,
+      "location": 5.8,
+      "age": 1.0,
+      "condition": 8.0,
+      "garden": 55.0,
+      "price": 305.3
+    },
+    {
+      "area": 211.0,
+      "rooms": 5,
+      "location": 5.2,
+      "age": 42.0,
+      "condition": 2.2,
+      "garden": 118.0,
+      "price": 280.8
+    },
+    {
+      "area": 121.0,
+      "rooms": 3,
+      "location": 2.2,
+      "age": 38.0,
+      "condition": 5.7,
+      "garden": 52.0,
+      "price": 161.1
+    },
+    {
+      "area": 85.0,
+      "rooms": 3,
+      "location": 2.4,
+      "age": 9.0,
+      "condition": 6.5,
+      "garden": 19.0,
+      "price": 158.8
+    },
+    {
+      "area": 112.0,
+      "rooms": 3,
+      "location": 7.0,
+      "age": 35.0,
+      "condition": 7.1,
+      "garden": 79.0,
+      "price": 227.5
+    },
+    {
+      "area": 131.0,
+      "rooms": 4,
+      "location": 4.6,
+      "age": 35.0,
+      "condition": 4.9,
+      "garden": 18.0,
+      "price": 191.1
+    }
+  ],
+  "heroHouse": {
+    "features": {
+      "area": 110.7,
+      "rooms": 4,
+      "location": 9.4,
+      "age": 3.6,
+      "condition": 10.0,
+      "garden": 80.3,
+      "noise": -0.4
+    },
+    "actualPrice": 295.9,
+    "olsPred": 297.03,
+    "ridgePred": 297.37,
+    "lassoPred": 296.66
+  },
+  "ols": {
+    "lambda": 0,
+    "weights": [
+      28.1203,
+      6.6494,
+      25.5095,
+      -11.8882,
+      9.8771,
+      2.7593,
+      2.9043
+    ],
+    "bias": 240.1202,
+    "nonZeroCount": 7,
+    "trainRmse": 13.836,
+    "valRmse": 15.143,
+    "testRmse": 14.95,
+    "testMae": 12.022,
+    "testR2": 0.9083,
+    "heroPred": 297.03
+  },
+  "bestRidge": {
+    "lambda": 1,
+    "weights": [
+      27.3387,
+      7.1046,
+      25.245,
+      -11.6402,
+      9.927,
+      2.9882,
+      2.7482
+    ],
+    "bias": 240.1202,
+    "nonZeroCount": 7,
+    "trainRmse": 13.844,
+    "valRmse": 15.129,
+    "testRmse": 14.913,
+    "testMae": 11.998,
+    "testR2": 0.9087,
+    "heroPred": 297.37
+  },
+  "bestLasso": {
+    "lambda": 20,
+    "weights": [
+      28.0676,
+      6.6163,
+      25.3792,
+      -11.7675,
+      9.8629,
+      2.7056,
+      2.7685
+    ],
+    "bias": 240.1202,
+    "nonZeroCount": 7,
+    "trainRmse": 13.837,
+    "valRmse": 15.14,
+    "testRmse": 14.879,
+    "testMae": 11.953,
+    "testR2": 0.9092,
+    "heroPred": 296.66
+  },
+  "ridgePath": [
+    {
+      "lambda": 0,
+      "weights": [
+        28.1203,
+        6.6494,
+        25.5095,
+        -11.8882,
+        9.8771,
+        2.7593,
+        2.9043
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 13.836,
+      "valRmse": 15.143,
+      "testRmse": 14.95,
+      "testMae": 12.022,
+      "testR2": 0.9083,
+      "heroPred": 297.03
+    },
+    {
+      "lambda": 1,
+      "weights": [
+        27.3387,
+        7.1046,
+        25.245,
+        -11.6402,
+        9.927,
+        2.9882,
+        2.7482
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 13.844,
+      "valRmse": 15.129,
+      "testRmse": 14.913,
+      "testMae": 11.998,
+      "testR2": 0.9087,
+      "heroPred": 297.37
+    },
+    {
+      "lambda": 5,
+      "weights": [
+        24.8509,
+        8.4486,
+        24.2529,
+        -10.8068,
+        10.0433,
+        3.6987,
+        2.2093
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 13.992,
+      "valRmse": 15.268,
+      "testRmse": 14.967,
+      "testMae": 11.965,
+      "testR2": 0.9081,
+      "heroPred": 298.06
+    },
+    {
+      "lambda": 20,
+      "weights": [
+        19.8337,
+        10.3906,
+        21.2199,
+        -8.8899,
+        9.8942,
+        4.9661,
+        0.8766
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 15.179,
+      "valRmse": 16.666,
+      "testRmse": 16.293,
+      "testMae": 12.668,
+      "testR2": 0.8911,
+      "heroPred": 296.61
+    },
+    {
+      "lambda": 80,
+      "weights": [
+        13.4504,
+        10.0173,
+        14.273,
+        -5.9972,
+        8.0346,
+        5.5763,
+        -1.0491
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 20.678,
+      "valRmse": 23.007,
+      "testRmse": 22.725,
+      "testMae": 17.601,
+      "testR2": 0.7881,
+      "heroPred": 284.76
+    },
+    {
+      "lambda": 200,
+      "weights": [
+        9.2072,
+        7.6391,
+        8.6257,
+        -3.9933,
+        5.6227,
+        4.7044,
+        -1.6015
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 27.873,
+      "valRmse": 30.585,
+      "testRmse": 30.498,
+      "testMae": 24.674,
+      "testR2": 0.6183,
+      "heroPred": 270.73
+    },
+    {
+      "lambda": 400,
+      "weights": [
+        6.2366,
+        5.3757,
+        5.1796,
+        -2.6458,
+        3.7505,
+        3.4987,
+        -1.4091
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 33.903,
+      "valRmse": 36.444,
+      "testRmse": 36.663,
+      "testMae": 29.896,
+      "testR2": 0.4484,
+      "heroPred": 260.27
+    },
+    {
+      "lambda": 700,
+      "weights": [
+        4.2401,
+        3.7147,
+        3.2305,
+        -1.7728,
+        2.5073,
+        2.491,
+        -1.0706
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 38.17,
+      "valRmse": 40.355,
+      "testRmse": 40.902,
+      "testMae": 33.27,
+      "testR2": 0.3135,
+      "heroPred": 253.48
+    },
+    {
+      "lambda": 1100,
+      "weights": [
+        2.9792,
+        2.6304,
+        2.1485,
+        -1.2345,
+        1.7408,
+        1.7928,
+        -0.7932
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 40.92,
+      "valRmse": 42.774,
+      "testRmse": 43.592,
+      "testMae": 35.281,
+      "testR2": 0.2203,
+      "heroPred": 249.35
+    },
+    {
+      "lambda": 1600,
+      "weights": [
+        2.1736,
+        1.9272,
+        1.5137,
+        -0.8957,
+        1.26,
+        1.3261,
+        -0.5955
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 42.693,
+      "valRmse": 44.294,
+      "testRmse": 45.313,
+      "testMae": 36.546,
+      "testR2": 0.1575,
+      "heroPred": 246.78
+    },
+    {
+      "lambda": 2400,
+      "weights": [
+        1.5178,
+        1.3499,
+        1.0275,
+        -0.6226,
+        0.8741,
+        0.9356,
+        -0.4245
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 44.144,
+      "valRmse": 45.516,
+      "testRmse": 46.716,
+      "testMae": 37.642,
+      "testR2": 0.1045,
+      "heroPred": 244.73
+    },
+    {
+      "lambda": 3500,
+      "weights": [
+        1.073,
+        0.9561,
+        0.7126,
+        -0.4388,
+        0.6152,
+        0.6658,
+        -0.304
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 45.133,
+      "valRmse": 46.335,
+      "testRmse": 47.668,
+      "testMae": 38.376,
+      "testR2": 0.0677,
+      "heroPred": 243.36
+    }
+  ],
+  "lassoPath": [
+    {
+      "lambda": 0,
+      "weights": [
+        28.1203,
+        6.6494,
+        25.5095,
+        -11.8882,
+        9.8771,
+        2.7593,
+        2.9043
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 13.836,
+      "valRmse": 15.143,
+      "testRmse": 14.95,
+      "testMae": 12.022,
+      "testR2": 0.9083,
+      "heroPred": 297.03
+    },
+    {
+      "lambda": 1,
+      "weights": [
+        28.1229,
+        6.6449,
+        25.5028,
+        -11.8817,
+        9.8772,
+        2.7546,
+        2.8981
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 13.836,
+      "valRmse": 15.143,
+      "testRmse": 14.947,
+      "testMae": 12.018,
+      "testR2": 0.9083,
+      "heroPred": 297.0
+    },
+    {
+      "lambda": 5,
+      "weights": [
+        28.1112,
+        6.6388,
+        25.4768,
+        -11.8576,
+        9.8742,
+        2.7443,
+        2.8708
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 13.836,
+      "valRmse": 15.142,
+      "testRmse": 14.932,
+      "testMae": 12.005,
+      "testR2": 0.9085,
+      "heroPred": 296.93
+    },
+    {
+      "lambda": 20,
+      "weights": [
+        28.0676,
+        6.6163,
+        25.3792,
+        -11.7675,
+        9.8629,
+        2.7056,
+        2.7685
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 13.837,
+      "valRmse": 15.14,
+      "testRmse": 14.879,
+      "testMae": 11.953,
+      "testR2": 0.9092,
+      "heroPred": 296.66
+    },
+    {
+      "lambda": 80,
+      "weights": [
+        27.8932,
+        6.526,
+        24.989,
+        -11.407,
+        9.8179,
+        2.5507,
+        2.3592
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 13.862,
+      "valRmse": 15.152,
+      "testRmse": 14.692,
+      "testMae": 11.763,
+      "testR2": 0.9114,
+      "heroPred": 295.58
+    },
+    {
+      "lambda": 200,
+      "weights": [
+        27.5444,
+        6.3454,
+        24.2086,
+        -10.6859,
+        9.7278,
+        2.2409,
+        1.5407
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 13.998,
+      "valRmse": 15.256,
+      "testRmse": 14.459,
+      "testMae": 11.652,
+      "testR2": 0.9142,
+      "heroPred": 293.41
+    },
+    {
+      "lambda": 400,
+      "weights": [
+        26.9629,
+        6.0444,
+        22.9079,
+        -9.4842,
+        9.5777,
+        1.7246,
+        0.1765
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 7,
+      "trainRmse": 14.473,
+      "valRmse": 15.501,
+      "testRmse": 14.497,
+      "testMae": 11.684,
+      "testR2": 0.9138,
+      "heroPred": 289.79
+    },
+    {
+      "lambda": 700,
+      "weights": [
+        26.7586,
+        5.3738,
+        21.1799,
+        -7.8253,
+        9.6553,
+        0.7063,
+        0.0
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 6,
+      "trainRmse": 15.292,
+      "valRmse": 16.074,
+      "testRmse": 15.304,
+      "testMae": 12.419,
+      "testR2": 0.9039,
+      "heroPred": 283.66
+    },
+    {
+      "lambda": 1100,
+      "weights": [
+        26.0361,
+        4.5942,
+        18.9717,
+        -5.717,
+        9.6857,
+        0.0,
+        0.0
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 5,
+      "trainRmse": 16.8,
+      "valRmse": 17.441,
+      "testRmse": 17.145,
+      "testMae": 13.98,
+      "testR2": 0.8794,
+      "heroPred": 276.6
+    },
+    {
+      "lambda": 1600,
+      "weights": [
+        24.442,
+        3.804,
+        16.2975,
+        -3.1881,
+        9.583,
+        0.0,
+        -0.0
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 5,
+      "trainRmse": 19.203,
+      "valRmse": 19.914,
+      "testRmse": 20.228,
+      "testMae": 16.635,
+      "testR2": 0.8321,
+      "heroPred": 269.37
+    },
+    {
+      "lambda": 2400,
+      "weights": [
+        21.9959,
+        2.4462,
+        12.1902,
+        -0.0,
+        8.7647,
+        0.0,
+        -0.0
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 4,
+      "trainRmse": 23.798,
+      "valRmse": 24.433,
+      "testRmse": 25.718,
+      "testMae": 21.426,
+      "testR2": 0.7286,
+      "heroPred": 258.16
+    },
+    {
+      "lambda": 3500,
+      "weights": [
+        19.1587,
+        0.1072,
+        7.4199,
+        -0.0,
+        4.2987,
+        0.0,
+        -0.0
+      ],
+      "bias": 240.1202,
+      "nonZeroCount": 4,
+      "trainRmse": 30.342,
+      "valRmse": 31.075,
+      "testRmse": 32.044,
+      "testMae": 27.332,
+      "testR2": 0.5787,
+      "heroPred": 244.65
+    }
+  ],
+  "testScatter": [
+    {
+      "actual": 227.69,
+      "ols": 230.88,
+      "ridge": 231.19,
+      "lasso": 230.95
+    },
+    {
+      "actual": 297.68,
+      "ols": 320.05,
+      "ridge": 319.63,
+      "lasso": 319.51
+    },
+    {
+      "actual": 162.12,
+      "ols": 165.31,
+      "ridge": 165.32,
+      "lasso": 165.5
+    },
+    {
+      "actual": 295.91,
+      "ols": 297.03,
+      "ridge": 297.37,
+      "lasso": 296.66
+    },
+    {
+      "actual": 172.59,
+      "ols": 182.72,
+      "ridge": 183.29,
+      "lasso": 182.72
+    },
+    {
+      "actual": 234.6,
+      "ols": 238.24,
+      "ridge": 238.48,
+      "lasso": 238.13
+    },
+    {
+      "actual": 337.15,
+      "ols": 302.98,
+      "ridge": 301.98,
+      "lasso": 302.96
+    },
+    {
+      "actual": 205.82,
+      "ols": 237.5,
+      "ridge": 237.84,
+      "lasso": 237.56
+    },
+    {
+      "actual": 245.31,
+      "ols": 259.82,
+      "ridge": 259.31,
+      "lasso": 259.64
+    },
+    {
+      "actual": 148.36,
+      "ols": 170.29,
+      "ridge": 171.1,
+      "lasso": 170.47
+    },
+    {
+      "actual": 218.23,
+      "ols": 192.97,
+      "ridge": 193.73,
+      "lasso": 193.31
+    },
+    {
+      "actual": 158.45,
+      "ols": 145.78,
+      "ridge": 147.28,
+      "lasso": 146.24
+    },
+    {
+      "actual": 165.41,
+      "ols": 173.44,
+      "ridge": 174.54,
+      "lasso": 173.92
+    },
+    {
+      "actual": 202.95,
+      "ols": 209.5,
+      "ridge": 210.68,
+      "lasso": 209.79
+    },
+    {
+      "actual": 258.57,
+      "ols": 261.89,
+      "ridge": 261.89,
+      "lasso": 261.76
+    },
+    {
+      "actual": 328.49,
+      "ols": 330.51,
+      "ridge": 330.59,
+      "lasso": 330.25
+    },
+    {
+      "actual": 202.6,
+      "ols": 212.5,
+      "ridge": 213.01,
+      "lasso": 212.58
+    },
+    {
+      "actual": 198.3,
+      "ols": 204.98,
+      "ridge": 205.73,
+      "lasso": 205.27
+    },
+    {
+      "actual": 267.84,
+      "ols": 273.36,
+      "ridge": 273.34,
+      "lasso": 273.41
+    },
+    {
+      "actual": 270.71,
+      "ols": 273.59,
+      "ridge": 273.91,
+      "lasso": 273.46
+    },
+    {
+      "actual": 310.16,
+      "ols": 322.02,
+      "ridge": 320.87,
+      "lasso": 321.55
+    },
+    {
+      "actual": 318.49,
+      "ols": 318.5,
+      "ridge": 318.42,
+      "lasso": 318.26
+    },
+    {
+      "actual": 259.55,
+      "ols": 274.1,
+      "ridge": 273.9,
+      "lasso": 273.91
+    },
+    {
+      "actual": 241.93,
+      "ols": 220.05,
+      "ridge": 220.5,
+      "lasso": 220.15
+    },
+    {
+      "actual": 186.17,
+      "ols": 184.21,
+      "ridge": 184.96,
+      "lasso": 184.68
+    },
+    {
+      "actual": 230.35,
+      "ols": 208.41,
+      "ridge": 208.87,
+      "lasso": 208.31
+    },
+    {
+      "actual": 243.39,
+      "ols": 250.13,
+      "ridge": 249.85,
+      "lasso": 250.06
+    },
+    {
+      "actual": 159.36,
+      "ols": 181.76,
+      "ridge": 182.5,
+      "lasso": 181.98
+    },
+    {
+      "actual": 184.36,
+      "ols": 172.44,
+      "ridge": 173.23,
+      "lasso": 172.72
+    },
+    {
+      "actual": 149.93,
+      "ols": 156.2,
+      "ridge": 157.01,
+      "lasso": 156.63
+    },
+    {
+      "actual": 214.0,
+      "ols": 223.47,
+      "ridge": 223.62,
+      "lasso": 223.62
+    },
+    {
+      "actual": 269.32,
+      "ols": 285.64,
+      "ridge": 285.2,
+      "lasso": 285.45
+    },
+    {
+      "actual": 235.68,
+      "ols": 208.95,
+      "ridge": 209.4,
+      "lasso": 208.99
+    },
+    {
+      "actual": 254.18,
+      "ols": 246.25,
+      "ridge": 245.96,
+      "lasso": 246.18
+    },
+    {
+      "actual": 222.92,
+      "ols": 198.32,
+      "ridge": 199.35,
+      "lasso": 199.03
+    },
+    {
+      "actual": 244.0,
+      "ols": 252.52,
+      "ridge": 252.41,
+      "lasso": 252.66
+    },
+    {
+      "actual": 264.37,
+      "ols": 267.33,
+      "ridge": 266.58,
+      "lasso": 266.98
+    },
+    {
+      "actual": 207.56,
+      "ols": 193.25,
+      "ridge": 192.88,
+      "lasso": 193.47
+    },
+    {
+      "actual": 263.01,
+      "ols": 269.99,
+      "ridge": 269.21,
+      "lasso": 269.73
+    },
+    {
+      "actual": 238.71,
+      "ols": 253.52,
+      "ridge": 253.36,
+      "lasso": 253.57
+    }
+  ]
+}

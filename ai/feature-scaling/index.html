@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feature Scaling & ML Pipelines - Interaktiv O'quv Qo'llanmasi</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <!-- React 18 & ReactDOM (Production) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel Standalone -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            coral: {
+              400: '#ff6b6d',
+              500: '#ff4d4f',
+              600: '#e03e40',
+              glow: 'rgba(255, 77, 79, 0.28)',
+              bg: '#fff1f0',
+            },
+            electric: {
+              400: '#3b82f6',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              glow: 'rgba(37, 99, 235, 0.28)',
+              bg: '#eff6ff',
+            },
+            royal: {
+              400: '#8b5cf6',
+              500: '#7c3aed',
+              600: '#6d28d9',
+              glow: 'rgba(124, 58, 237, 0.28)',
+              bg: '#f5f3ff',
+            },
+            emerald: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              glow: 'rgba(16, 185, 129, 0.28)',
+              bg: '#ecfdf5',
+            },
+          },
+          boxShadow: {
+            'glow-coral': '0 0 25px -2px rgba(255, 77, 79, 0.35)',
+            'glow-electric': '0 0 25px -2px rgba(37, 99, 235, 0.35)',
+            'glow-royal': '0 0 25px -2px rgba(124, 58, 237, 0.35)',
+            'glow-emerald': '0 0 25px -2px rgba(16, 185, 129, 0.35)',
+            'card-subtle': '0 2px 14px -2px rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.03)',
+            'card-hover': '0 12px 30px -4px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04)',
+          },
+          keyframes: {
+            pulseAlert: {
+              '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+              '50%': { transform: 'scale(1.03)', opacity: '0.85' },
+            },
+            streamFlow: {
+              '0%': { transform: 'translateX(-100%)' },
+              '100%': { transform: 'translateX(250%)' },
+            },
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            }
+          },
+          animation: {
+            'pulse-alert': 'pulseAlert 2s infinite ease-in-out',
+            'stream-flow': 'streamFlow 2.4s infinite cubic-bezier(0.4, 0, 0.2, 1)',
+            'float-slow': 'floatSlow 3s infinite ease-in-out',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f8fafc;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-white min-h-screen selection:bg-electric-500 selection:text-white">
+  <div id="root"></div>
+
+  <!-- Main React Bundle -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // --- High-Performance Clean Vector Icons ---
+    const IconSparkles = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+      </svg>
+    );
+
+    const IconBookOpen = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+      </svg>
+    );
+
+    const IconSliders = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+      </svg>
+    );
+
+    const IconCode = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+      </svg>
+    );
+
+    const IconTerminal = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+    );
+
+    const IconLock = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+      </svg>
+    );
+
+    const IconShieldCheck = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+      </svg>
+    );
+
+    const IconPlay = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="currentColor" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z" />
+      </svg>
+    );
+
+    const IconRefresh = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+    );
+
+    const IconCheck = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+    );
+
+    const IconAlertTriangle = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+    );
+
+    const IconHelpCircle = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    );
+
+    const IconCopy = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+      </svg>
+    );
+
+    const IconLayers = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+      </svg>
+    );
+
+    const IconCpu = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m14-6h2m-2 6h2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+      </svg>
+    );
+
+    const IconArrowRight = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+      </svg>
+    );
+
+    // --- Educational Glossary Tooltips Data ---
+    const GLOSSARY = {
+      'MinMaxScaler': {
+        title: "MinMaxScaler nima?",
+        color: "electric",
+        formula: "X_scaled = (X - X_min) / (X_max - X_min)",
+        text: "Barcha sonlarni qat'iy [0, 1] oralig'iga siqib qo'yuvchi algoritm. Masalan, 2,000,000 so'm -> 0.00 bo'lsa, 50,000,000 so'm -> 1.00 ga aylanadi. Chegarasi aniq ma'lumotlar (piksellar: 0-255, yulduzcha: 1-5) uchun a'lo, lekin g'ayritabiiy bahaybat sonlar (outliers) bo'lsa, boshqa barcha sonlarni 0 atrofida yopishtirib qo'yishi mumkin.",
+        analogy: "Xuddi 10 metrli bahaybat matoni buklab, 1 metrli qutiga joylagandek!"
+      },
+      'StandardScaler': {
+        title: "StandardScaler nima?",
+        color: "royal",
+        formula: "z = (X - μ) / σ",
+        text: "Ma'lumotlar to'plamini markazlashtiradi: o'rtacha qiymatni (Mean) 0 ga, standart og'ishni (Std) 1 ga tenglashtiradi. Qiymatlar qo'ng'iroqsimon (Normal/Gauss) taqsimotga ega bo'ladi. Chiqindi (outlier) sonlarga chidamli va ko'pgina ML modellar (KNN, SVM, Logistik Regressiya) uchun standart tanlovdir.",
+        analogy: "Sinfdagi o'quvchilarning bo'yini butun sinfning o'rtacha bo'yiga nisbatan '+5 sm baland' yoki '-8 sm past' deb hisoblash kabi."
+      },
+      'ColumnTransformer': {
+        title: "ColumnTransformer nima?",
+        color: "emerald",
+        formula: "ColumnTransformer(transformers=[('num', ...), ('cat', ...)])",
+        text: "Jadvaldagi har xil ustunlarga har xil ishlov beruvchi yo'l harakati boshqaruvchisi. Masalan, raqamlarni (Daromad, Yosh) masshtablaydi, so'zlarni (Shahar, Jinsi) esa OneHotEncoder orqali 0 va 1 ga aylantiradi.",
+        analogy: "Pochta markazida xatlar alohida konveyerga, og'ir qutilar esa boshqa maxsus yo'lakka saralanishiga o'xshaydi."
+      },
+      'Pipeline': {
+        title: "ML Pipeline (Quvur / Konveyer) nima?",
+        color: "emerald",
+        formula: "Pipeline(steps=[('imputer', ...), ('scaler', ...), ('model', ...)])",
+        text: "Ma'lumotlarni tozalash, bo'sh kataklarni (NaN) to'ldirish, masshtablash va nihoyat modelni o'qitish bosqichlarini bitta avtomatlashtirilgan zanjirga bog'lab beruvchi qurol. Bir marta .fit() chaqirilsa, barcha qadamlar o'z-o'zidan ketma-ket bajariladi.",
+        analogy: "Avtomobil yig'uvchi robotlashgan zavod konveyeriga o'xshaydi: xom temir kiradi, tayyor avtomobil chiqadi."
+      },
+      'Data Leakage': {
+        title: "Ma'lumotlar Sizib Chiqishi (Data Leakage) xavfi!",
+        color: "coral",
+        formula: "X_train.fit_transform()  |  X_test.transform()",
+        text: "Eng katta xatoliklardan biri! Agar siz test (imtihon) ma'lumotlaridagi o'rtacha qiymat yoki maksimal sonni model o'rganish vaqtida hisobga qo'shib yuborsangiz, model imtihon savollarini oldindan ko'rib oladi. Natijada trenirovkada 99% ko'rsatib, hayotda (production) butunlay qulab tushadi!",
+        analogy: "Talabaga imtihon boshlanishidan oldin imtihon savollarining o'rtacha kalitlarini ko'rsatib qo'yish kabi."
+      }
+    };
+
+    // --- Main App Root Component ---
+    function App() {
+      const [activeTab, setActiveTab] = useState(1);
+      const [glossaryModalKey, setGlossaryModalKey] = useState(null);
+
+      const triggerConfetti = () => {
+        if (window.confetti) {
+          window.confetti({
+            particleCount: 90,
+            spread: 80,
+            origin: { y: 0.6 },
+            colors: ['#2563eb', '#7c3aed', '#10b981', '#ff4d4f']
+          });
+        }
+      };
+
+      return (
+        <div className="min-h-screen bg-white text-slate-800 flex flex-col font-sans">
+          {/* Top Clean App Bar - Zero brand names, purely learning oriented */}
+          <header className="border-b border-slate-100 bg-white/95 sticky top-0 z-40 backdrop-blur-md">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-electric-500 via-royal-500 to-emerald-500 p-0.5 shadow-sm flex items-center justify-center">
+                  <div className="w-full h-full bg-white rounded-[14px] flex items-center justify-center text-royal-600">
+                    <IconSliders className="w-5 h-5" />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
+                      Feature Scaling & ML Pipelines
+                    </h1>
+                    <span className="px-2 py-0.5 text-[11px] font-bold rounded-md bg-electric-bg text-electric-600 border border-electric-200">
+                      Interaktiv Dars
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600">
+                    MinMaxScaler, StandardScaler va ColumnTransformer konveyerini amalda o'rganing
+                  </p>
+                </div>
+              </div>
+
+              {/* Status Badges */}
+              <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                  <span className="w-2 h-2 rounded-full bg-coral-500 animate-pulse"></span>
+                  <span>Masshtabsiz: <strong className="text-coral-500 font-bold">71.7%</strong></span>
+                  <IconArrowRight className="w-3.5 h-3.5 text-slate-600" />
+                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span>Masshtab bilan: <strong className="text-emerald-600 font-bold">91.7%</strong></span>
+                </div>
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-bg border border-emerald-200 text-xs text-emerald-700 font-semibold">
+                  <IconShieldCheck className="w-4 h-4 text-emerald-600" />
+                  <span>Data Leakage: 0%</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 4 Clean Navigation Tabs */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100">
+              <nav className="flex space-x-1 sm:space-x-2 overflow-x-auto py-2 no-scrollbar">
+                {[
+                  { id: 1, label: "1. Nazariya (Tushunish)", icon: IconBookOpen, activeColor: "border-royal-500 text-royal-600 bg-royal-bg" },
+                  { id: 2, label: "2. Interaktiv Praktika (Scaling & Pipeline)", icon: IconSliders, activeColor: "border-electric-500 text-electric-600 bg-electric-bg" },
+                  { id: 3, label: "3. Kod Tahlili (Code Explorer)", icon: IconCode, activeColor: "border-slate-800 text-slate-900 bg-slate-100" },
+                  { id: 4, label: "4. Bilimni Tekshirish (Amaliy Mashq)", icon: IconTerminal, activeColor: "border-emerald-500 text-emerald-600 bg-emerald-bg" },
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        if (tab.id === 4) triggerConfetti();
+                      }}
+                      className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
+                        isActive
+                          ? `${tab.activeColor} shadow-sm border`
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
+                      }`}
+                    >
+                      <Icon className={`w-4 h-4 ${isActive ? '' : 'text-slate-600'}`} />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          </header>
+
+          {/* Main Learning Canvas */}
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            {activeTab === 1 && <TabTheory openGlossary={setGlossaryModalKey} goToPractice={() => setActiveTab(2)} />}
+            {activeTab === 2 && <TabPractice openGlossary={setGlossaryModalKey} goToCode={() => setActiveTab(3)} />}
+            {activeTab === 3 && <TabCodeExplorer openGlossary={setGlossaryModalKey} goToChallenge={() => setActiveTab(4)} />}
+            {activeTab === 4 && <TabChallenge openGlossary={setGlossaryModalKey} triggerConfetti={triggerConfetti} />}
+          </main>
+
+          {/* Footer */}
+          <footer className="border-t border-slate-100 py-6 bg-slate-50/70 text-xs text-slate-600 mt-12">
+            <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+              <div className="flex items-center gap-2 font-medium text-slate-700">
+                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Mashinali O'qitish (ML) Darsi: Belgilarni Masshtablash va Quvurlar</span>
+              </div>
+              <div className="flex items-center gap-4 text-slate-600 font-mono text-[11px]">
+                <span>MinMaxScaler [0, 1]</span>
+                <span>&bull;</span>
+                <span>StandardScaler (μ=0, σ=1)</span>
+                <span>&bull;</span>
+                <span>ColumnTransformer</span>
+              </div>
+            </div>
+          </footer>
+
+          {/* Glossary Popup Modal */}
+          {glossaryModalKey && GLOSSARY[glossaryModalKey] && (
+            <GlossaryModal
+              data={GLOSSARY[glossaryModalKey]}
+              onClose={() => setGlossaryModalKey(null)}
+            />
+          )}
+        </div>
+      );
+    }
+
+    // ==========================================
+    // TAB 1: NAZARIYA (TUSHUNISH)
+    // ==========================================
+    function TabTheory({ openGlossary, goToPractice }) {
+      const [isScaledTug, setIsScaledTug] = useState(false);
+      const [activeTransformDemo, setActiveTransformDemo] = useState('raw'); // 'raw', 'minmax', 'standard'
+
+      // Sample numbers for live transformation test
+      const sampleNumbers = [2000000, 25000000, 50000000];
+      const minVal = 2000000, maxVal = 50000000;
+      const meanVal = 25666666, stdVal = 19630000;
+
+      const getTransformedNum = (val) => {
+        if (activeTransformDemo === 'raw') return `${val.toLocaleString()} so'm`;
+        if (activeTransformDemo === 'minmax') {
+          return ((val - minVal) / (maxVal - minVal)).toFixed(3);
+        }
+        if (activeTransformDemo === 'standard') {
+          const z = (val - meanVal) / stdVal;
+          return z >= 0 ? `+${z.toFixed(2)}` : z.toFixed(2);
+        }
+      };
+
+      return (
+        <div className="space-y-8">
+          {/* Real-World Analogy Banner */}
+          <div className="bg-[#f8fafc] border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-card-subtle relative overflow-hidden">
+            <div className="max-w-3xl space-y-3 relative z-10">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-royal-100 text-royal-700 text-xs font-bold uppercase tracking-wide">
+                <IconSparkles className="w-3.5 h-3.5" />
+                <span>Hayotiy O'xshatish: Bank Krediti Skoringi</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                Nega ML modellari <span className="text-coral-500 underline decoration-coral-400 decoration-wavy">katta sonlardan ko'r bo'lib qoladi</span>?
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Tasavvur qiling, kredit beruvchi AI model ikkita belgiga qarab mijozni baholaydi:
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="p-3.5 rounded-2xl bg-white border border-coral-200/80 shadow-sm flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-coral-bg text-coral-500 font-extrabold flex items-center justify-center shrink-0">
+                    💰
+                  </div>
+                  <div>
+                    <span className="text-xs text-slate-600 block">1-Belgi (Bahaybat Masshtab):</span>
+                    <strong className="text-xs sm:text-sm text-slate-900 font-mono">Oylik: 2,000,000 – 50,000,000 so'm</strong>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-white border border-electric-200/80 shadow-sm flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-electric-bg text-electric-600 font-extrabold flex items-center justify-center shrink-0">
+                    ⏱️
+                  </div>
+                  <div>
+                    <span className="text-xs text-slate-600 block">2-Belgi (Mitti Masshtab):</span>
+                    <strong className="text-xs sm:text-sm text-slate-900 font-mono">Kechikkan to'lov: 0 – 10 marta</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Visual Distance Tug-of-War Simulation */}
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-card-subtle space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <span className="text-xs font-bold text-electric-600 uppercase tracking-wider block">Visual Distance Tug-of-War</span>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                  Masofalar Jangi: KNN Algoritmi Qanday Baholaydi?
+                </h3>
+              </div>
+
+              {/* Tug Toggle */}
+              <div className="inline-flex p-1 rounded-2xl bg-slate-100 border border-slate-200">
+                <button
+                  onClick={() => setIsScaledTug(false)}
+                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    !isScaledTug
+                      ? 'bg-coral-500 text-white shadow-glow-coral'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Masshtabsiz (Xomashyo)
+                </button>
+                <button
+                  onClick={() => setIsScaledTug(true)}
+                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    isScaledTug
+                      ? 'bg-emerald-500 text-white shadow-glow-emerald'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Masshtablangan (Teng Sherik)
+                </button>
+              </div>
+            </div>
+
+            {/* Visual Display */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              {/* Left Customer Card */}
+              <div className="lg:col-span-3 p-4 rounded-2xl bg-[#f8fafc] border border-slate-200 text-center space-y-2">
+                <div className="w-12 h-12 rounded-2xl bg-electric-100 text-electric-600 font-bold mx-auto flex items-center justify-center text-sm">
+                  M1
+                </div>
+                <h4 className="font-bold text-slate-900 text-sm">1-Mijoz (Farhod)</h4>
+                <div className="text-xs space-y-1 text-slate-600 font-mono">
+                  <p>Oylik: <strong className="text-slate-900">35,000,000</strong></p>
+                  <p>Kechikish: <strong className="text-emerald-600 font-bold">1 marta</strong></p>
+                </div>
+              </div>
+
+              {/* Center Tug-of-War Bar */}
+              <div className="lg:col-span-6 space-y-4">
+                <div className="flex justify-between items-center text-xs font-bold">
+                  <span className={!isScaledTug ? "text-coral-500 font-mono" : "text-electric-600 font-mono"}>
+                    Daromad O'qi: {!isScaledTug ? "99.999% (To'liq Hukmron)" : "50.0% (Teng Sherik)"}
+                  </span>
+                  <span className={!isScaledTug ? "text-slate-600 font-mono" : "text-emerald-600 font-mono"}>
+                    Kechikish O'qi: {!isScaledTug ? "0.001% (Yo'qoldi)" : "50.0% (Teng Sherik)"}
+                  </span>
+                </div>
+
+                {/* Domination Visual Bar */}
+                <div className="h-6 w-full bg-slate-100 rounded-full overflow-hidden p-1 flex items-center shadow-inner">
+                  <div
+                    className={`h-full rounded-l-full transition-all duration-700 ease-out flex items-center justify-center text-[10px] font-extrabold text-white ${
+                      !isScaledTug ? 'bg-coral-500 w-[99.9%]' : 'bg-electric-500 w-1/2'
+                    }`}
+                  >
+                    {!isScaledTug ? "DAROMAD YUTIB YUBORDI" : "Daromad (50%)"}
+                  </div>
+                  <div
+                    className={`h-full rounded-r-full transition-all duration-700 ease-out flex items-center justify-center text-[10px] font-extrabold text-white ${
+                      !isScaledTug ? 'bg-slate-300 w-[0.1%]' : 'bg-emerald-500 w-1/2'
+                    }`}
+                  >
+                    {isScaledTug && "Kechikish (50%)"}
+                  </div>
+                </div>
+
+                {/* Status Message */}
+                <div className={`p-4 rounded-2xl text-xs sm:text-sm font-medium transition-all ${
+                  !isScaledTug
+                    ? 'bg-coral-bg text-coral-800 border border-coral-200'
+                    : 'bg-emerald-bg text-emerald-800 border border-emerald-200'
+                }`}>
+                  {!isScaledTug ? (
+                    <div className="flex items-start gap-2.5">
+                      <IconAlertTriangle className="w-5 h-5 text-coral-500 shrink-0 mt-0.5" />
+                      <div>
+                        <strong>Evklid Masofasi ko'r bo'ldi!</strong> 30 millionlik farq oldida 8 martalik kechikish farqi yo'qolib ketdi. Model mijozning kredit intizomini umuman sezmaydi.
+                        <div className="mt-1 font-bold text-coral-600">Model Aniqligi: 71.67% (Qoniqarsiz)</div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-start gap-2.5">
+                      <IconCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                      <div>
+                        <strong>Adolatli Muvozanat!</strong> Ikkala belgi ham bir xil o'lchovga keltirildi. Model daromadni ham, qarz to'lash intizomini ham teng baholaydi!
+                        <div className="mt-1 font-bold text-emerald-700">Model Aniqligi: 91.67% (A'lo)</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Right Customer Card */}
+              <div className="lg:col-span-3 p-4 rounded-2xl bg-[#f8fafc] border border-slate-200 text-center space-y-2">
+                <div className="w-12 h-12 rounded-2xl bg-royal-100 text-royal-600 font-bold mx-auto flex items-center justify-center text-sm">
+                  M2
+                </div>
+                <h4 className="font-bold text-slate-900 text-sm">2-Mijoz (Bobur)</h4>
+                <div className="text-xs space-y-1 text-slate-600 font-mono">
+                  <p>Oylik: <strong className="text-slate-900">5,000,000</strong></p>
+                  <p>Kechikish: <strong className="text-coral-500 font-bold">9 marta</strong></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Scaler Comparison Cards with Live Sample Transformation */}
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span className="text-xs font-bold text-royal-600 uppercase tracking-wider block">Skalyatorlar Taqqoslovi</span>
+                <h3 className="text-xl font-bold text-slate-900">Qaysi Skalyatorni Qachon Tanlash Kerak?</h3>
+              </div>
+              <span className="text-xs text-slate-600">Kartalarni bosib namuna sonlarning o'zgarishini ko'ring</span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* MinMaxScaler Card */}
+              <div
+                onClick={() => {
+                  setActiveTransformDemo('minmax');
+                  openGlossary('MinMaxScaler');
+                }}
+                className={`bg-white border-2 rounded-3xl p-6 shadow-card-subtle hover:shadow-card-hover transition-all cursor-pointer space-y-4 ${
+                  activeTransformDemo === 'minmax' ? 'border-electric-500 bg-electric-bg/20' : 'border-slate-200 hover:border-electric-300'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-electric-500 text-white shadow-glow-electric">
+                    MinMaxScaler()
+                  </span>
+                  <span className="text-xs font-bold text-electric-600 flex items-center gap-1">
+                    Batafsil <IconArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+
+                <div>
+                  <h4 className="text-lg font-bold text-slate-900">[0, 1] Oralig'iga Siqish</h4>
+                  <p className="text-xs text-slate-600 mt-1">
+                    Barcha sonlarni eng kichik (0.00) va eng katta (1.00) oraliqqa mutanosib joylashtiradi.
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[#f8fafc] border border-slate-200 font-mono text-xs text-slate-800 text-center">
+                  <span className="text-slate-600">Formula: </span>
+                  <span className="text-electric-600 font-bold">X_norm = (X - X_min) / (X_max - X_min)</span>
+                </div>
+
+                <div className="space-y-1.5 text-xs text-slate-600">
+                  <div className="flex items-start gap-2">
+                    <span className="text-emerald-500 font-bold">✓ Qachon:</span>
+                    <span>Chegarasi aniq narsalar (masalan, rasm piksellari 0-255, reytinglar 1-5).</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="text-coral-500 font-bold">✕ Kamchilik:</span>
+                    <span>Agar bahaybat outlier bo'lsa, qolgan sonlarni 0 ga yaqin qilib siqib tashlaydi.</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* StandardScaler Card */}
+              <div
+                onClick={() => {
+                  setActiveTransformDemo('standard');
+                  openGlossary('StandardScaler');
+                }}
+                className={`bg-white border-2 rounded-3xl p-6 shadow-card-subtle hover:shadow-card-hover transition-all cursor-pointer space-y-4 ${
+                  activeTransformDemo === 'standard' ? 'border-royal-500 bg-royal-bg/20' : 'border-slate-200 hover:border-royal-300'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-royal-500 text-white shadow-glow-royal">
+                    StandardScaler()
+                  </span>
+                  <span className="text-xs font-bold text-royal-600 flex items-center gap-1">
+                    Batafsil <IconArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+
+                <div>
+                  <h4 className="text-lg font-bold text-slate-900">Z-Score: O'rtacha = 0, Std = 1</h4>
+                  <p className="text-xs text-slate-600 mt-1">
+                    Ma'lumotlarni normal taqsimot (qo'ng'iroqsimon egri chiziq) markaziga joylashtiradi.
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[#f8fafc] border border-slate-200 font-mono text-xs text-slate-800 text-center">
+                  <span className="text-slate-600">Formula: </span>
+                  <span className="text-royal-600 font-bold">z = (X - μ) / σ</span>
+                </div>
+
+                <div className="space-y-1.5 text-xs text-slate-600">
+                  <div className="flex items-start gap-2">
+                    <span className="text-emerald-500 font-bold">✓ Qachon:</span>
+                    <span>Standart ML algoritmlari (KNN, SVM, Logistik Regressiya). Outlier'larga chidamli!</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="text-royal-600 font-bold">ℹ Natijasi:</span>
+                    <span>Sonlar manfiy va musbat bo'lishi mumkin (masalan, -1.21 dan +1.24 gacha).</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Live Sample Numbers Transformation Strip */}
+            <div className="p-5 rounded-2xl bg-[#f8fafc] border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span className="text-xs font-bold text-slate-700 block">Jonli Raqamlar Namunasi Transformatsiyasi:</span>
+                <span className="text-xs text-slate-600">
+                  Hozirgi rejim: <strong className="text-slate-900">{
+                    activeTransformDemo === 'raw' ? 'Masshtabsiz (Xomashyo)' :
+                    activeTransformDemo === 'minmax' ? 'MinMaxScaler ([0, 1])' : 'StandardScaler (Mean=0, Std=1)'
+                  }</strong>
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 font-mono text-xs">
+                {sampleNumbers.map((num, i) => (
+                  <div key={i} className="p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm text-center min-w-[110px]">
+                    <span className="text-[10px] text-slate-600 block mb-0.5">Misol {i+1}</span>
+                    <strong className={`font-bold ${
+                      activeTransformDemo === 'raw' ? 'text-coral-500' :
+                      activeTransformDemo === 'minmax' ? 'text-electric-600' : 'text-royal-600'
+                    }`}>
+                      {getTransformedNum(num)}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Golden Rules Box: Data Leakage & Model Compatibility */}
+          <div className="bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-8 shadow-card-subtle space-y-6">
+            <div className="flex items-start gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-coral-500 text-white flex items-center justify-center shrink-0 shadow-glow-coral">
+                <IconLock className="w-6 h-6" />
+              </div>
+              <div className="space-y-1">
+                <span className="text-xs font-bold text-coral-600 uppercase tracking-wider block">Oltin Qoida</span>
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                  Data Leakage (Ma'lumotlar Sizib Chiqishi) Nima?
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600">
+                  Trening va Test qismlariga bir xil metodlarni qo'llash jiddiy xatoga olib keladi!
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* X_train rule */}
+              <div className="p-4 rounded-2xl bg-[#f8fafc] border border-slate-200 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-emerald-700 uppercase">Trening Qismi (X_train)</span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold">O'rganish + O'zgartirish</span>
+                </div>
+                <div className="p-2.5 bg-slate-900 rounded-xl font-mono text-xs text-emerald-400">
+                  scaler.fit_transform(X_train)
+                </div>
+                <p className="text-xs text-slate-600">
+                  <strong>.fit():</strong> Treningdagi o'rtacha (mean) va standart og'ish (std) ni hisoblaydi.<br/>
+                  <strong>.transform():</strong> Shu statistikaga asosan sonlarni o'zgartiradi.
+                </p>
+              </div>
+
+              {/* X_test rule */}
+              <div className="p-4 rounded-2xl bg-white border-2 border-coral-300 space-y-2 relative">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-coral-600 uppercase">Test Qismi (X_test)</span>
+                  <span className="px-2 py-0.5 rounded bg-coral-100 text-coral-700 text-[10px] font-mono font-bold">FAQAT TRANSFORM (QULFLANGAN 🔒)</span>
+                </div>
+                <div className="p-2.5 bg-slate-900 rounded-xl font-mono text-xs text-coral-400">
+                  scaler.transform(X_test)  # FIT QILINMAYDI!
+                </div>
+                <p className="text-xs text-slate-600">
+                  <strong className="text-coral-600">ASLO .fit_transform(X_test) QILMANG!</strong> Chunki model imtihon savollarining o'rtacha qiymatini oldindan bilib olmasligi shart.
+                </p>
+              </div>
+            </div>
+
+            {/* Model Scaling Matrix */}
+            <div className="pt-2 border-t border-slate-100">
+              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
+                Qaysi ML algoritmlari masshtablashga muhtoj?
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="p-3 rounded-xl bg-electric-bg border border-electric-200 flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-electric-500 text-white flex items-center justify-center font-bold shrink-0">
+                    ✓
+                  </div>
+                  <div>
+                    <strong className="text-electric-700 block">Masshtablash SHART:</strong>
+                    <span className="text-slate-600">KNN, SVM, K-Means, Logistik Regressiya (Masofaga asoslangan barcha modellar).</span>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[#f8fafc] border border-slate-200 flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center font-bold shrink-0">
+                    —
+                  </div>
+                  <div>
+                    <strong className="text-slate-800 block">Masshtablash TALAB ETILMAYDI:</strong>
+                    <span className="text-slate-600">Decision Tree, Random Forest, XGBoost (Faqat shartli bo'linishlar bilan ishlaydi).</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Action button */}
+          <div className="text-center pt-2">
+            <button
+              onClick={goToPractice}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-electric-500 hover:bg-electric-600 text-white font-bold text-sm shadow-glow-electric transition-all transform hover:-translate-y-0.5"
+            >
+              <span>2-Qadam: Interaktiv Praktikada O'zingiz Sinab Ko'ring</span>
+              <IconArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // ==========================================
+    // TAB 2: INTERAKTIV PRAKTIKA (SCALING & PIPELINE)
+    // ==========================================
+    function TabPractice({ openGlossary, goToCode }) {
+      // Part A State
+      const [scalingMode, setScalingMode] = useState('raw'); // 'raw', 'minmax', 'standard'
+      
+      const rawCreditData = [
+        { id: 1, name: "Jamshid K.", income: 4500000, late: 3, term: 12, target: "Tasdiqlandi" },
+        { id: 2, name: "Malika T.", income: 32000000, late: 0, term: 36, target: "Tasdiqlandi" },
+        { id: 3, name: "Sardor B.", income: 7200000, late: 5, term: 24, target: "Rad etildi" },
+        { id: 4, name: "Dilnoza R.", income: 48000000, late: 1, term: 48, target: "Tasdiqlandi" },
+        { id: 5, name: "Bekzod O.", income: 12000000, late: 8, term: 18, target: "Rad etildi" },
+      ];
+
+      const minIncome = 4500000, maxIncome = 48000000;
+      const minLate = 0, maxLate = 8;
+      const minTerm = 12, maxTerm = 48;
+
+      const meanIncome = 20740000, stdIncome = 16960000;
+      const meanLate = 3.4, stdLate = 2.87;
+      const meanTerm = 27.6, stdTerm = 12.8;
+
+      const getFormattedCell = (row, field) => {
+        if (scalingMode === 'raw') {
+          if (field === 'income') return `${row.income.toLocaleString()} so'm`;
+          if (field === 'late') return `${row.late} marta`;
+          if (field === 'term') return `${row.term} oy`;
+        } else if (scalingMode === 'minmax') {
+          if (field === 'income') return ((row.income - minIncome) / (maxIncome - minIncome)).toFixed(3);
+          if (field === 'late') return ((row.late - minLate) / (maxLate - minLate)).toFixed(3);
+          if (field === 'term') return ((row.term - minTerm) / (maxTerm - minTerm)).toFixed(3);
+        } else if (scalingMode === 'standard') {
+          if (field === 'income') {
+            const z = (row.income - meanIncome) / stdIncome;
+            return z >= 0 ? `+${z.toFixed(2)}` : z.toFixed(2);
+          }
+          if (field === 'late') {
+            const z = (row.late - meanLate) / stdLate;
+            return z >= 0 ? `+${z.toFixed(2)}` : z.toFixed(2);
+          }
+          if (field === 'term') {
+            const z = (row.term - meanTerm) / stdTerm;
+            return z >= 0 ? `+${z.toFixed(2)}` : z.toFixed(2);
+          }
+        }
+      };
+
+      // Part B State: Pipeline Conveyor Belt
+      const [pipelineRunning, setPipelineRunning] = useState(false);
+      const [pipelineStep, setPipelineStep] = useState(0); // 0: Idle, 1: Split, 2: Transform, 3: Merge, 4: Finished
+
+      const runPipeline = () => {
+        setPipelineRunning(true);
+        setPipelineStep(1);
+
+        setTimeout(() => setPipelineStep(2), 1100);
+        setTimeout(() => setPipelineStep(3), 2300);
+        setTimeout(() => {
+          setPipelineStep(4);
+          setPipelineRunning(false);
+        }, 3500);
+      };
+
+      const resetPipeline = () => {
+        setPipelineStep(0);
+        setPipelineRunning(false);
+      };
+
+      return (
+        <div className="space-y-12">
+          {/* SECTION A: LIVE SCALING PLAYGROUND */}
+          <div className="space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <span className="text-xs font-bold text-electric-600 uppercase tracking-wider block">A-Qism: Jonli Praktika</span>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                  Kredit Skoringi Jadvali va Masshtablash
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600">
+                  Tugmalarni almashtiring va bahaybat millionlarning o'lchamga qarab silliq siqilishini ko'ring!
+                </p>
+              </div>
+
+              {/* 3 Scaler Buttons */}
+              <div className="flex items-center gap-1.5 p-1.5 bg-[#f8fafc] rounded-2xl border border-slate-200">
+                <button
+                  onClick={() => setScalingMode('raw')}
+                  className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    scalingMode === 'raw'
+                      ? 'bg-coral-500 text-white shadow-glow-coral'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Masshtabsiz (Raw)
+                </button>
+                <button
+                  onClick={() => setScalingMode('minmax')}
+                  className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    scalingMode === 'minmax'
+                      ? 'bg-electric-500 text-white shadow-glow-electric'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  MinMaxScaler (0–1)
+                </button>
+                <button
+                  onClick={() => setScalingMode('standard')}
+                  className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    scalingMode === 'standard'
+                      ? 'bg-royal-500 text-white shadow-glow-royal'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  StandardScaler (Mean=0)
+                </button>
+              </div>
+            </div>
+
+            {/* Table and Accuracy Radial Gauge */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Table */}
+              <div className="lg:col-span-8 bg-white border border-slate-200 rounded-3xl p-5 shadow-card-subtle overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider font-bold">
+                        <th className="py-3 px-3">Mijoz</th>
+                        <th className={`py-3 px-3 transition-colors ${
+                          scalingMode === 'raw' ? 'text-coral-600 bg-coral-bg/50' :
+                          scalingMode === 'minmax' ? 'text-electric-600 bg-electric-bg/50' : 'text-royal-600 bg-royal-bg/50'
+                        }`}>
+                          Oylik Daromad
+                        </th>
+                        <th className="py-3 px-3">Kechikkan To'lov</th>
+                        <th className="py-3 px-3">Kredit Muddati</th>
+                        <th className="py-3 px-3 text-right">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {rawCreditData.map((row) => (
+                        <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
+                          <td className="py-3 px-3 font-semibold text-slate-800">
+                            {row.name}
+                          </td>
+                          <td className={`py-3 px-3 font-mono font-bold transition-all duration-300 ${
+                            scalingMode === 'raw' ? 'text-coral-500 bg-coral-bg/20' :
+                            scalingMode === 'minmax' ? 'text-electric-600 bg-electric-bg/20' : 'text-royal-600 bg-royal-bg/20'
+                          }`}>
+                            {getFormattedCell(row, 'income')}
+                          </td>
+                          <td className="py-3 px-3 font-mono text-slate-700">
+                            {getFormattedCell(row, 'late')}
+                          </td>
+                          <td className="py-3 px-3 font-mono text-slate-700">
+                            {getFormattedCell(row, 'term')}
+                          </td>
+                          <td className="py-3 px-3 text-right">
+                            <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                              row.target === 'Tasdiqlandi'
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : 'bg-coral-100 text-coral-700'
+                            }`}>
+                              {row.target}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
+                  <span>Hozirgi ko'rinish: <strong className="text-slate-800">{
+                    scalingMode === 'raw' ? 'Masshtabsiz (Bahaybat sonlar ustun)' :
+                    scalingMode === 'minmax' ? '0.00 dan 1.00 gacha siqilgan' : 'O\'rtacha 0 atrofida markazlashgan'
+                  }</strong></span>
+                  <button 
+                    onClick={() => openGlossary(scalingMode === 'minmax' ? 'MinMaxScaler' : 'StandardScaler')}
+                    className="text-royal-600 font-semibold hover:underline flex items-center gap-1"
+                  >
+                    Formulani ochish <IconHelpCircle className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Accuracy Gauge */}
+              <div className="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-6 shadow-card-subtle space-y-4 text-center">
+                <span className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                  Jonli KNN Model Aniqligi (Accuracy)
+                </span>
+
+                <div className="relative w-36 h-36 mx-auto flex items-center justify-center">
+                  <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" stroke="#f1f5f9" strokeWidth="10" fill="none" />
+                    <circle
+                      cx="50" cy="50" r="40"
+                      stroke={scalingMode === 'raw' ? '#ff4d4f' : '#10b981'}
+                      strokeWidth="10"
+                      strokeDasharray="251.2"
+                      strokeDashoffset={scalingMode === 'raw' ? 251.2 * (1 - 0.7167) : 251.2 * (1 - 0.9167)}
+                      strokeLinecap="round"
+                      fill="none"
+                      className="transition-all duration-700 ease-out"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className={`text-3xl font-extrabold tracking-tight transition-colors duration-500 font-mono ${
+                      scalingMode === 'raw' ? 'text-coral-500' : 'text-emerald-500'
+                    }`}>
+                      {scalingMode === 'raw' ? '71.7%' : '91.7%'}
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-600">
+                      {scalingMode === 'raw' ? 'Past Aniqlik' : "A'lo Aniqlik"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className={`p-3.5 rounded-2xl text-xs font-medium text-left ${
+                  scalingMode === 'raw'
+                    ? 'bg-coral-bg text-coral-800 border border-coral-200'
+                    : 'bg-emerald-bg text-emerald-800 border border-emerald-200'
+                }`}>
+                  {scalingMode === 'raw' ? (
+                    <p>
+                      <strong>Masshtabsiz:</strong> Daromad ustunidagi millionlar kechikishlarni ezib tashladi. Model mijozning qarz intizomini ko'rmayapti!
+                    </p>
+                  ) : (
+                    <p>
+                      <strong>Masshtablangandan so'ng:</strong> Model har bir belgini teng baholamoqda va aniqlik <strong>+20% ga oshdi!</strong>
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* SECTION B: ML PIPELINE & COLUMNTRANSFORMER CONVEYOR */}
+          <div className="space-y-6 pt-6 border-t border-slate-200">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider block">B-Qism: To'liq Avtomatlashgan Konveyer</span>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                  Visual ML Pipeline & ColumnTransformer
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600">
+                  Haqiqiy loyihalarda jadvalda ham raqam, ham matn, ham <code className="text-coral-500 font-bold">NaN (bo'sh)</code> kataklar bo'ladi!
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={runPipeline}
+                  disabled={pipelineRunning}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white transition-all ${
+                    pipelineRunning
+                      ? 'bg-slate-400 cursor-not-allowed'
+                      : 'bg-emerald-500 hover:bg-emerald-600 shadow-glow-emerald transform hover:-translate-y-0.5'
+                  }`}
+                >
+                  <IconPlay className="w-4 h-4" />
+                  <span>{pipelineRunning ? "Konveyer ishlamoqda..." : "Konveyerni Ishga Tushirish (pipeline.fit)"}</span>
+                </button>
+                {pipelineStep > 0 && (
+                  <button
+                    onClick={resetPipeline}
+                    className="p-2.5 rounded-2xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+                    title="Qayta o'rnatish"
+                  >
+                    <IconRefresh className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Conveyor Belt Visual Canvas */}
+            <div className="bg-[#f8fafc] border-2 border-slate-200 rounded-3xl p-6 shadow-inner space-y-6 relative overflow-hidden">
+              {/* Step indicator header */}
+              <div className="flex items-center justify-between border-b border-slate-200 pb-3 text-xs font-bold">
+                <span className="text-slate-600">Konveyer Holati:</span>
+                <div className="flex items-center gap-2">
+                  <span className={`px-2 py-0.5 rounded-full ${pipelineStep >= 1 ? 'bg-electric-500 text-white' : 'bg-slate-200 text-slate-600'}`}>1. Saralash</span>
+                  <span>➔</span>
+                  <span className={`px-2 py-0.5 rounded-full ${pipelineStep >= 2 ? 'bg-royal-500 text-white' : 'bg-slate-200 text-slate-600'}`}>2. Imputer & Scaler</span>
+                  <span>➔</span>
+                  <span className={`px-2 py-0.5 rounded-full ${pipelineStep >= 3 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}`}>3. Birlashtirish</span>
+                  <span>➔</span>
+                  <span className={`px-2 py-0.5 rounded-full ${pipelineStep >= 4 ? 'bg-emerald-600 text-white shadow-glow-emerald' : 'bg-slate-200 text-slate-600'}`}>4. Model (.fit)</span>
+                </div>
+              </div>
+
+              {/* Tracks Flow */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                {/* Raw Input Box */}
+                <div className="md:col-span-3 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
+                  <span className="text-xs font-bold text-slate-800 block">Xomashyo Jadval</span>
+                  <div className="text-[11px] space-y-1 font-mono text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                    <div className="text-electric-600 font-bold">Raqamlar: age, salary (NaN bor)</div>
+                    <div className="text-royal-600 font-bold">Matnlar: city, diabetesMed (NaN bor)</div>
+                  </div>
+                  <span className="text-[10px] text-coral-600 font-semibold block">
+                    * Bo'sh kataklar (NaN) to'ldirilishi kerak!
+                  </span>
+                </div>
+
+                {/* Router Icon */}
+                <div className="md:col-span-1 text-center flex md:flex-col items-center justify-center">
+                  <div className={`p-2.5 rounded-xl transition-all ${pipelineStep >= 1 ? 'bg-electric-500 text-white shadow-glow-electric scale-110' : 'bg-slate-200 text-slate-600'}`}>
+                    <IconLayers className="w-5 h-5" />
+                  </div>
+                  <span className="text-[10px] font-bold text-slate-600 mt-1">ColumnTransformer</span>
+                </div>
+
+                {/* 2 Parallel Tracks */}
+                <div className="md:col-span-5 space-y-3">
+                  {/* Track 1: Numeric */}
+                  <div className={`p-3 rounded-2xl border transition-all ${
+                    pipelineStep >= 2
+                      ? 'bg-electric-bg border-electric-300 shadow-sm'
+                      : 'bg-white border-slate-200 opacity-60'
+                  }`}>
+                    <div className="flex items-center justify-between text-xs font-bold text-electric-700">
+                      <span>1-Yo'lak (Raqamli: age, salary)</span>
+                      <span className="text-[10px] font-mono bg-electric-100 px-1.5 py-0.5 rounded">num_pipeline</span>
+                    </div>
+                    <div className="mt-2 flex items-center gap-2 text-[11px] font-mono">
+                      <span className="px-2 py-1 rounded bg-white border border-electric-200 text-slate-800">
+                        SimpleImputer(mean)
+                      </span>
+                      <span>➔</span>
+                      <span className="px-2 py-1 rounded bg-electric-500 text-white font-bold">
+                        StandardScaler()
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Track 2: Categorical */}
+                  <div className={`p-3 rounded-2xl border transition-all ${
+                    pipelineStep >= 2
+                      ? 'bg-royal-bg border-royal-300 shadow-sm'
+                      : 'bg-white border-slate-200 opacity-60'
+                  }`}>
+                    <div className="flex items-center justify-between text-xs font-bold text-royal-700">
+                      <span>2-Yo'lak (Matnli: city, diabetesMed)</span>
+                      <span className="text-[10px] font-mono bg-royal-100 px-1.5 py-0.5 rounded">cat_pipeline</span>
+                    </div>
+                    <div className="mt-2 flex items-center gap-2 text-[11px] font-mono">
+                      <span className="px-2 py-1 rounded bg-white border border-royal-200 text-slate-800">
+                        SimpleImputer(most_frequent)
+                      </span>
+                      <span>➔</span>
+                      <span className="px-2 py-1 rounded bg-royal-500 text-white font-bold">
+                        OneHotEncoder()
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Final Model Box */}
+                <div className="md:col-span-3 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm text-center space-y-2">
+                  <span className="text-xs font-bold text-emerald-700 block">Klassifikator (Model)</span>
+                  <div className={`p-3 rounded-xl border text-xs font-bold transition-all ${
+                    pipelineStep >= 4
+                      ? 'bg-emerald-500 text-white shadow-glow-emerald scale-105'
+                      : pipelineStep >= 3
+                      ? 'bg-emerald-bg border-emerald-300 text-emerald-800'
+                      : 'bg-slate-100 text-slate-600 border-slate-200'
+                  }`}>
+                    {pipelineStep >= 4 ? "✓ Model O'qitildi! (pipeline.fit)" : "KNN / Random Forest"}
+                  </div>
+                  <span className="text-[11px] text-slate-600 block">
+                    {pipelineStep >= 4 ? "Barcha qadamlar 1 qatorda bajarildi!" : "pipeline.fit(X_train, y_train)"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Results Comparison Table (Shown after execution) */}
+            {pipelineStep >= 4 && (
+              <div className="bg-white border border-emerald-200 rounded-3xl p-6 shadow-card-subtle space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                      <IconCheck className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="font-extrabold text-slate-900 text-base">Modellar Taqqoslovi Natijasi</h3>
+                      <p className="text-xs text-slate-600">Turli xil modellar ushbu Pipeline bilan qanday natija ko'rsatdi?</p>
+                    </div>
+                  </div>
+                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-bg text-emerald-700 border border-emerald-200">
+                    Test To'plamida Tekshirildi
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider font-bold">
+                        <th className="py-2.5 px-3">Model</th>
+                        <th className="py-2.5 px-3">Masshtablash Shartmi?</th>
+                        <th className="py-2.5 px-3">Aniqlik (Accuracy)</th>
+                        <th className="py-2.5 px-3">Precision</th>
+                        <th className="py-2.5 px-3">Recall</th>
+                        <th className="py-2.5 px-3">F1-Score</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      <tr className="bg-coral-bg/30">
+                        <td className="py-2.5 px-3 font-bold text-coral-600">KNN (Masshtabsiz)</td>
+                        <td className="py-2.5 px-3 text-coral-700 font-semibold">Ha (Lekin qilinmadi)</td>
+                        <td className="py-2.5 px-3 font-mono font-bold text-coral-600">71.67%</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-600">68.2%</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-600">70.1%</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-600">69.1%</td>
+                      </tr>
+                      <tr className="bg-emerald-bg/30">
+                        <td className="py-2.5 px-3 font-bold text-emerald-700 flex items-center gap-1.5">
+                          <span>KNN (StandardScaler bilan)</span>
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-800 text-[9px] uppercase font-bold">Tavsiya</span>
+                        </td>
+                        <td className="py-2.5 px-3 text-emerald-700 font-semibold">Ha (Bajarildi!)</td>
+                        <td className="py-2.5 px-3 font-mono font-bold text-emerald-600">91.67%</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-700">89.5%</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-700">92.1%</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-700">90.8%</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2.5 px-3 font-bold text-slate-800">Decision Tree</td>
+                        <td className="py-2.5 px-3 text-slate-600">Yo'q (Talab qilmaydi)</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-800">85.00%</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-600">83.4%</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-600">84.2%</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-600">83.8%</td>
+                      </tr>
+                      <tr>
+                        <td className="py-2.5 px-3 font-bold text-slate-800">Random Forest</td>
+                        <td className="py-2.5 px-3 text-slate-600">Yo'q (Talab qilmaydi)</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-800">93.33%</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-600">91.8%</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-600">93.0%</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-600">92.4%</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* Bottom Action */}
+            <div className="text-center pt-2">
+              <button
+                onClick={goToCode}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition-all transform hover:-translate-y-0.5"
+              >
+                <span>3-Qadam: Kod Tahlili (Python Skriptini Ko'rish)</span>
+                <IconCode className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==========================================
+    // TAB 3: KOD TAHLILI (CODE EXPLORER)
+    // ==========================================
+    function TabCodeExplorer({ openGlossary, goToChallenge }) {
+      const [selectedKey, setSelectedKey] = useState('columntransformer');
+      const [copied, setCopied] = useState(false);
+
+      const codeLines = [
+        { line: 1, text: "from sklearn.compose import ColumnTransformer", key: "columntransformer" },
+        { line: 2, text: "from sklearn.pipeline import Pipeline", key: "pipeline" },
+        { line: 3, text: "from sklearn.impute import SimpleImputer", key: "imputer" },
+        { line: 4, text: "from sklearn.preprocessing import StandardScaler, OneHotEncoder", key: "scaler" },
+        { line: 5, text: "from sklearn.neighbors import KNeighborsClassifier", key: "knn" },
+        { line: 6, text: "from sklearn.ensemble import RandomForestClassifier", key: "tree" },
+        { line: 7, text: "", key: "space" },
+        { line: 8, text: "# 1. Ustunlar ro'yxatini aniqlash", key: "comment" },
+        { line: 9, text: "num_cols = ['age', 'salary']", key: "num_cols" },
+        { line: 10, text: "cat_cols = ['city', 'diabetesMed']", key: "cat_cols" },
+        { line: 11, text: "", key: "space" },
+        { line: 12, text: "# 2. Raqamli va Matnli Pipeline lar", key: "comment" },
+        { line: 13, text: "num_pipeline = Pipeline([", key: "pipeline" },
+        { line: 14, text: "    ('imputer', SimpleImputer(strategy='mean')),", key: "imputer" },
+        { line: 15, text: "    ('scaler', StandardScaler())  # [Mean=0, Std=1]", key: "scaler" },
+        { line: 16, text: "])", key: "pipeline" },
+        { line: 17, text: "cat_pipeline = Pipeline([", key: "pipeline" },
+        { line: 18, text: "    ('imputer', SimpleImputer(strategy='most_frequent')),", key: "imputer" },
+        { line: 19, text: "    ('encoder', OneHotEncoder(handle_unknown='ignore'))", key: "encoder" },
+        { line: 20, text: "])", key: "pipeline" },
+        { line: 21, text: "", key: "space" },
+        { line: 22, text: "# 3. ColumnTransformer: barcha ustunlarni yagona konveyerga birlashtirish", key: "comment" },
+        { line: 23, text: "preprocessor = ColumnTransformer(transformers=[", key: "columntransformer" },
+        { line: 24, text: "    ('num', num_pipeline, num_cols),", key: "columntransformer" },
+        { line: 25, text: "    ('cat', cat_pipeline, cat_cols)", key: "columntransformer" },
+        { line: 26, text: "])", key: "columntransformer" },
+        { line: 27, text: "", key: "space" },
+        { line: 28, text: "# 4. To'liq ML Quvuri (Preprocessor + Model)", key: "comment" },
+        { line: 29, text: "full_pipeline = Pipeline(steps=[", key: "pipeline" },
+        { line: 30, text: "    ('preprocessor', preprocessor),", key: "pipeline" },
+        { line: 31, text: "    ('model', KNeighborsClassifier(n_neighbors=5))", key: "knn" },
+        { line: 32, text: "])", key: "pipeline" },
+        { line: 33, text: "", key: "space" },
+        { line: 34, text: "# 5. Modelni o'qitish va Testlash (Data Leakage xavfisiz!)", key: "comment" },
+        { line: 35, text: "full_pipeline.fit(X_train, y_train)", key: "fit_train" },
+        { line: 36, text: "y_pred = full_pipeline.predict(X_test)  # FAQAT TRANSFORM!", key: "transform_test" },
+      ];
+
+      const explanations = {
+        columntransformer: {
+          title: "ColumnTransformer(transformers=[...])",
+          badge: "Yo'l Boshqaruvchisi",
+          color: "emerald",
+          code: "preprocessor = ColumnTransformer(transformers=[('num', num_pipeline, num_cols), ('cat', cat_pipeline, cat_cols)])",
+          text: "Jadvaldagi turli xil ustunlarni (raqamlarni bir tomonga, matnlarni ikkinchi tomonga) avtomatik yo'naltiradi. Natijada siz har bir ustun uchun alohida kod yozib o'tirmaysiz."
+        },
+        scaler: {
+          title: "StandardScaler()",
+          badge: "Masshtablash",
+          color: "royal",
+          code: "('scaler', StandardScaler())",
+          text: "Millionlab oylik maoshlar va yosh kabi kichik sonlarni bir xil o'lchovga keltiradi: o'rtachasi 0, standart og'ishi 1 bo'ladi. KNN modeli har ikkala belgini teng baholaydi."
+        },
+        pipeline: {
+          title: "Pipeline(steps=[...])",
+          badge: "Konveyer Zanjiri",
+          color: "emerald",
+          code: "Pipeline(steps=[('prep', preprocessor), ('model', model)])",
+          text: "Ma'lumotlarni tozalash, bo'sh joylarni to'ldirish, masshtablash va nihoyat modelni o'qitish bosqichlarini bitta zanjirga bog'laydi. Bitta .fit() bilan barcha bosqichlar ketma-ket bajariladi."
+        },
+        fit_train: {
+          title: "full_pipeline.fit(X_train, y_train)",
+          badge: "O'rganish & Moslashish",
+          color: "emerald",
+          code: "full_pipeline.fit(X_train, y_train)",
+          text: "Trening ma'lumotlaridagi o'rtacha qiymatlar va og'ishlarni hisoblab oladi (.fit) va ma'lumotlarni o'zgartiradi (.transform), so'ngra modelni o'qitadi."
+        },
+        transform_test: {
+          title: "full_pipeline.predict(X_test)",
+          badge: "Data Leakage Himoyasi",
+          color: "coral",
+          code: "y_pred = full_pipeline.predict(X_test)",
+          text: "Pipeline o'z-o'zidan X_test ga FAQAT .transform() qo'llaydi! Hech qachon fit qilmaydi. Shuning uchun pipeline ishlatgan dasturchi hech qachon Data Leakage xatosiga yo'l qo'ymaydi!"
+        },
+        encoder: {
+          title: "OneHotEncoder(handle_unknown='ignore')",
+          badge: "Matnni Kodlash",
+          color: "electric",
+          code: "OneHotEncoder(handle_unknown='ignore')",
+          text: "'Toshkent', 'Samarqand' kabi so'zlarni 0 va 1 ustunlariga aylantiradi. 'handle_unknown=ignore' esa kelajakda ilgari ko'rilmagan yangi shahar uchrasa, dastur qulab tushishining oldini oladi."
+        },
+        knn: {
+          title: "KNeighborsClassifier()",
+          badge: "Masofaga Asoslangan Model",
+          color: "electric",
+          code: "KNeighborsClassifier(n_neighbors=5)",
+          text: "Evklid masofasi asosida eng yaqin qo'shnilarni topib qaror chiqaradi. Shuning uchun bu model masshtablashga (scaling) 100% muhtoj!"
+        }
+      };
+
+      const copyCode = () => {
+        const text = codeLines.map(l => l.text).join('\n');
+        navigator.clipboard.writeText(text).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        });
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">Interaktiv Kod Explorer</span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                To'liq Python Skripti (Production Uslubida)
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600">
+                Kod satrlarini bosing — nima uchun aynan shu qator zarurligini o'zbek tilida o'rganing!
+              </p>
+            </div>
+
+            <button
+              onClick={copyCode}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition-all"
+            >
+              {copied ? <IconCheck className="w-4 h-4 text-emerald-500" /> : <IconCopy className="w-4 h-4" />}
+              <span>{copied ? "Nusxalandi!" : "Kodni Nusxalash"}</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Sleek Modern IDE Box */}
+            <div className="lg:col-span-8 bg-[#0f172a] rounded-3xl border border-slate-800 shadow-xl overflow-hidden font-mono">
+              <div className="flex items-center justify-between px-4 py-3 bg-[#1e293b] border-b border-slate-700/60">
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-coral-500 inline-block"></span>
+                  <span className="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+                  <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+                  <span className="ml-2 text-xs text-slate-400 font-sans font-semibold">pipeline_ml.py</span>
+                </div>
+                <span className="text-[11px] text-slate-400 font-sans">Python 3.10 &bull; scikit-learn</span>
+              </div>
+
+              <div className="p-4 overflow-x-auto text-xs sm:text-sm leading-relaxed max-h-[560px] overflow-y-auto">
+                {codeLines.map((item, idx) => {
+                  const isClickable = ['columntransformer', 'scaler', 'pipeline', 'fit_train', 'transform_test', 'encoder', 'knn'].includes(item.key);
+                  const isSelected = selectedKey === item.key;
+
+                  return (
+                    <div
+                      key={idx}
+                      onClick={() => isClickable && setSelectedKey(item.key)}
+                      className={`flex items-center py-0.5 px-2 rounded-lg transition-colors ${
+                        isClickable ? 'cursor-pointer hover:bg-slate-800/80' : ''
+                      } ${isSelected ? 'bg-royal-500/25 border-l-4 border-royal-500 text-white' : ''}`}
+                    >
+                      <span className="w-8 shrink-0 text-slate-600 text-right pr-4 select-none text-[11px]">
+                        {item.line}
+                      </span>
+                      <span className={`flex-1 ${
+                        item.text.startsWith('#') ? 'text-slate-500 italic' :
+                        item.text.includes('Pipeline') || item.text.includes('ColumnTransformer') ? 'text-emerald-400 font-semibold' :
+                        item.text.includes('StandardScaler') || item.text.includes('OneHotEncoder') ? 'text-electric-400' :
+                        item.text.includes('fit') || item.text.includes('predict') ? 'text-amber-300 font-semibold' :
+                        'text-slate-300'
+                      }`}>
+                        {item.text}
+                      </span>
+                      {isClickable && (
+                        <span className={`w-2 h-2 rounded-full ml-2 shrink-0 ${isSelected ? 'bg-royal-400 animate-ping' : 'bg-slate-700'}`}></span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Explanation Side Card */}
+            <div className="lg:col-span-4 space-y-4">
+              <div className="bg-white border-2 border-slate-200 rounded-3xl p-6 shadow-card-subtle space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="px-2.5 py-1 rounded-full bg-royal-100 text-royal-700 text-xs font-bold uppercase tracking-wider">
+                    {explanations[selectedKey]?.badge || "Satr Tahlili"}
+                  </span>
+                  <span className="text-xs text-slate-600">O'zbekcha izoh</span>
+                </div>
+
+                <h3 className="text-lg font-bold text-slate-900">
+                  {explanations[selectedKey]?.title}
+                </h3>
+
+                <div className="p-3 rounded-xl bg-slate-900 text-emerald-400 font-mono text-xs overflow-x-auto">
+                  {explanations[selectedKey]?.code}
+                </div>
+
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {explanations[selectedKey]?.text}
+                </p>
+
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <span className="text-slate-600">Boshqa satrni bosib ko'ring</span>
+                  <button
+                    onClick={() => openGlossary('Pipeline')}
+                    className="font-bold text-electric-600 hover:underline flex items-center gap-1"
+                  >
+                    Lug'at <IconHelpCircle className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Pro Tip */}
+              <div className="bg-emerald-bg/50 border border-emerald-200 rounded-3xl p-5 text-xs text-emerald-900 space-y-1.5">
+                <div className="flex items-center gap-2 font-bold">
+                  <IconCheck className="w-4 h-4 text-emerald-600" />
+                  <span>Nega Aynan Pipeline Ishlatish Kerak?</span>
+                </div>
+                <p className="text-emerald-800 leading-relaxed">
+                  Chunki pipeline modelni serverga (production) joylashda ma'lumotlarni tayyorlashdagi barcha xatoliklar va Data Leakage xavfini 100% bartaraf etadi!
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Action */}
+          <div className="text-center pt-2">
+            <button
+              onClick={goToChallenge}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-glow-emerald transition-all transform hover:-translate-y-0.5"
+            >
+              <span>4-Qadam: Bilimni Tekshirish (Amaliy Mashq)</span>
+              <IconTerminal className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // ==========================================
+    // TAB 4: BILIMNI TEKSHIRISH (AMALIY MASHQ)
+    // ==========================================
+    function TabChallenge({ openGlossary, triggerConfetti }) {
+      const [scalerChoice, setScalerChoice] = useState('');
+      const [transformerChoice, setTransformerChoice] = useState('');
+      const [testMethodChoice, setTestMethodChoice] = useState('');
+      
+      const [feedback, setFeedback] = useState(null);
+      const [showMetrics, setShowMetrics] = useState(false);
+
+      const handleRunCheck = () => {
+        if (!scalerChoice || !transformerChoice || !testMethodChoice) {
+          setFeedback({
+            status: 'error',
+            title: "Barcha 3 ta bo'shliqni to'ldiring!",
+            message: "Iltimos, kod snippetidagi skalyator, transformer va test metodini tanlang."
+          });
+          setShowMetrics(false);
+          return;
+        }
+
+        if (scalerChoice === 'none') {
+          setFeedback({
+            status: 'error',
+            title: "Masshtabsiz qoldirildi!",
+            message: "Raqamli ustunlar uchun skalyator tanlanmadi. Natijada KNN modeli millionlar ichida kechikishlarni ko'rmaydi va aniqlik 71.7% dan oshmaydi!"
+          });
+          setShowMetrics(false);
+          return;
+        }
+
+        if (transformerChoice !== 'ColumnTransformer') {
+          setFeedback({
+            status: 'error',
+            title: "Noto'g'ri vosita!",
+            message: "Raqamli va matnli ustunlarni alohida yo'laklarga yo'naltirish uchun faqat 'ColumnTransformer' ishlatiladi."
+          });
+          setShowMetrics(false);
+          return;
+        }
+
+        if (testMethodChoice === '.fit_transform(X_test)') {
+          setFeedback({
+            status: 'error',
+            title: "Xavfli Xato: DATA LEAKAGE!",
+            message: "X_test ustida hech qachon .fit_transform() chaqirilmaydi! Bu sinov ma'lumotlarining statistikasi o'rganishga sizib chiqishiga olib keladi. Faqat .transform(X_test) yoki .predict(X_test) ishlating!"
+          });
+          setShowMetrics(false);
+          return;
+        }
+
+        // Correct!
+        setFeedback({
+          status: 'success',
+          title: "OFARIN! Mukammal Yechim!",
+          message: "Siz Pipeline'ni professional darajada qurdindiz: Raqamlar masshtablandi, ustunlar ColumnTransformer orqali birlashtirildi va X_test faqat transform qilinib Data Leakage xavfi bartaraf etildi!"
+        });
+        setShowMetrics(true);
+        triggerConfetti();
+      };
+
+      const resetChallenge = () => {
+        setScalerChoice('');
+        setTransformerChoice('');
+        setTestMethodChoice('');
+        setFeedback(null);
+        setShowMetrics(false);
+      };
+
+      return (
+        <div className="space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider block">Amaliy Mashq</span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                Nosoz Kodni To'g'rilang (Fix the Pipeline)
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600">
+                Quyidagi kodda KNN modelining aniqligi past. Bo'shliqlarga to'g'ri qismlarni qo'ying va Data Leakage xavfini yo'qoting!
+              </p>
+            </div>
+
+            {/* Glossary Tooltip Pills */}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-xs text-slate-600 font-semibold mr-1">Tushuntirish:</span>
+              {['MinMaxScaler', 'StandardScaler', 'ColumnTransformer', 'Pipeline', 'Data Leakage'].map((term) => (
+                <button
+                  key={term}
+                  onClick={() => openGlossary(term)}
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium border border-slate-200 transition-colors flex items-center gap-1"
+                >
+                  <span>{term}</span>
+                  <span className="w-3.5 h-3.5 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center text-[10px] font-bold">?</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Interactive Code Editor Box */}
+          <div className="bg-[#0f172a] rounded-3xl border border-slate-800 shadow-xl p-6 font-mono text-xs sm:text-sm text-slate-300 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3 text-slate-400 font-sans text-xs">
+              <span className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>challenge_fix_pipeline.py</span>
+              </span>
+              <button
+                onClick={resetChallenge}
+                className="text-slate-400 hover:text-white transition-colors text-xs flex items-center gap-1"
+              >
+                <IconRefresh className="w-3.5 h-3.5" /> Qayta boshlash
+              </button>
+            </div>
+
+            <div className="space-y-4 leading-relaxed">
+              <div className="space-y-1">
+                <div className="text-slate-500"># 1-Bo'shliq: Raqamli ustunlarni masshtablash uchun skalyatorni tanlang</div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-emerald-400">num_pipeline = Pipeline([</span>
+                  <span className="text-slate-400">('imputer', SimpleImputer()),</span>
+                  <span className="text-slate-400">('scaler',</span>
+                  <select
+                    value={scalerChoice}
+                    onChange={(e) => setScalerChoice(e.target.value)}
+                    className="bg-royal-950 border-2 border-royal-500 text-royal-200 font-bold px-3 py-1 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-royal-400"
+                  >
+                    <option value="">-- Skalyatorni Tanlang --</option>
+                    <option value="StandardScaler()">StandardScaler() (Tavsiya)</option>
+                    <option value="MinMaxScaler()">MinMaxScaler()</option>
+                    <option value="none">Hech qanday (O'tkazib yuborish)</option>
+                  </select>
+                  <span className="text-slate-400">)</span>
+                  <span className="text-emerald-400">])</span>
+                </div>
+              </div>
+
+              <div className="space-y-1 pt-1">
+                <div className="text-slate-500"># 2-Bo'shliq: Ustunlarni alohida yo'lakka ajratuvchi vosita</div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-slate-300">preprocessor = </span>
+                  <select
+                    value={transformerChoice}
+                    onChange={(e) => setTransformerChoice(e.target.value)}
+                    className="bg-emerald-950 border-2 border-emerald-500 text-emerald-200 font-bold px-3 py-1 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                  >
+                    <option value="">-- Vositaning Nomini Tanlang --</option>
+                    <option value="ColumnTransformer">ColumnTransformer</option>
+                    <option value="Sequential">Sequential</option>
+                    <option value="None">Oddiy Ro'yxat (List)</option>
+                  </select>
+                  <span className="text-slate-300">(transformers=[('num', num_pipeline, num_cols), ('cat', cat_pipeline, cat_cols)])</span>
+                </div>
+              </div>
+
+              <div className="space-y-1 pt-1">
+                <div className="text-slate-500"># 3-Bo'shliq: Test to'plamida Data Leakage xavfisiz baholash</div>
+                <div className="text-slate-300">full_pipeline.fit(X_train, y_train)</div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-slate-300">y_pred = full_pipeline</span>
+                  <select
+                    value={testMethodChoice}
+                    onChange={(e) => setTestMethodChoice(e.target.value)}
+                    className="bg-coral-950 border-2 border-coral-500 text-coral-200 font-bold px-3 py-1 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-coral-400"
+                  >
+                    <option value="">-- Test Uchun To'g'ri Metod --</option>
+                    <option value=".predict(X_test)">.predict(X_test) [Avtomatik .transform]</option>
+                    <option value=".fit_transform(X_test)">.fit_transform(X_test)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Run Button */}
+            <div className="pt-4 border-t border-slate-800 flex justify-end">
+              <button
+                onClick={handleRunCheck}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-glow-emerald transition-all transform hover:-translate-y-0.5"
+              >
+                <IconPlay className="w-4 h-4" />
+                <span>Tekshirish (Run)</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Feedback Card */}
+          {feedback && (
+            <div className={`p-6 rounded-3xl border-2 transition-all shadow-card-subtle ${
+              feedback.status === 'success'
+                ? 'bg-emerald-bg border-emerald-300 text-emerald-900'
+                : 'bg-coral-bg border-coral-300 text-coral-900'
+            }`}>
+              <div className="flex items-start gap-4">
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 font-bold text-lg text-white shadow-md ${
+                  feedback.status === 'success' ? 'bg-emerald-500 shadow-glow-emerald' : 'bg-coral-500 shadow-glow-coral'
+                }`}>
+                  {feedback.status === 'success' ? <IconCheck className="w-6 h-6" /> : '!'}
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-lg font-extrabold">{feedback.title}</h3>
+                  <p className="text-xs sm:text-sm leading-relaxed">{feedback.message}</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Metrics Table on Success */}
+          {showMetrics && (
+            <div className="bg-white border-2 border-emerald-300 rounded-3xl p-6 sm:p-8 shadow-card-subtle space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider block">Natijalar</span>
+                  <h3 className="text-xl font-extrabold text-slate-900">
+                    Sizning To'g'rilangan Modellar Ko'rsatkichi
+                  </h3>
+                </div>
+                <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                  Data Leakage: 0.00% (Xavfsiz)
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="p-4 rounded-2xl bg-emerald-bg/50 border border-emerald-200 text-center space-y-1">
+                  <span className="text-xs text-slate-600 font-semibold block">Aniqlik (Accuracy)</span>
+                  <span className="text-2xl font-extrabold text-emerald-600 font-mono">91.7%</span>
+                  <span className="text-[10px] text-emerald-700 block">+20% ga oshdi</span>
+                </div>
+                <div className="p-4 rounded-2xl bg-[#f8fafc] border border-slate-200 text-center space-y-1">
+                  <span className="text-xs text-slate-600 font-semibold block">Aniqlilik (Precision)</span>
+                  <span className="text-2xl font-extrabold text-slate-800 font-mono">89.5%</span>
+                  <span className="text-[10px] text-slate-600 block">Ishonchli baho</span>
+                </div>
+                <div className="p-4 rounded-2xl bg-[#f8fafc] border border-slate-200 text-center space-y-1">
+                  <span className="text-xs text-slate-600 font-semibold block">To'liqlik (Recall)</span>
+                  <span className="text-2xl font-extrabold text-slate-800 font-mono">92.1%</span>
+                  <span className="text-[10px] text-slate-600 block">Qarz berish xavfi past</span>
+                </div>
+                <div className="p-4 rounded-2xl bg-royal-bg/50 border border-royal-200 text-center space-y-1">
+                  <span className="text-xs text-slate-600 font-semibold block">F1-Score</span>
+                  <span className="text-2xl font-extrabold text-royal-600 font-mono">90.8%</span>
+                  <span className="text-[10px] text-royal-700 block">Garmonik o'rtacha</span>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#f8fafc] border border-slate-200 text-xs text-slate-700 flex items-center gap-3">
+                <IconSparkles className="w-5 h-5 text-royal-500 shrink-0" />
+                <span>
+                  <strong>Tabriklaymiz!</strong> Siz bugungi darsning barcha amaliy talablarini to'liq bajardingiz va haqiqiy Data Scientist kabi Pipelineni to'g'ri qura olasiz!
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ==========================================
+    // MODAL DIALOG (GLOSSARY EXPLANATION)
+    // ==========================================
+    function GlossaryModal({ data, onClose }) {
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 relative">
+            <button
+              onClick={onClose}
+              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center text-sm font-bold transition-colors"
+            >
+              ✕
+            </button>
+
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-royal-100 text-royal-600 flex items-center justify-center font-bold">
+                <IconHelpCircle className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider block">ML Lug'ati</span>
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">{data.title}</h3>
+              </div>
+            </div>
+
+            {data.formula && (
+              <div className="p-3 bg-[#f8fafc] border border-slate-200 rounded-2xl font-mono text-xs text-slate-800 text-center overflow-x-auto">
+                <span className="text-slate-600">Formula / Kod: </span>
+                <span className="font-bold text-royal-600">{data.formula}</span>
+              </div>
+            )}
+
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              {data.text}
+            </p>
+
+            {data.analogy && (
+              <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+                <strong className="block text-amber-800 font-bold">💡 Hayotiy O'xshatish:</strong>
+                <span>{data.analogy}</span>
+              </div>
+            )}
+
+            <div className="pt-2 text-right">
+              <button
+                onClick={onClose}
+                className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors"
+              >
+                Tushunarli, yopish
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Mount to DOM
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neyron Tarmoqlarga Kirish — Interaktiv Taqdimot</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a;
+            overflow: hidden;
+            user-select: none;
+        }
+        /* Slide transition animations */
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transform: translateX(40px) scale(0.98);
+            pointer-events: none;
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+        }
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+            pointer-events: auto;
+            z-index: 10;
+        }
+        .slide.prev {
+            opacity: 0;
+            transform: translateX(-40px) scale(0.98);
+        }
+        /* Custom scrollbar for smaller viewports inside slides */
+        .slide-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .slide-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .slide-content::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 9999px;
+        }
+        /* Pulse animation for active neurons */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.5); }
+            50% { box-shadow: 0 0 25px 8px rgba(99, 102, 241, 0.3); }
+        }
+        .neuron-active {
+            animation: pulseGlow 2s infinite;
+        }
+        /* Custom range slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            border: 2px solid white;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col justify-between text-slate-800 antialiased">
+
+    <!-- Top Header & Progress Bar -->
+    <header class="w-full bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between z-30 text-white">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                <i data-lucide="brain-circuit" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-display font-bold text-sm sm:text-base tracking-tight">Neyron Tarmoqlarga Kirish</h1>
+                <p class="text-[11px] text-slate-400 hidden sm:block">Sun'iy intellekt asoslari • Interaktiv taqdimot</p>
+            </div>
+        </div>
+
+        <!-- Slide Dots / Quick Jump -->
+        <div id="slide-indicators" class="hidden md:flex items-center gap-1.5">
+            <!-- Populated by JS -->
+        </div>
+
+        <div class="flex items-center gap-3">
+            <span id="slide-counter" class="text-xs sm:text-sm font-semibold bg-slate-800 border border-slate-700 px-3 py-1 rounded-full text-indigo-300">
+                1 / 9
+            </span>
+            <button onclick="toggleFullscreen()" title="To'liq ekran" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                <i data-lucide="maximize" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Progress Line -->
+    <div class="w-full h-1.5 bg-slate-800 z-30">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-500" style="width: 11.11%"></div>
+    </div>
+
+    <!-- Main Presentation Canvas Area -->
+    <main class="relative flex-1 w-full max-w-6xl mx-auto my-2 sm:my-4 px-3 sm:px-6 overflow-hidden">
+        <div id="slides-wrapper" class="relative w-full h-full bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+
+            <!-- ==================== SLIDE 1: TITLE SLIDE ==================== -->
+            <section class="slide active bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 text-white p-6 sm:p-12 justify-center items-center text-center" data-title="Kirish">
+                <!-- Decorative Background Blobs -->
+                <div class="absolute top-10 left-10 w-64 h-64 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-10 right-10 w-72 h-72 bg-pink-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs sm:text-sm font-medium mb-6">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i> Sodda, qiziqarli va hayotiy misollar bilan
+                    </span>
+
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 p-0.5 mb-6 shadow-2xl shadow-indigo-500/40">
+                        <div class="w-full h-full bg-slate-950/80 backdrop-blur rounded-[22px] flex items-center justify-center">
+                            <span class="text-4xl sm:text-5xl">🧠</span>
+                        </div>
+                    </div>
+
+                    <h2 class="font-display font-extrabold text-3xl sm:text-5xl md:text-6xl tracking-tight leading-tight mb-4 bg-gradient-to-r from-white via-indigo-100 to-purple-200 bg-clip-text text-transparent">
+                        Neyron tarmoqlarga kirish
+                    </h2>
+
+                    <p class="text-lg sm:text-2xl text-indigo-200 font-medium mb-8">
+                        Sun'iy intellekt qanday "o'ylaydi" va qaror qabul qiladi?
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-3 sm:gap-6 w-full max-w-lg mb-8 text-left">
+                        <div class="bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4 backdrop-blur-sm">
+                            <div class="text-2xl mb-1">🍛</div>
+                            <div class="text-xs sm:text-sm font-semibold text-white">Osh yoki Burger?</div>
+                            <div class="text-[11px] text-slate-400">Qaror qabul qilish</div>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4 backdrop-blur-sm">
+                            <div class="text-2xl mb-1">🐱🐶</div>
+                            <div class="text-xs sm:text-sm font-semibold text-white">Mushuk vs Kuchuk</div>
+                            <div class="text-[11px] text-slate-400">Tasvirni tanish</div>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4 backdrop-blur-sm">
+                            <div class="text-2xl mb-1">🚲</div>
+                            <div class="text-xs sm:text-sm font-semibold text-white">Velosiped haydash</div>
+                            <div class="text-[11px] text-slate-400">Xatolardan o'rganish</div>
+                        </div>
+                    </div>
+
+                    <button onclick="nextSlide()" class="group inline-flex items-center gap-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-7 py-3.5 rounded-2xl shadow-lg shadow-indigo-600/40 transition-all hover:scale-105 active:scale-95">
+                        <span>Boshlash</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 2: WHAT IS A NEURAL NETWORK? ==================== -->
+            <section class="slide p-6 sm:p-10 overflow-y-auto slide-content" data-title="Neyron tarmoq nima?">
+                <div class="flex items-center gap-2 text-indigo-600 font-semibold text-xs sm:text-sm uppercase tracking-wider mb-2">
+                    <span class="px-2.5 py-0.5 bg-indigo-50 rounded-md">02 • Asosiy tushuncha</span>
+                </div>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 mb-3">
+                    Neyron tarmoq o'zi nima?
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-lg max-w-3xl mb-6">
+                    Bu — <strong>inson miyasidan ilhomlanib</strong> yaratilgan kompyuter dasturi. Oddiy dasturlardan farqli o'laroq, unga har bir qoidani yozib berish shart emas — u <strong>misollardan o'zi o'rganadi!</strong>
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-6 flex-1 items-center">
+                    <!-- Traditional Programming vs Neural Network -->
+                    <div class="space-y-4">
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">1</span>
+                                <h3 class="font-bold text-slate-800 text-base sm:text-lg">Oddiy dasturlash (Qoidalar asosida)</h3>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 mb-3">
+                                Dasturchi kompyuterga aniq buyruq beradi: <em>"Agar qulog'i uchburchak bo'lsa va miyovlasa — bu mushuk"</em>. Lekin dunyodagi hamma mushuklar uchun qoida yozib chiqish imkonsiz!
+                            </p>
+                            <div class="flex items-center gap-2 text-xs font-mono bg-white p-2.5 rounded-xl border border-slate-200 text-slate-700">
+                                <span>Ma'lumot + Qoidalar</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 text-amber-500"></i>
+                                <span class="font-bold text-amber-700">Natija</span>
+                            </div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-indigo-50/70 border-2 border-indigo-200 shadow-sm">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">2</span>
+                                <h3 class="font-bold text-indigo-950 text-base sm:text-lg">Neyron tarmoq (Tajriba asosida)</h3>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 mb-3">
+                                Biz kompyuterga 10,000 ta mushuk va kuchuk rasmini ko'rsatamiz. U o'zi ularning farqini topib, <strong>qoidalarni mustaqil kashf etadi!</strong>
+                            </p>
+                            <div class="flex items-center gap-2 text-xs font-mono bg-white p-2.5 rounded-xl border border-indigo-200 text-indigo-950">
+                                <span>Ma'lumot + Natija</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 text-indigo-600"></i>
+                                <span class="font-bold text-indigo-600">Qoidalar (O'rganish!)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fun Analogy Card -->
+                    <div class="bg-gradient-to-br from-purple-600 to-indigo-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+                        <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs font-semibold mb-4">
+                            👶 Yosh bola misoli
+                        </div>
+                        <h3 class="font-display font-bold text-xl sm:text-2xl mb-3">
+                            Yosh bola mushukni qanday taniydi?
+                        </h3>
+                        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed mb-5">
+                            Siz bolaga <em>"Mushukning mo'ylovi 4 sm, qulog'i 45 gradus burchak ostida"</em> deb tushuntirmaysiz. Shunchaki ko'chada mushuk ko'rganda: <strong>"Qara, bu mushuk!"</strong> deysiz. Bir necha martadan so'ng bola har qanday rangdagi mushukni o'zi tanib oladi.
+                        </p>
+                        <div class="bg-white/10 backdrop-blur rounded-2xl p-4 flex items-center justify-between">
+                            <div class="text-center">
+                                <div class="text-3xl mb-1">🐈</div>
+                                <div class="text-xs text-indigo-200">Misol ko'radi</div>
+                            </div>
+                            <i data-lucide="chevrons-right" class="w-6 h-6 text-pink-300"></i>
+                            <div class="text-center">
+                                <div class="text-3xl mb-1">🧠</div>
+                                <div class="text-xs text-indigo-200">Eslab qoladi</div>
+                            </div>
+                            <i data-lucide="chevrons-right" class="w-6 h-6 text-pink-300"></i>
+                            <div class="text-center">
+                                <div class="text-3xl mb-1">🎯</div>
+                                <div class="text-xs text-indigo-200">To'g'ri topadi!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 3: BIOLOGICAL VS ARTIFICIAL NEURON ==================== -->
+            <section class="slide p-6 sm:p-10 overflow-y-auto slide-content" data-title="Biologik vs Sun'iy">
+                <div class="flex items-center gap-2 text-emerald-600 font-semibold text-xs sm:text-sm uppercase tracking-wider mb-2">
+                    <span class="px-2.5 py-0.5 bg-emerald-50 rounded-md">03 • Tabiatdan nusxa</span>
+                </div>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 mb-2">
+                    Biologik neyron va Sun'iy neyron
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base mb-6">
+                    Inson miyasida taxminan <strong>86 milliard</strong> neyron bor. Olimlar ularning ishlash prinsipini matematik formulaga aylantirishgan.
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-6 flex-1">
+                    <!-- Biological Neuron Card -->
+                    <div class="rounded-3xl bg-emerald-50/70 border border-emerald-200 p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 bg-emerald-600 text-white text-xs font-bold rounded-full">TABIIY (MIYA)</span>
+                                <span class="text-2xl">🧬</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-emerald-950 mb-4">Biologik Neyron</h3>
+
+                            <!-- Simple SVG Illustration of Biological Neuron -->
+                            <div class="bg-white rounded-2xl p-4 mb-4 border border-emerald-100 flex items-center justify-center">
+                                <svg viewBox="0 0 320 110" class="w-full max-w-xs h-24">
+                                    <!-- Dendrites -->
+                                    <path d="M20,25 Q50,40 75,55 M15,55 L75,55 M20,85 Q50,70 75,55" stroke="#10b981" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                    <!-- Soma (Cell body) -->
+                                    <circle cx="95" cy="55" r="24" fill="#d1fae5" stroke="#059669" stroke-width="3"/>
+                                    <circle cx="95" cy="55" r="9" fill="#059669"/>
+                                    <!-- Axon -->
+                                    <line x1="119" y1="55" x2="255" y2="55" stroke="#059669" stroke-width="4"/>
+                                    <!-- Myelin sheaths -->
+                                    <rect x="135" y="48" width="24" height="14" rx="7" fill="#34d399"/>
+                                    <rect x="170" y="48" width="24" height="14" rx="7" fill="#34d399"/>
+                                    <rect x="205" y="48" width="24" height="14" rx="7" fill="#34d399"/>
+                                    <!-- Axon terminals -->
+                                    <path d="M255,55 Q275,35 295,30 M255,55 L298,55 M255,55 Q275,75 295,80" stroke="#10b981" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                    <text x="12" y="15" font-size="10" fill="#065f46" font-weight="bold">Dendritlar</text>
+                                    <text x="78" y="96" font-size="10" fill="#065f46" font-weight="bold">Yadro</text>
+                                    <text x="165" y="38" font-size="10" fill="#065f46" font-weight="bold">Akson</text>
+                                </svg>
+                            </div>
+
+                            <ul class="space-y-2.5 text-sm text-slate-700">
+                                <li class="flex items-start gap-2">
+                                    <span class="font-bold text-emerald-700">• Dendritlar:</span> Boshqa neyronlardan signallarni qabul qiladi (quloq kabi).
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="font-bold text-emerald-700">• Yadro (Soma):</span> Kelgan signallarni jamlab, qayta ishlaydi.
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="font-bold text-emerald-700">• Akson:</span> Qaror qabul qilingach, signalni keyingisiga uzatadi.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Artificial Neuron Card -->
+                    <div class="rounded-3xl bg-indigo-50/70 border border-indigo-200 p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 bg-indigo-600 text-white text-xs font-bold rounded-full">SUN'IY (KOMPYUTER)</span>
+                                <span class="text-2xl">🤖</span>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-indigo-950 mb-4">Sun'iy Neyron (Perseptron)</h3>
+
+                            <!-- Simple SVG Illustration of Artificial Neuron -->
+                            <div class="bg-white rounded-2xl p-4 mb-4 border border-indigo-100 flex items-center justify-center">
+                                <svg viewBox="0 0 320 110" class="w-full max-w-xs h-24">
+                                    <!-- Inputs -->
+                                    <circle cx="30" cy="22" r="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                                    <text x="24" y="26" font-size="10" fill="#312e81" font-weight="bold">x₁</text>
+                                    <circle cx="30" cy="55" r="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                                    <text x="24" y="59" font-size="10" fill="#312e81" font-weight="bold">x₂</text>
+                                    <circle cx="30" cy="88" r="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                                    <text x="24" y="92" font-size="10" fill="#312e81" font-weight="bold">x₃</text>
+                                    <!-- Weights lines -->
+                                    <line x1="42" y1="22" x2="132" y2="55" stroke="#6366f1" stroke-width="2.5"/>
+                                    <line x1="42" y1="55" x2="132" y2="55" stroke="#6366f1" stroke-width="2.5"/>
+                                    <line x1="42" y1="88" x2="132" y2="55" stroke="#6366f1" stroke-width="2.5"/>
+                                    <text x="76" y="30" font-size="9" fill="#4338ca" font-weight="bold">w₁</text>
+                                    <text x="76" y="50" font-size="9" fill="#4338ca" font-weight="bold">w₂</text>
+                                    <text x="76" y="84" font-size="9" fill="#4338ca" font-weight="bold">w₃</text>
+                                    <!-- Neuron Node -->
+                                    <circle cx="160" cy="55" r="26" fill="#4f46e5"/>
+                                    <text x="148" y="59" font-size="12" fill="#ffffff" font-weight="bold">∑ + f</text>
+                                    <!-- Output -->
+                                    <line x1="186" y1="55" x2="268" y2="55" stroke="#ec4899" stroke-width="3"/>
+                                    <circle cx="282" cy="55" r="14" fill="#fce7f3" stroke="#db2777" stroke-width="2.5"/>
+                                    <text x="277" y="59" font-size="11" fill="#831843" font-weight="bold">Y</text>
+                                </svg>
+                            </div>
+
+                            <ul class="space-y-2.5 text-sm text-slate-700">
+                                <li class="flex items-start gap-2">
+                                    <span class="font-bold text-indigo-700">• Kirishlar (x₁, x₂...):</span> Raqam ko'rinishidagi ma'lumotlar.
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="font-bold text-indigo-700">• Vaznlar (w₁, w₂...):</span> Har bir ma'lumotning muhimlik darajasi.
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="font-bold text-indigo-700">• Natija (Y):</span> Agar yig'indi yetarli bo'lsa, neyron "yonadi" (1) yoki o'chadi (0).
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 4: INTERACTIVE SINGLE NEURON SIMULATOR ==================== -->
+            <section class="slide p-5 sm:p-8 overflow-y-auto slide-content" data-title="Interaktiv Neyron">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="px-2.5 py-0.5 bg-amber-100 text-amber-800 rounded-md font-semibold text-xs uppercase tracking-wider">04 • Interaktiv Simulyator</span>
+                    <span class="text-xs text-slate-500 font-medium">👆 Tugmalarni bosing va slayderlarni suring!</span>
+                </div>
+                <h2 class="font-display font-bold text-xl sm:text-3xl text-slate-900 mb-1">
+                    Bitta neyron qanday ishlaydi? 🍛 "Osh yeyishga boramizmi?"
+                </h2>
+                <p class="text-slate-600 text-xs sm:text-sm mb-4">
+                    Tasavvur qiling, miyangizdagi bitta neyron tushlikka <strong>Choyxonaga osh yeyishga borish-bormaslikni</strong> hal qilmoqda. Faktorlarni yoqing va ularning muhimligini (vaznini) o'zgartirib ko'ring!
+                </p>
+
+                <div class="grid lg:grid-cols-12 gap-5 items-center flex-1">
+                    <!-- Inputs Control Panel (Left 6 cols) -->
+                    <div class="lg:col-span-6 space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <!-- Factor 1: Hungry -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-xl">😋</span>
+                                    <div>
+                                        <div class="font-bold text-sm text-slate-800">Qorningiz ochmi? (x₁)</div>
+                                        <div class="text-[11px] text-slate-500">Asosiy sabab!</div>
+                                    </div>
+                                </div>
+                                <button id="btn-x1" onclick="toggleInput('x1')" class="px-3.5 py-1.5 rounded-lg font-bold text-xs transition bg-emerald-500 text-white shadow">
+                                    HA (1)
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-[11px] font-semibold text-slate-500 w-24">Muhimlik (w₁):</span>
+                                <input type="range" id="w1" min="1" max="10" value="6" oninput="updateNeuron()" class="flex-1">
+                                <span id="w1-val" class="text-xs font-bold text-indigo-600 w-6 text-right">+6</span>
+                            </div>
+                        </div>
+
+                        <!-- Factor 2: Friends going -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-xl">👯‍♂️</span>
+                                    <div>
+                                        <div class="font-bold text-sm text-slate-800">Do'stlar ham boradimi? (x₂)</div>
+                                        <div class="text-[11px] text-slate-500">Ulfatlar bilan mazaliroq</div>
+                                    </div>
+                                </div>
+                                <button id="btn-x2" onclick="toggleInput('x2')" class="px-3.5 py-1.5 rounded-lg font-bold text-xs transition bg-emerald-500 text-white shadow">
+                                    HA (1)
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-[11px] font-semibold text-slate-500 w-24">Muhimlik (w₂):</span>
+                                <input type="range" id="w2" min="1" max="10" value="4" oninput="updateNeuron()" class="flex-1">
+                                <span id="w2-val" class="text-xs font-bold text-indigo-600 w-6 text-right">+4</span>
+                            </div>
+                        </div>
+
+                        <!-- Factor 3: Raining -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-xl">🌧️</span>
+                                    <div>
+                                        <div class="font-bold text-sm text-slate-800">Ko'chada yomg'irmi? (x₃)</div>
+                                        <div class="text-[11px] text-slate-500">Salbiy ta'sir (to'siq)</div>
+                                    </div>
+                                </div>
+                                <button id="btn-x3" onclick="toggleInput('x3')" class="px-3.5 py-1.5 rounded-lg font-bold text-xs transition bg-slate-200 text-slate-600">
+                                    YO'Q (0)
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-[11px] font-semibold text-slate-500 w-24">To'siq kuchi (w₃):</span>
+                                <input type="range" id="w3" min="-10" max="-1" value="-5" oninput="updateNeuron()" class="flex-1">
+                                <span id="w3-val" class="text-xs font-bold text-rose-600 w-6 text-right">-5</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Neuron Brain & Decision Output (Right 6 cols) -->
+                    <div class="lg:col-span-6 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-6 rounded-3xl shadow-xl">
+                        <div class="text-xs uppercase tracking-widest text-indigo-300 font-semibold mb-3">
+                            Neyron Hisob-Kitobi (Chegara = 7 ball)
+                        </div>
+
+                        <!-- Formula readout -->
+                        <div id="neuron-formula" class="font-mono text-xs sm:text-sm bg-white/10 px-4 py-2 rounded-xl mb-5 text-indigo-100 text-center">
+                            (1 × 6) + (1 × 4) + (0 × -5) = <span class="font-bold text-amber-300 text-base">10 ball</span>
+                        </div>
+
+                        <!-- Visual Neuron Circle -->
+                        <div id="neuron-circle" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-emerald-500 flex flex-col items-center justify-center shadow-2xl transition-all duration-300 neuron-active mb-4 border-4 border-white/30">
+                            <span id="neuron-emoji" class="text-4xl sm:text-5xl mb-1">🍛</span>
+                            <span id="neuron-score" class="font-display font-extrabold text-lg">10 / 7</span>
+                        </div>
+
+                        <!-- Decision Text -->
+                        <div id="neuron-decision" class="text-center">
+                            <h3 class="font-display font-bold text-xl sm:text-2xl text-emerald-300 mb-1">
+                                KETDIK, OSH YEYMIZ! 🎉
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-300">
+                                Yig'indi 7 balldan oshdi — neyron faollashdi (1)!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 5: LAYERS OF A NEURAL NETWORK ==================== -->
+            <section class="slide p-6 sm:p-10 overflow-y-auto slide-content" data-title="Qatlamlar">
+                <div class="flex items-center gap-2 text-purple-600 font-semibold text-xs sm:text-sm uppercase tracking-wider mb-2">
+                    <span class="px-2.5 py-0.5 bg-purple-50 rounded-md">05 • Tarmoq tuzilishi</span>
+                </div>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 mb-2">
+                    Neyron tarmoq qatlamlari: Mushuk yoki Kuchuk? 🐱🐶
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base mb-5">
+                    Bitta neyron oddiy qaror qabul qiladi. Lekin murakkab vazifalar (masalan, rasmni tanish) uchun neyronlar <strong>3 xil qatlamga</strong> birlashadi.
+                </p>
+
+                <!-- Interactive Layer Explorer -->
+                <div class="grid md:grid-cols-3 gap-4 mb-5">
+                    <!-- Input Layer -->
+                    <div onclick="highlightLayer(0)" id="layer-card-0" class="cursor-pointer p-5 rounded-2xl border-2 border-blue-500 bg-blue-50/70 transition-all hover:shadow-md">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">1-QATLAM</span>
+                            <span class="text-2xl">📸</span>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-blue-950 mb-1">Kirish qatlami (Input)</h3>
+                        <p class="text-xs sm:text-sm text-slate-700">
+                            Rasmni mayda piksellarga bo'lib qabul qiladi. Bu qatlam hali rasm nimaligini bilmaydi, faqat rang va yorug'likni ko'radi.
+                        </p>
+                    </div>
+
+                    <!-- Hidden Layer -->
+                    <div onclick="highlightLayer(1)" id="layer-card-1" class="cursor-pointer p-5 rounded-2xl border-2 border-slate-200 bg-white transition-all hover:shadow-md">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-xs font-bold">2-QATLAM</span>
+                            <span class="text-2xl">🔍</span>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-purple-950 mb-1">Yashirin qatlamlar (Hidden)</h3>
+                        <p class="text-xs sm:text-sm text-slate-700">
+                            Asosiy "sehr" shu yerda! Birinchi neyronlar chiziqlarni, keyingilari quloq, mo'ylov va burun shaklini aniqlaydi.
+                        </p>
+                    </div>
+
+                    <!-- Output Layer -->
+                    <div onclick="highlightLayer(2)" id="layer-card-2" class="cursor-pointer p-5 rounded-2xl border-2 border-slate-200 bg-white transition-all hover:shadow-md">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">3-QATLAM</span>
+                            <span class="text-2xl">🏆</span>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-emerald-950 mb-1">Chiqish qatlami (Output)</h3>
+                        <p class="text-xs sm:text-sm text-slate-700">
+                            Yakuniy xulosa chiqaradi: <strong>"96% ehtimol bilan bu MUSHUK, 4% KUCHUK!"</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Network Diagram -->
+                <div class="bg-slate-900 rounded-3xl p-4 sm:p-6 text-white flex flex-col sm:flex-row items-center justify-around gap-4 flex-1">
+                    <div class="text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-blue-500/20 border border-blue-400 flex items-center justify-center text-3xl mx-auto mb-2">🐱</div>
+                        <div class="text-xs font-bold text-blue-300">Kirish (Piksellar)</div>
+                    </div>
+
+                    <i data-lucide="arrow-right" class="w-6 h-6 text-slate-500 hidden sm:block"></i>
+
+                    <!-- Nodes representation -->
+                    <div class="flex items-center gap-6 sm:gap-10">
+                        <div class="flex flex-col gap-2.5">
+                            <span class="w-4 h-4 rounded-full bg-blue-400"></span>
+                            <span class="w-4 h-4 rounded-full bg-blue-400"></span>
+                            <span class="w-4 h-4 rounded-full bg-blue-400"></span>
+                            <span class="w-4 h-4 rounded-full bg-blue-400"></span>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <span class="w-5 h-5 rounded-full bg-purple-400 animate-pulse"></span>
+                            <span class="w-5 h-5 rounded-full bg-purple-400"></span>
+                            <span class="w-5 h-5 rounded-full bg-purple-400 animate-pulse"></span>
+                            <span class="w-5 h-5 rounded-full bg-purple-400"></span>
+                            <span class="w-5 h-5 rounded-full bg-purple-400"></span>
+                        </div>
+                        <div class="flex flex-col gap-4">
+                            <span class="w-6 h-6 rounded-full bg-emerald-400 ring-4 ring-emerald-400/30"></span>
+                            <span class="w-6 h-6 rounded-full bg-slate-600"></span>
+                        </div>
+                    </div>
+
+                    <i data-lucide="arrow-right" class="w-6 h-6 text-slate-500 hidden sm:block"></i>
+
+                    <!-- Result Bars -->
+                    <div class="w-full sm:w-56 space-y-2.5 bg-white/5 p-3.5 rounded-2xl border border-white/10">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-emerald-300">🐱 Mushuk</span>
+                                <span>96%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-400 rounded-full" style="width: 96%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-400">🐶 Kuchuk</span>
+                                <span>4%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-slate-400 rounded-full" style="width: 4%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 6: WEIGHTS AND BIASES ==================== -->
+            <section class="slide p-6 sm:p-10 overflow-y-auto slide-content" data-title="Vaznlar va Siljishlar">
+                <div class="flex items-center gap-2 text-pink-600 font-semibold text-xs sm:text-sm uppercase tracking-wider mb-2">
+                    <span class="px-2.5 py-0.5 bg-pink-50 rounded-md">06 • Ichki mexanizm</span>
+                </div>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 mb-2">
+                    Vaznlar (Weights) va Siljishlar (Bias)
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base mb-6">
+                    Neyron tarmoqning "bilimi" aynan mana shu ikki raqamda saqlanadi. Keling, ularni <strong>maktab imtihoni</strong> misolida tushunamiz!
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-6 flex-1">
+                    <!-- Weights Card -->
+                    <div class="bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-200 rounded-3xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl mb-4 shadow-md">
+                                ⚖️
+                            </div>
+                            <h3 class="font-display font-bold text-xl sm:text-2xl text-indigo-950 mb-2">
+                                Vazn (Weight) — Muhimlik darajasi
+                            </h3>
+                            <p class="text-sm text-slate-700 leading-relaxed mb-4">
+                                Hamma ma'lumot ham bir xil qiymatga ega emas. Masalan, <strong>IT universitetiga</strong> kirishda:
+                            </p>
+                            <div class="space-y-2.5 bg-white p-4 rounded-2xl border border-indigo-100">
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="font-medium text-slate-700">📐 Matematika bahosi</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs">Vazni: 0.7 (Juda muhim!)</span>
+                                </div>
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="font-medium text-slate-700">🇬🇧 Ingliz tili bahosi</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold text-xs">Vazni: 0.2 (O'rtacha)</span>
+                                </div>
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="font-medium text-slate-700">🎨 Rasm chizish bahosi</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">Vazni: 0.1 (Kam muhim)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-indigo-800 font-medium mt-4">
+                            💡 Katta vazn = qarorga kuchli ta'sir qiladi!
+                        </p>
+                    </div>
+
+                    <!-- Bias Card -->
+                    <div class="bg-gradient-to-br from-pink-50 to-amber-50 border border-pink-200 rounded-3xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-pink-600 text-white flex items-center justify-center text-2xl mb-4 shadow-md">
+                                🎚️
+                            </div>
+                            <h3 class="font-display font-bold text-xl sm:text-2xl text-pink-950 mb-2">
+                                Siljish (Bias) — Shaxsiy moyillik
+                            </h3>
+                            <p class="text-sm text-slate-700 leading-relaxed mb-4">
+                                Siljish — bu neyronning "kayfiyati" yoki boshlang'ich ustunligi. Hech qanday dalil bo'lmasa ham, u qaysi tomonga ko'proq og'ishini belgilaydi.
+                            </p>
+                            <div class="bg-white p-4 rounded-2xl border border-pink-100 space-y-3">
+                                <div class="flex items-start gap-3">
+                                    <span class="text-2xl">🍕</span>
+                                    <div class="text-xs sm:text-sm text-slate-700">
+                                        <strong>Misol:</strong> Siz pitsani juda yaxshi ko'rasiz. Do'stingiz <em>"Kechki ovqatga nima yeymiz?"</em> desa, hatto reklama ko'rmasangiz ham, miyangizdagi <strong>"Pitsa"</strong> neyronida ijobiy siljish (Bias +3) bor!
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-pink-800 font-medium mt-4">
+                            💡 Siljish neyron qanchalik oson yoki qiyin "yonishini" boshqaradi.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 7: HOW NEURAL NETWORKS LEARN ==================== -->
+            <section class="slide p-6 sm:p-10 overflow-y-auto slide-content" data-title="Qanday o'rganadi?">
+                <div class="flex items-center gap-2 text-amber-600 font-semibold text-xs sm:text-sm uppercase tracking-wider mb-2">
+                    <span class="px-2.5 py-0.5 bg-amber-50 rounded-md">07 • O'qitish jarayoni</span>
+                </div>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 mb-2">
+                    Neyron tarmoq qanday o'rganadi? 🚲
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base mb-6">
+                    Xuddi <strong>velosiped haydashni o'rganish</strong> kabi: avval yiqiladi, xatosini tushunadi, muvozanatni to'g'rilaydi va oxirida usta bo'lib ketadi!
+                </p>
+
+                <!-- 4 Step Learning Cycle -->
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 relative">
+                        <span class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-sm flex items-center justify-center mb-3">1</span>
+                        <div class="text-2xl mb-2">🎲</div>
+                        <h3 class="font-bold text-slate-900 mb-1">Taxmin qiladi</h3>
+                        <p class="text-xs text-slate-600">
+                            Boshida tarmoq hech narsani bilmaydi. Rasmga qarab tavakkaliga: <em>"Bu kuchuk!"</em> deydi.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-rose-50/70 border border-rose-200 relative">
+                        <span class="w-8 h-8 rounded-full bg-rose-600 text-white font-bold text-sm flex items-center justify-center mb-3">2</span>
+                        <div class="text-2xl mb-2">❌</div>
+                        <h3 class="font-bold text-rose-950 mb-1">Xatoni o'lchaydi</h3>
+                        <p class="text-xs text-slate-700">
+                            Ustoz (dastur) unga: <em>"Xato! Bu mushuk edi"</em> deydi. Xato darajasi (Loss) hisoblanadi.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200 relative">
+                        <span class="w-8 h-8 rounded-full bg-amber-600 text-white font-bold text-sm flex items-center justify-center mb-3">3</span>
+                        <div class="text-2xl mb-2">🔧</div>
+                        <h3 class="font-bold text-amber-950 mb-1">Vaznlarni tuzatadi</h3>
+                        <p class="text-xs text-slate-700">
+                            <strong>Backpropagation (Orqaga tarqalish):</strong> Xatoga sabab bo'lgan neyronlarning vaznini biroz o'zgartiradi.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 relative">
+                        <span class="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold text-sm flex items-center justify-center mb-3">4</span>
+                        <div class="text-2xl mb-2">🔄</div>
+                        <h3 class="font-bold text-emerald-950 mb-1">Ming marta takrorlaydi</h3>
+                        <p class="text-xs text-slate-700">
+                            Bu jarayon millionlab marta takrorlanadi va oxirida tarmoq 99% aniqlikda ishlay boshlaydi!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Analogy Banner -->
+                <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-5 text-white flex flex-col sm:flex-row items-center gap-4">
+                    <div class="text-4xl">🎯</div>
+                    <div>
+                        <h4 class="font-bold text-base sm:text-lg">Kamondan o'q otish o'xshatishi:</h4>
+                        <p class="text-xs sm:text-sm text-indigo-100">
+                            Birinchi o'q nishondan 2 metr chapga ketdi (1-qadam). Siz xatoni ko'rasiz (2-qadam), qo'lingizni biroz o'ngga burasiz (3-qadam) va yana otasiz (4-qadam). Oxirida o'q nishonning qoq markaziga tegadi!
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 8: REAL-WORLD FUN EXAMPLES ==================== -->
+            <section class="slide p-6 sm:p-10 overflow-y-auto slide-content" data-title="Hayotiy misollar">
+                <div class="flex items-center gap-2 text-indigo-600 font-semibold text-xs sm:text-sm uppercase tracking-wider mb-2">
+                    <span class="px-2.5 py-0.5 bg-indigo-50 rounded-md">08 • Kundalik hayotimizda</span>
+                </div>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 mb-2">
+                    Neyron tarmoqlar hozir qayerda ishlayapti? 🌍
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base mb-6">
+                    Siz har kuni smartfoningizni qo'lga olganingizda kamida 10 ta neyron tarmoqdan foydalanasiz!
+                </p>
+
+                <div class="grid sm:grid-cols-2 gap-4 flex-1">
+                    <!-- Example 1 -->
+                    <div class="p-5 rounded-2xl bg-red-50/60 border border-red-200 flex items-start gap-4 hover:shadow-md transition">
+                        <div class="w-12 h-12 rounded-2xl bg-red-600 text-white flex items-center justify-center shrink-0 text-2xl">
+                            ▶️
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base sm:text-lg mb-1">YouTube va TikTok tavsiyalari</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                Qaysi videoni oxirigacha ko'rganingizni tahlil qilib, keyingi safar aynan sizga yoqadigan videolarni chiqarib beradi.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Example 2 -->
+                    <div class="p-5 rounded-2xl bg-blue-50/60 border border-blue-200 flex items-start gap-4 hover:shadow-md transition">
+                        <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 text-2xl">
+                            📱
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base sm:text-lg mb-1">FaceID — Yuzni tanish</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                Telefon kamerasi yuzingizdagi 30,000 ta nuqtani o'lchaydi. Hatto ko'zoynak taqsangiz yoki soqol o'stirganingizda ham sizni taniydi!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Example 3 -->
+                    <div class="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200 flex items-start gap-4 hover:shadow-md transition">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 text-2xl">
+                            🗣️
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base sm:text-lg mb-1">Aqlli tarjimonlar va ChatGPT</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                So'zlarni shunchaki lug'atdan emas, balki gapning ma'nosiga qarab o'zbek tiliga tabiiy tarjima qiladi va savollarga javob beradi.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Example 4 -->
+                    <div class="p-5 rounded-2xl bg-amber-50/60 border border-amber-200 flex items-start gap-4 hover:shadow-md transition">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 text-2xl">
+                            🚗
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base sm:text-lg mb-1">Haydovchisiz avtomobillar (Tesla)</h3>
+                            <p class="text-xs sm:text-sm text-slate-600">
+                                Yo'ldagi chiziqlar, svetofor qizil chirog'i va piyodalarni soniyaning mingdan bir ulushida aniqlab, mashinani xavfsiz boshqaradi.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE 9: SUMMARY & INTERACTIVE QUIZ ==================== -->
+            <section class="slide p-6 sm:p-10 overflow-y-auto slide-content" data-title="Xulosa va Viktorina">
+                <div class="flex items-center gap-2 text-indigo-600 font-semibold text-xs sm:text-sm uppercase tracking-wider mb-2">
+                    <span class="px-2.5 py-0.5 bg-indigo-50 rounded-md">09 • Bilimingizni sinang!</span>
+                </div>
+                <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 mb-4">
+                    Xulosa va Qisqa Viktorina 🏆
+                </h2>
+
+                <div class="grid lg:grid-cols-12 gap-6 flex-1 items-start">
+                    <!-- Summary Takeaways (Left 5 cols) -->
+                    <div class="lg:col-span-5 bg-slate-900 text-white p-6 rounded-3xl space-y-4">
+                        <h3 class="font-display font-bold text-lg text-indigo-300 flex items-center gap-2">
+                            <i data-lucide="bookmark-check" class="w-5 h-5"></i> Asosiy xulosalar:
+                        </h3>
+                        <ul class="space-y-3 text-xs sm:text-sm text-slate-200">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-emerald-400 font-bold">✓</span>
+                                <span><strong>Neyron tarmoq</strong> — qoidalar yozib emas, misollar ko'rib o'rganadigan sun'iy miya.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-emerald-400 font-bold">✓</span>
+                                <span><strong>Vaznlar (Weights)</strong> har bir omilning qanchalik muhimligini belgilaydi.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-emerald-400 font-bold">✓</span>
+                                <span><strong>Qatlamlar</strong> (Kirish, Yashirin, Chiqish) oddiy ma'lumotdan murakkab xulosa chiqaradi.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-emerald-400 font-bold">✓</span>
+                                <span><strong>O'rganish</strong> — taxmin qilish, xatoni ko'rish va vaznlarni to'g'rilash siklidir.</span>
+                            </li>
+                        </ul>
+
+                        <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+                            <span class="text-xs text-slate-400">Taqdimot yoqdimi?</span>
+                            <button onclick="goToSlide(0)" class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 rounded-xl transition">
+                                Boshiga qaytish ↺
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Mini Quiz (Right 7 cols) -->
+                    <div class="lg:col-span-7 bg-indigo-50/70 border border-indigo-200 p-5 sm:p-6 rounded-3xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <span id="quiz-progress" class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-3 py-1 rounded-full">
+                                Savol 1 / 3
+                            </span>
+                            <span id="quiz-score-badge" class="text-xs font-bold text-slate-600">
+                                Ball: 0
+                            </span>
+                        </div>
+
+                        <div id="quiz-container">
+                            <h3 id="quiz-question" class="font-display font-bold text-lg sm:text-xl text-slate-900 mb-4">
+                                1. Neyron tarmoq mushukni tanishni qanday o'rganadi?
+                            </h3>
+
+                            <div id="quiz-options" class="space-y-2.5 mb-4">
+                                <!-- Options injected by JS -->
+                            </div>
+
+                            <div id="quiz-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-medium mb-4"></div>
+
+                            <div class="flex justify-end">
+                                <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+                                    <span>Keyingi savol</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Bottom Controls Bar -->
+    <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-4 pt-1 flex items-center justify-between z-30">
+        <button id="prev-btn" onclick="prevSlide()" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-white text-sm font-semibold border border-slate-700 transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>Oldingi</span>
+        </button>
+
+        <div class="text-center hidden sm:block">
+            <span id="current-slide-title" class="text-xs font-medium text-slate-400">1. Kirish</span>
+            <span class="text-slate-600 mx-2">•</span>
+            <span class="text-[11px] text-slate-500">Klaviatura strelkalaridan (← →) foydalaning</span>
+        </div>
+
+        <button id="next-btn" onclick="nextSlide()" class="flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:pointer-events-none text-white text-sm font-semibold shadow-lg shadow-indigo-600/30 transition">
+            <span>Keyingi</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+    </footer>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // ==================== PRESENTATION NAVIGATION LOGIC ====================
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+
+        const slideCounter = document.getElementById('slide-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const slideIndicators = document.getElementById('slide-indicators');
+        const currentSlideTitle = document.getElementById('current-slide-title');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        // Build top navigation dots
+        slides.forEach((slide, index) => {
+            const dot = document.createElement('button');
+            dot.className = `h-2 rounded-full transition-all duration-300 ${index === 0 ? 'w-6 bg-indigo-400' : 'w-2 bg-slate-600 hover:bg-slate-400'}`;
+            dot.title = `${index + 1}. ${slide.dataset.title}`;
+            dot.onclick = () => goToSlide(index);
+            slideIndicators.appendChild(dot);
+        });
+
+        function updatePresentation() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+
+            // Update counter & progress bar
+            slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            const progressPercent = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Update title & buttons
+            const titleText = slides[currentSlide].dataset.title || '';
+            currentSlideTitle.textContent = `${currentSlide + 1}. ${titleText}`;
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+
+            // Update dots
+            const dots = slideIndicators.children;
+            for (let i = 0; i < dots.length; i++) {
+                if (i === currentSlide) {
+                    dots[i].className = 'h-2 w-6 rounded-full bg-indigo-400 transition-all duration-300';
+                } else {
+                    dots[i].className = 'h-2 w-2 rounded-full bg-slate-600 hover:bg-slate-400 transition-all duration-300';
+                }
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updatePresentation();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updatePresentation();
+            }
+        }
+
+        function goToSlide(index) {
+            if (index >= 0 && index < totalSlides) {
+                currentSlide = index;
+                updatePresentation();
+            }
+        }
+
+        // Keyboard navigation (ArrowLeft, ArrowRight, Space)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                prevSlide();
+            }
+        });
+
+        // Touch swipe support for mobile/tablet
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const wrapper = document.getElementById('slides-wrapper');
+
+        wrapper.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        wrapper.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 60) {
+                if (diff > 0) nextSlide();
+                else prevSlide();
+            }
+        }, { passive: true });
+
+        // Fullscreen toggle
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // ==================== SLIDE 4: INTERACTIVE NEURON SIMULATOR ====================
+        const neuronState = { x1: 1, x2: 1, x3: 0 };
+
+        function toggleInput(key) {
+            neuronState[key] = neuronState[key] === 1 ? 0 : 1;
+            const btn = document.getElementById(`btn-${key}`);
+            if (neuronState[key] === 1) {
+                btn.textContent = 'HA (1)';
+                btn.className = key === 'x3'
+                    ? 'px-3.5 py-1.5 rounded-lg font-bold text-xs transition bg-rose-500 text-white shadow'
+                    : 'px-3.5 py-1.5 rounded-lg font-bold text-xs transition bg-emerald-500 text-white shadow';
+            } else {
+                btn.textContent = "YO'Q (0)";
+                btn.className = 'px-3.5 py-1.5 rounded-lg font-bold text-xs transition bg-slate-200 text-slate-600';
+            }
+            updateNeuron();
+        }
+
+        function updateNeuron() {
+            const w1 = parseInt(document.getElementById('w1').value);
+            const w2 = parseInt(document.getElementById('w2').value);
+            const w3 = parseInt(document.getElementById('w3').value);
+
+            document.getElementById('w1-val').textContent = `+${w1}`;
+            document.getElementById('w2-val').textContent = `+${w2}`;
+            document.getElementById('w3-val').textContent = `${w3}`;
+
+            const total = (neuronState.x1 * w1) + (neuronState.x2 * w2) + (neuronState.x3 * w3);
+            const threshold = 7;
+            const fires = total >= threshold;
+
+            document.getElementById('neuron-formula').innerHTML =
+                `(${neuronState.x1} × ${w1}) + (${neuronState.x2} × ${w2}) + (${neuronState.x3} × ${w3}) = <span class="font-bold text-amber-300 text-base">${total} ball</span>`;
+
+            const circle = document.getElementById('neuron-circle');
+            const emoji = document.getElementById('neuron-emoji');
+            const score = document.getElementById('neuron-score');
+            const decision = document.getElementById('neuron-decision');
+
+            score.textContent = `${total} / ${threshold}`;
+
+            if (fires) {
+                circle.className = 'w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-emerald-500 flex flex-col items-center justify-center shadow-2xl transition-all duration-300 neuron-active mb-4 border-4 border-white/40';
+                emoji.textContent = '🍛';
+                decision.innerHTML = `
+                    <h3 class="font-display font-bold text-xl sm:text-2xl text-emerald-300 mb-1">KETDIK, OSH YEYMIZ! 🎉</h3>
+                    <p class="text-xs sm:text-sm text-slate-300">Yig'indi ${threshold} ballga yetdi — neyron faollashdi (1)!</p>
+                `;
+            } else {
+                circle.className = 'w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-700 flex flex-col items-center justify-center shadow-inner transition-all duration-300 mb-4 border-4 border-slate-600';
+                emoji.textContent = '🏠';
+                decision.innerHTML = `
+                    <h3 class="font-display font-bold text-xl sm:text-2xl text-rose-300 mb-1">UYDA QOLAMIZ 😴</h3>
+                    <p class="text-xs sm:text-sm text-slate-300">Ball yetarli emas (${total} < ${threshold}) — neyron o'chiq (0).</p>
+                `;
+            }
+        }
+
+        // ==================== SLIDE 5: HIGHLIGHT LAYER CARDS ====================
+        function highlightLayer(idx) {
+            const colors = ['border-blue-500 bg-blue-50/70', 'border-purple-500 bg-purple-50/70', 'border-emerald-500 bg-emerald-50/70'];
+            for (let i = 0; i < 3; i++) {
+                const card = document.getElementById(`layer-card-${i}`);
+                if (i === idx) {
+                    card.className = `cursor-pointer p-5 rounded-2xl border-2 ${colors[i]} transition-all shadow-md scale-[1.02]`;
+                } else {
+                    card.className = 'cursor-pointer p-5 rounded-2xl border-2 border-slate-200 bg-white transition-all hover:shadow-md';
+                }
+            }
+        }
+
+        // ==================== SLIDE 9: INTERACTIVE QUIZ ====================
+        const quizData = [
+            {
+                q: "1. Neyron tarmoq mushukni tanishni qanday o'rganadi?",
+                options: [
+                    "Dasturchi unga mushukning barcha o'lchamlarini yozib beradi",
+                    "Minglab mushuk rasmlarini ko'rib, xatolarini tuzatish orqali o'zi o'rganadi",
+                    "Internetdan Wikipedia maqolasini o'qib oladi"
+                ],
+                correct: 1,
+                explanation: "To'g'ri! Neyron tarmoqlar tayyor qoidalar asosida emas, balki ko'plab misollarni ko'rib, tajriba orqali o'rganadi."
+            },
+            {
+                q: "2. Sun'iy neyrondagi 'Vazn' (Weight) nimani anglatadi?",
+                options: [
+                    "Kompyuter protsessorining og'irligini",
+                    "Kiruvchi ma'lumotning qaror qabul qilishdagi muhimlik darajasini",
+                    "Internet tezligini"
+                ],
+                correct: 1,
+                explanation: "Ajoyib! Vazn qanchalik katta bo'lsa, o'sha omil yakuniy qarorga shunchalik kuchli ta'sir qiladi."
+            },
+            {
+                q: "3. Tarmoq o'z xatosini ko'rib, vaznlarni orqaga qarab tuzatishi nima deyiladi?",
+                options: [
+                    "Backpropagation (Orqaga tarqalish)",
+                    "Photoshop",
+                    "Restart (Qayta yuklash)"
+                ],
+                correct: 0,
+                explanation: "Barakalla! Backpropagation algoritmi tufayli neyron tarmoqlar xatolaridan saboq olib aqlliroq bo'ladi."
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        function renderQuiz() {
+            const item = quizData[currentQuizIdx];
+            quizAnswered = false;
+            document.getElementById('quiz-progress').textContent = `Savol ${currentQuizIdx + 1} / ${quizData.length}`;
+            document.getElementById('quiz-score-badge').textContent = `Ball: ${quizScore}`;
+            document.getElementById('quiz-question').textContent = item.q;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optionsDiv = document.getElementById('quiz-options');
+            optionsDiv.innerHTML = '';
+
+            item.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-xs sm:text-sm font-medium text-slate-800 transition flex items-center gap-3';
+                btn.innerHTML = `<span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span><span>${optText}</span>`;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIdx, clickedBtn) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const item = quizData[currentQuizIdx];
+            const optionsDiv = document.getElementById('quiz-options');
+            const buttons = optionsDiv.querySelectorAll('button');
+            const feedback = document.getElementById('quiz-feedback');
+
+            buttons.forEach((b, i) => {
+                b.disabled = true;
+                if (i === item.correct) {
+                    b.className = 'w-full text-left p-3.5 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-3';
+                } else if (i === selectedIdx && i !== item.correct) {
+                    b.className = 'w-full text-left p-3.5 rounded-xl bg-rose-100 border-2 border-rose-400 text-xs sm:text-sm font-medium text-rose-950 flex items-center gap-3';
+                }
+            });
+
+            if (selectedIdx === item.correct) {
+                quizScore++;
+                document.getElementById('quiz-score-badge').textContent = `Ball: ${quizScore}`;
+                feedback.className = 'p-3.5 rounded-xl text-xs sm:text-sm font-medium mb-4 bg-emerald-50 border border-emerald-200 text-emerald-900';
+                feedback.textContent = `✅ ${item.explanation}`;
+            } else {
+                feedback.className = 'p-3.5 rounded-xl text-xs sm:text-sm font-medium mb-4 bg-rose-50 border border-rose-200 text-rose-900';
+                feedback.textContent = `❌ Noto'g'ri. ${item.explanation}`;
+            }
+
+            feedback.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            if (currentQuizIdx === quizData.length - 1) {
+                nextBtn.innerHTML = '<span>Natijani ko\'rish</span> 🎉';
+            } else {
+                nextBtn.innerHTML = '<span>Keyingi savol</span> →';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuizIdx < quizData.length - 1) {
+                currentQuizIdx++;
+                renderQuiz();
+            } else {
+                // Show final quiz result
+                const container = document.getElementById('quiz-container');
+                container.innerHTML = `
+                    <div class="text-center py-6">
+                        <div class="text-5xl mb-3">${quizScore === 3 ? '🏆' : quizScore === 2 ? '👏' : '💪'}</div>
+                        <h3 class="font-display font-bold text-2xl text-slate-900 mb-2">
+                            Siz ${quizData.length} tadan ${quizScore} ta to'g'ri topdingiz!
+                        </h3>
+                        <p class="text-sm text-slate-600 mb-5">
+                            ${quizScore === 3 ? "Ajoyib natija! Siz neyron tarmoqlar asoslarini zo'r tushundingiz!" : "Yaxshi harakat! Slaydlarni yana bir bor ko'rib chiqib, 100% natijaga erishishingiz mumkin."}
+                        </p>
+                        <button onclick="restartQuiz()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                            Qaytadan o'ynash ↺
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function restartQuiz() {
+            currentQuizIdx = 0;
+            quizScore = 0;
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = `
+                <h3 id="quiz-question" class="font-display font-bold text-lg sm:text-xl text-slate-900 mb-4"></h3>
+                <div id="quiz-options" class="space-y-2.5 mb-4"></div>
+                <div id="quiz-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-medium mb-4"></div>
+                <div class="flex justify-end">
+                    <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition"></button>
+                </div>
+            `;
+            renderQuiz();
+        }
+
+        // Initialize Quiz and Neuron on load
+        renderQuiz();
+        updateNeuron();
+    </script>
+</body>
+</html>

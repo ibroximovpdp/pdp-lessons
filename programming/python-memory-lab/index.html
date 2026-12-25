@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Memory Lab — Interaktiv dars</title>
+<style>
+:root{--ink:#172033;--muted:#64748b;--line:#e7ebf2;--bg:#f7f9fc;--blue:#3867f5;--blue2:#eaf0ff;--green:#11966b;--red:#d94b5b;--yellow:#f3b63f;--shadow:0 12px 35px rgba(26,42,75,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}.side{background:#fff;border-right:1px solid var(--line);padding:24px 16px;position:sticky;top:0;height:100vh;overflow:auto}.brand{display:flex;gap:11px;align-items:center;padding:4px 10px 23px}.logo{width:39px;height:39px;border-radius:12px;background:linear-gradient(135deg,#4778ff,#7556e9);color:white;display:grid;place-items:center;font-weight:900;font-size:19px}.brand b{display:block;font-size:15px}.brand small{color:var(--muted)}.progressbox{padding:14px;background:#f7f9ff;border:1px solid #e9edfb;border-radius:14px;margin:0 4px 22px}.progressline{height:7px;border-radius:9px;background:#e4e9f4;overflow:hidden;margin:9px 0 4px}.progressline span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4778ff,#17b98a);transition:.35s}.navlabel{font-size:10px;color:#9aa4b5;font-weight:800;letter-spacing:1.3px;padding:0 11px;margin:18px 0 8px}.nav a{display:flex;gap:11px;align-items:center;padding:9px 11px;border-radius:10px;color:#536078;font-size:13px;margin:2px 0}.nav a:hover,.nav a.active{background:#edf2ff;color:#315ce0;font-weight:700}.num{width:22px;height:22px;border-radius:7px;background:#f0f2f7;display:grid;place-items:center;font-size:11px}.nav a.active .num{background:#dbe5ff;color:#315ce0}.main{min-width:0}.top{height:66px;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw;position:sticky;top:0;z-index:5}.crumb{font-size:13px;color:var(--muted)}.topright{display:flex;gap:9px;align-items:center}.pill{border:1px solid var(--line);background:white;border-radius:99px;padding:7px 12px;font-size:12px;color:#566176}.wrap{max-width:1050px;margin:0 auto;padding:42px 5vw 90px}.hero{background:linear-gradient(120deg,#fff 0%,#f1f5ff 65%,#f5f2ff 100%);border:1px solid #e6ebf7;border-radius:25px;padding:40px;position:relative;overflow:hidden;box-shadow:var(--shadow)}.hero:after{content:"Py";position:absolute;right:35px;top:10px;font-weight:900;font-size:150px;color:rgba(66,105,240,.06);transform:rotate(-10deg)}.eyebrow{color:var(--blue);font-size:11px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase}.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-1.8px;margin:13px 0}.hero p{color:#5e6b82;max-width:650px;font-size:16px}.heroactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.btn{border:0;border-radius:11px;padding:11px 17px;font-weight:750;font-size:13px;background:var(--blue);color:white;box-shadow:0 5px 14px #3867f533}.btn.secondary{background:white;color:#34415a;border:1px solid var(--line);box-shadow:none}.btn.green{background:var(--green)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:18px 0 34px}.stat,.card{background:white;border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:0 4px 16px rgba(30,45,75,.025)}.stat b{font-size:23px;display:block}.stat span{font-size:12px;color:var(--muted)}.section{margin:42px 0;scroll-margin-top:90px}.sectionhead{display:flex;align-items:flex-start;gap:13px;margin-bottom:17px}.chapter{width:39px;height:39px;border-radius:12px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-weight:900;flex-shrink:0}.section h2{font-size:27px;letter-spacing:-.7px;margin:0 0 3px}.sub{color:var(--muted);font-size:13px}.card{padding:23px;margin:13px 0}.card h3{margin:0 0 8px;font-size:17px}.card p{margin:8px 0;color:#536078}.callout{border-left:3px solid var(--blue);background:#f1f5ff;padding:13px 16px;border-radius:0 11px 11px 0;margin:16px 0;color:#34466d}.warn{border-left-color:var(--yellow);background:#fff9e9}.good{border-left-color:var(--green);background:#edfbf5}.code{background:#111827;color:#e5eaf4;border-radius:13px;padding:17px 18px;margin:13px 0;overflow:auto;position:relative;font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre}.code .copy{position:absolute;right:9px;top:8px;background:#303a4d;border:0;color:#dce5f5;padding:5px 9px;border-radius:7px;font-size:11px}.out{background:#f5f7fa;border:1px dashed #d9dfeb;padding:12px 15px;border-radius:10px;font:13px/1.6 ui-monospace,monospace;color:#334155;margin-top:-5px}.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:99px;background:#eef2ff;color:#425ed0;font-weight:800}.diagram{display:flex;align-items:center;justify-content:center;gap:13px;flex-wrap:wrap;background:#f8faff;border:1px solid #e6ebf5;border-radius:15px;padding:22px;margin:15px 0}.node{padding:13px 17px;border-radius:12px;background:white;border:1px solid #dce4f4;text-align:center;min-width:110px;box-shadow:0 4px 12px #17203308}.node strong{display:block}.node small{color:var(--muted)}.arrow{color:#8190aa;font-size:22px}.object{background:#eaf0ff;border:1px solid #b9caff;color:#244dc4;border-radius:12px;padding:15px 25px;text-align:center;font-weight:800}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}.table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}.table th,.table td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}.table th{color:#65718a;background:#f8faff}.interactive{border:1px solid #dfe6f5;background:linear-gradient(135deg,#fff,#f8faff);border-radius:17px;padding:20px;margin:17px 0}.interactive h3{margin:0 0 5px}.muted{color:var(--muted);font-size:13px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.result{background:#eefaf5;color:#176b50;padding:11px 13px;border-radius:10px;margin-top:10px;font-size:13px;min-height:42px}.badresult{background:#fff0f1;color:#a83342}.quizopt{display:block;width:100%;text-align:left;background:white;border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:7px 0;color:#34415a}.quizopt:hover{border-color:#8ca7ff;background:#f6f8ff}.quizopt.selected{border-color:var(--blue);background:#edf2ff}.quizopt.correct{border-color:#27a77a;background:#effbf6}.quizopt.wrong{border-color:#df6471;background:#fff2f3}.qmeta{font-size:11px;color:#7b879b;font-weight:800;text-transform:uppercase;letter-spacing:1px}.quizfeedback{margin-top:10px;font-size:13px;color:#566176}.footer{text-align:center;color:#98a2b3;font-size:12px;padding:30px}.hide{display:none!important}.badge{background:#edf9f4;color:#16815d;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:800}
+@media(max-width:850px){.app{grid-template-columns:1fr}.side{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px}.brand{padding:4px 8px 10px}.progressbox{display:none}.nav{display:flex;overflow:auto;gap:4px}.navlabel{display:none}.nav a{white-space:nowrap;padding:7px}.nav a .num{display:none}.top{top:0}.wrap{padding:25px 18px 60px}.hero{padding:26px}.hero:after{font-size:90px;right:10px}.stats{gap:8px}.stat{padding:12px}.twocol{grid-template-columns:1fr}}
+@media(max-width:480px){.stats{grid-template-columns:1fr}.top{padding:0 16px}.crumb{font-size:11px}.pill{font-size:10px}.hero h1{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+ <div class="brand"><div class="logo">Py</div><div><b>Python Memory Lab</b><small>O‘rgan • Sinab ko‘r • Tushun</small></div></div>
+ <div class="progressbox"><div style="display:flex;justify-content:space-between;font-size:12px"><b>O‘rganish progressi</b><span id="pct">0%</span></div><div class="progressline"><span id="bar"></span></div><small class="muted" id="done">0 / 12 bo‘lim tugadi</small></div>
+ <div class="navlabel">DARSLAR</div>
+ <nav class="nav" id="nav">
+  <a class="active" href="#start"><span class="num">⌂</span>Kirish</a>
+  <a href="#l1"><span class="num">1</span>Names & Objects</a><a href="#l2"><span class="num">2</span>Aliasing</a>
+  <a href="#l3"><span class="num">3</span>Mutable / Immutable</a><a href="#l4"><span class="num">4</span>Reference Counting</a>
+  <a href="#l5"><span class="num">5</span>2 ta mashhur bug</a><a href="#l6"><span class="num">6</span>Shallow / Deep Copy</a>
+  <a href="#l7"><span class="num">7</span>Memory cost & slots</a><a href="#l8"><span class="num">8</span>Data structures</a>
+  <a href="#l9"><span class="num">9</span>Circular references</a><a href="#l10"><span class="num">10</span>Garbage Collector</a>
+  <a href="#l11"><span class="num">11</span>Memory leak tools</a><a href="#games"><span class="num">★</span>Mini games</a><a href="#finalquiz"><span class="num">✓</span>Final test</a>
+ </nav>
+</aside>
+<main class="main">
+<header class="top"><div class="crumb">Learning path / <b>Python Memory Model</b></div><div class="topright"><span class="pill">Beginner → Intermediate</span><span class="pill">🇺🇿 Uzbek</span></div></header>
+<div class="wrap">
+<section class="hero" id="start">
+ <div class="eyebrow">INTERAKTIV PYTHON KURSI · 10 QATLAM</div>
+ <h1>Python xotirasi<br><span style="color:#3867f5">qanday ishlaydi?</span></h1>
+ <p>O‘zgaruvchi, obyekt, reference, copy, Garbage Collector va xotira samaradorligini noldan tushun. Har bir bo‘limda nazariya, kod, vizual misol va kichik mashq bor.</p>
+ <div class="heroactions"><button class="btn" onclick="document.querySelector('#l1').scrollIntoView()">Darsni boshlash →</button><button class="btn secondary" onclick="document.querySelector('#games').scrollIntoView()">Mini game o‘ynash</button></div>
+</section>
+<div class="stats"><div class="stat"><b>10</b><span>Asosiy mavzu</span></div><div class="stat"><b>6+</b><span>Interaktiv mashq</span></div><div class="stat"><b>1</b><span>Yakuniy test</span></div></div>
+
+<section class="section" id="l1" data-progress>
+ <div class="sectionhead"><div class="chapter">01</div><div><h2>Names are labels, not boxes</h2><div class="sub">O‘zgaruvchi — obyektga berilgan nom</div></div></div>
+ <div class="card"><h3>Asosiy tushuncha</h3><p>Python’da <b>variable</b> ichida qiymat solingan quti deb tasavvur qilish unchalik to‘g‘ri emas. Python avval obyektni yaratadi, keyin nomni shu obyektga bog‘laydi. Demak, <code>a</code> — obyektning o‘zi emas, unga murojaat qiluvchi nom.</p>
+ <div class="diagram"><div class="node"><strong>a</strong><small>name / label</small></div><div class="arrow">→</div><div class="object">5<br><small>integer object</small></div></div>
+ <div class="code">a = 5
+print(a)
+print(id(a)) <button class="copy" onclick="copyCode(this)">Copy</button></div>
+ <div class="out">5<br>id qiymati — obyekt identifikatori (har qurilmada boshqacha bo‘lishi mumkin).</div>
+ <div class="callout"><b>Yodda tut:</b> nom obyektni “ichiga olmaydi”; nom obyektga reference beradi.</div></div>
+ <div class="card"><h3><code>==</code> va <code>is</code> farqi</h3><p><code>==</code> qiymatlar tengligini, <code>is</code> esa aynan bitta obyekt ekanini tekshiradi.</p>
+ <div class="code">x = [1, 2, 3]
+y = [1, 2, 3]
+
+print(x == y)  # True
+print(x is y)  # False <button class="copy" onclick="copyCode(this)">Copy</button></div><div class="out">True<br>False</div>
+ <p>Ikki list ichidagi qiymatlar bir xil, lekin ular ikkita alohida list obyektidir.</p></div>
+ <div class="interactive"><h3>Sinab ko‘r: equality yoki identity?</h3><p class="muted">Quyidagi ikkita list uchun qaysi javob to‘g‘ri?</p><div class="code">a = [4, 5]
+b = [4, 5]</div><button class="quizopt" onclick="instant(this,false,'a == b True, lekin a is b False. Ular alohida listlar.')">a == b False, a is b True</button><button class="quizopt" onclick="instant(this,true,'To‘g‘ri! Contents teng, identity boshqa.')">a == b True, a is b False</button><div class="quizfeedback"></div></div>
+</section>
+
+<section class="section" id="l2" data-progress>
+ <div class="sectionhead"><div class="chapter">02</div><div><h2>Two labels, one object</h2><div class="sub">Aliasing — bir obyektga bir nechta nom bog‘lanishi</div></div></div>
+ <div class="card"><p><code>b = a</code> yozilganda Python listni ko‘chirib bermaydi. <code>a</code> va <code>b</code> bitta listga qaraydi. Shu sababli bittasi orqali listni o‘zgartirsang, ikkinchisida ham o‘zgarish ko‘rinadi.</p>
+ <div class="diagram"><div class="node"><strong>a</strong></div><div class="node"><strong>b</strong></div><div class="arrow">↘ ↙</div><div class="object">[1, 2, 3]<br><small>bitta list object</small></div></div>
+ <div class="code">a = [1, 2]
+b = a          # copy emas!
+b.append(3)
+
+print(a)       # [1, 2, 3]
+print(b)       # [1, 2, 3]
+print(a is b)  # True <button class="copy" onclick="copyCode(this)">Copy</button></div>
+ <div class="callout warn"><b>Ko‘p uchraydigan xato:</b> “Men faqat b ni o‘zgartirdim, nega a ham o‘zgardi?” Javob: ikkalasi ham bir obyektga qaragan.</div>
+ <h3>Alohida nusxa kerak bo‘lsa</h3><div class="code">a = [1, 2]
+b = a.copy()
+b.append(3)
+
+print(a)  # [1, 2]
+print(b)  # [1, 2, 3] <button class="copy" onclick="copyCode(this)">Copy</button></div>
+ </div>
+ <div class="interactive"><h3>Reference laboratoriyasi</h3><p class="muted">Tugmalarni bosib, bitta obyektga ikkita nom bog‘langanini ko‘r.</p><div class="controls"><button class="btn" onclick="aliasAdd()">b = a</button><button class="btn secondary" onclick="aliasMutate()">b.append(3)</button><button class="btn secondary" onclick="aliasReset()">Reset</button></div><div class="diagram" id="aliasview"><div class="node">a</div><div class="arrow">→</div><div class="object" id="aliasobj">[1, 2]</div></div><div class="result" id="aliasresult">Hozircha faqat a nomi bor.</div></div>
+</section>
+
+<section class="section" id="l3" data-progress>
+ <div class="sectionhead"><div class="chapter">03</div><div><h2>Mutable vs Immutable</h2><div class="sub">O‘zgartiriladigan va o‘zgarmaydigan obyektlar</div></div></div>
+ <div class="twocol"><div class="card"><span class="tag">MUTABLE</span><h3>O‘sha obyektni o‘zgartirish mumkin</h3><p>Masalan: <code>list</code>, <code>dict</code>, <code>set</code>. Ichidagi elementlarni o‘zgartirish mumkin.</p><div class="code">items = [1, 2]
+items.append(3)
+# [1, 2, 3]</div></div><div class="card"><span class="tag" style="background:#fff5e3;color:#a36a08">IMMUTABLE</span><h3>Obyekt o‘zgarmaydi</h3><p>Masalan: <code>int</code>, <code>float</code>, <code>str</code>, <code>tuple</code>. “O‘zgartirish” yangi obyekt hosil qiladi.</p><div class="code">name = "Ali"
+name += "bek"
+# yangi string</div></div></div>
+ <div class="card"><h3>Nega <code>+=</code> ba’zan boshqacha ishlaydi?</h3><div class="code">l1 = [1]
+l2 = l1
+l2 += [2]
+print(l1, l2, l1 is l2)
+
+t1 = (1,)
+t2 = t1
+t2 += (2,)
+print(t1, t2, t1 is t2) <button class="copy" onclick="copyCode(this)">Copy</button></div><div class="out">[1, 2] [1, 2] True<br>(1,) (1, 2) False</div><p>List mutable bo‘lgani uchun joyida o‘zgardi. Tuple immutable — yangi tuple yaratildi va faqat <code>t2</code> yangi obyektga bog‘landi.</p></div>
+ <div class="interactive"><h3>Tezkor tasniflash o‘yini</h3><p class="muted">Har bir tur qaysi guruhga kiradi?</p><div id="mutgame"><div style="font-size:22px;font-weight:850;margin:12px 0" id="mutitem">list</div><button class="btn" onclick="mutAnswer(true)">Mutable</button> <button class="btn secondary" onclick="mutAnswer(false)">Immutable</button><div class="quizfeedback" id="mutfeedback"></div><small class="muted" id="mutscore">0 / 0</small></div></div>
+</section>
+
+<section class="section" id="l4" data-progress>
+ <div class="sectionhead"><div class="chapter">04</div><div><h2>Reference Counting</h2><div class="sub">Obyektga nechta reference borligini hisoblash</div></div></div>
+ <div class="card"><p>CPython har bir obyekt uchun reference count yuritadi. Yangi reference paydo bo‘lsa hisob ortadi, reference yo‘qolsa kamayadi. Hisob 0 ga tushganda obyekt odatda darhol bo‘shatiladi.</p>
+ <div class="code">class Noisy:
+    def __del__(self):
+        print("freed")
+
+obj = Noisy()      # 1 reference
+alias = obj        # 2 references
+del alias          # 1 reference
+del obj            # 0 reference
+print("last line") <button class="copy" onclick="copyCode(this)">Copy</button></div><div class="out">freed<br>last line</div>
+ <div class="callout"><b>__del__()</b> — obyekt finalizatsiya qilinayotganda chaqirilishi mumkin bo‘lgan maxsus metod. U xotira boshqarishning o‘zi emas, kuzatish uchun misol.</div>
+ <p><code>sys.getrefcount(x)</code> chaqiruvning o‘zi ham vaqtinchalik reference oladi. Shuning uchun ko‘rsatilgan songa odatda +1 qo‘shilgan bo‘ladi. CPython 3.12+ da ayrim obyektlar immortal bo‘lishi mumkin; <code>None</code> yoki kichik integerlar bilan reference count tajribasi chalg‘itadi.</p></div>
+ <div class="interactive"><h3>Reference counter simulyatori</h3><p class="muted">Reference qo‘sh va olib tashla. Nolga yetganda obyekt bo‘shatiladi.</p><div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div class="object" style="min-width:140px"><div style="font-size:12px">OBJECT</div><div style="font-size:34px" id="refnum">1</div><small>reference count</small></div><div><div class="controls"><button class="btn" onclick="refChange(1)">+ Add reference</button><button class="btn secondary" onclick="refChange(-1)">− Delete reference</button><button class="btn secondary" onclick="refReset()">Reset</button></div><div class="muted" id="refstate">Obyekt tirik.</div></div></div></div>
+</section>
+
+<section class="section" id="l5" data-progress>
+ <div class="sectionhead"><div class="chapter">05</div><div><h2>Ikki mashhur Python bug</h2><div class="sub">Mutable default argument va class attribute</div></div></div>
+ <div class="card"><h3>Bug 1 — default argument ichidagi list</h3><p>Function default qiymatlari <b>def bajarilgan paytda bir marta</b> yaratiladi. Demak, default list barcha chaqiruvlar orasida saqlanib qoladi.</p>
+ <div class="code">def add(item, basket=[]):
+    basket.append(item)
+    return basket
+
+print(add("apple"))
+print(add("bread"))
+print(add("milk")) <button class="copy" onclick="copyCode(this)">Copy</button></div><div class="out">['apple']<br>['apple', 'bread']<br>['apple', 'bread', 'milk']</div>
+ <div class="callout good"><b>To‘g‘ri usul — None ishlatish:</b><div class="code">def add(item, basket=None):
+    if basket is None:
+        basket = []
+    basket.append(item)
+    return basket</div></div></div>
+ <div class="card"><h3>Bug 2 — class ichida umumiy list</h3><p>Class body ichida yozilgan <code>items = []</code> class attribute hisoblanadi. Instance o‘zida atribut topmasa, class'dan qidiradi. Natijada hamma order bitta listdan foydalanishi mumkin.</p>
+ <div class="code"># XATO
+class Order:
+    items = []
+    def add(self, item):
+        self.items.append(item)
+
+# TO‘G‘RI
+class Order:
+    def __init__(self):
+        self.items = []
+    def add(self, item):
+        self.items.append(item) <button class="copy" onclick="copyCode(this)">Copy</button></div>
+ <div class="callout"><b>OOP qoidasi:</b> har bir obyektga alohida list/dict/set kerak bo‘lsa, uni <code>__init__()</code> ichida yarating.</div></div>
+</section>
+
+<section class="section" id="l6" data-progress>
+ <div class="sectionhead"><div class="chapter">06</div><div><h2>Shallow Copy vs Deep Copy</h2><div class="sub">Nusxa olishning ikki darajasi</div></div></div>
+ <div class="card"><p><b>Shallow copy</b> yangi tashqi container yaratadi, lekin ichidagi nested obyektlarga eski reference'larni qoldiradi. <b>Deep copy</b> esa ichki obyektlarni ham rekursiv tarzda nusxalaydi.</p>
+ <div class="twocol"><div><span class="tag">SHALLOW</span><div class="diagram"><div class="node">Original dict</div><div class="node">Copy dict</div><div class="arrow">↘ ↙</div><div class="object">Bitta nested list</div></div><p class="muted">Tashqi dictionary boshqa, ichki list umumiy.</p></div><div><span class="tag">DEEP</span><div class="diagram"><div class="node">Original dict</div><div class="object">Original list</div><div class="node">Deep copy dict</div><div class="object">Yangi list</div></div><p class="muted">Nested list ham alohida yaratiladi.</p></div></div>
+ <div class="code">import copy
+t = {"orders": [["plov", 25000]]}
+shallow = copy.copy(t)
+deep = copy.deepcopy(t)
+
+shallow["orders"][0][1] = 999999
+print(t["orders"][0])    # ['plov', 999999]
+print(deep["orders"][0]) # ['plov', 25000] <button class="copy" onclick="copyCode(this)">Copy</button></div>
+ <div class="callout warn">Deepcopy har doim “eng yaxshi” yechim emas: u butun obyektlar daraxtini ko‘chirishi mumkin, bu esa vaqt va xotira talab qiladi. Keraksiz copy o‘rniga data tuzilmasini o‘ylab loyihala.</div></div>
+ <div class="interactive"><h3>Copy tajribasi</h3><p class="muted">Quyidagi nested listga shallow copy orqali o‘zgartirish kirit.</p><div class="controls"><button class="btn" onclick="copyExperiment()">Nested qiymatni 99 qil</button><button class="btn secondary" onclick="copyReset()">Reset</button></div><div class="twocol"><div class="node">Original<br><b id="copyorig">[10]</b></div><div class="node">Shallow copy<br><b id="copyshallow">[10]</b></div></div><div class="result" id="copymsg">Hali o‘zgartirish kiritilmadi.</div></div>
+</section>
+
+<section class="section" id="l7" data-progress>
+ <div class="sectionhead"><div class="chapter">07</div><div><h2>Object cost & memory</h2><div class="sub">Python obyektlari xotirada qancha joy oladi?</div></div></div>
+ <div class="card"><p>Python'dagi integer oddiy C integeri kabi faqat 4 yoki 8 bayt emas. U type, reference count va son raqamlarini ifodalovchi ma’lumotlari bo‘lgan obyekt. Shu sababli ko‘p kichik qiymatlar ham sezilarli xotira olishi mumkin.</p>
+ <table class="table"><tr><th>Obyekt</th><th>O‘lcham (slayddagi CPython 3.13)</th></tr><tr><td><code>int 0</code></td><td>28 bytes</td></tr><tr><td><code>float 1.5</code></td><td>24 bytes</td></tr><tr><td><code>str ""</code></td><td>41 bytes</td></tr><tr><td>Empty list</td><td>56 bytes</td></tr><tr><td>Empty dict</td><td>64 bytes</td></tr><tr><td>Empty tuple</td><td>40 bytes</td></tr></table>
+ <div class="callout warn">Bu qiymatlar barcha Python versiya va operatsion tizimlari uchun universal emas. O‘z kompyuteringda <code>sys.getsizeof()</code> bilan tekshir.</div>
+ <h3>1 million integer: list vs array</h3><div class="twocol"><div class="stat"><b style="color:#d65b68">38.57 MB</b><span>1 million integer saqlovchi list</span></div><div class="stat"><b style="color:#11966b">7.80 MB</b><span>array('q') o‘lchovi</span></div></div>
+ <p>List odatda pointerlar blokini saqlaydi, integer obyektlari esa alohida joylashadi. <code>array('q')</code> esa bir xil turdagi signed 64-bit qiymatlarni ixcham blokda saqlaydi.</p>
+ <div class="code">from array import array
+
+numbers = array('q', range(1_000_000))
+print(len(numbers))  # 1000000 <button class="copy" onclick="copyCode(this)">Copy</button></div>
+ </div>
+ <div class="card"><h3><code>__slots__</code> — atributlar uchun joyni kamaytirish</h3><p>Oddiy instance odatda atributlarni <code>__dict__</code> orqali saqlaydi. <code>__slots__</code> atribut nomlarini class darajasida belgilaydi va ko‘p instance yaratilganda xotirani tejashi mumkin.</p><div class="code">class Point:
+    __slots__ = ("x", "y")
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y</div><p class="muted">Trade-off: yangi atributlarni ixtiyoriy qo‘shish imkoniyati cheklanadi. Optimallashtirishdan oldin o‘lchab ko‘r.</p></div>
+</section>
+
+<section class="section" id="l8" data-progress>
+ <div class="sectionhead"><div class="chapter">08</div><div><h2>Data structures & speed</h2><div class="sub">Nega dict tez, list boshiga qo‘shish sekin?</div></div></div>
+ <div class="card"><h3>List qidiruvi va Dict qidiruvi</h3><p>List ichidan element topish uchun ketma-ket ko‘rish talab qilinishi mumkin: <b>O(n)</b>. Dict key'ni hash qilib, kerakli joyni topadi: o‘rtacha <b>O(1)</b>.</p>
+ <table class="table"><tr><th>Operation</th><th>Time complexity</th><th>Izoh</th></tr><tr><td><code>x in list</code></td><td>O(n)</td><td>Ketma-ket qidiruv</td></tr><tr><td><code>key in dict</code></td><td>O(1) average</td><td>Hash table</td></tr><tr><td><code>list.append(x)</code></td><td>O(1) amortized</td><td>Oxiriga qo‘shish</td></tr><tr><td><code>list.insert(0,x)</code></td><td>O(n)</td><td>Elementlarni surish</td></tr><tr><td><code>deque.appendleft(x)</code></td><td>O(1)</td><td>Boshiga qo‘shish</td></tr></table>
+ <div class="code">from collections import deque
+
+items = deque([1, 2, 3])
+items.appendleft(0)
+print(items)  # deque([0, 1, 2, 3]) <button class="copy" onclick="copyCode(this)">Copy</button></div>
+ <div class="callout">Big-O — input hajmi kattalashganda algoritm vaqti yoki resursi qanday o‘sishini ifodalaydi. Bu aniq sekund emas, o‘sish tartibi.</div></div>
+ <div class="interactive"><h3>Qaysi biri tezroq? — tanla</h3><p class="muted">100 ming elementli list boshiga tez-tez element qo‘shish kerak.</p><button class="quizopt" onclick="instant(this,false,'list.insert(0, x) boshqa elementlarni suradi. O(n).')">list.insert(0, x)</button><button class="quizopt" onclick="instant(this,true,'To‘g‘ri! deque ikki uchidan qo‘shish/olishni samarali bajaradi.')">deque.appendleft(x)</button><div class="quizfeedback"></div></div>
+</section>
+
+<section class="section" id="l9" data-progress>
+ <div class="sectionhead"><div class="chapter">09</div><div><h2>Circular references</h2><div class="sub">Obyektlar bir-birini tirik ushlab qolishi</div></div></div>
+ <div class="card"><p>A obyekt B ga, B esa A ga reference bersa, tashqi nomlar o‘chirilgandan keyin ham har birining reference count'i 1 bo‘lib qolishi mumkin. Reference countingning o‘zi ularni tozalay olmaydi.</p>
+ <div class="diagram"><div class="node"><b>Object A</b><small>ref: B</small></div><div class="arrow">⇄</div><div class="node"><b>Object B</b><small>ref: A</small></div></div>
+ <div class="code">import gc
+
+class Node:
+    pass
+
+def make_cycle():
+    a = Node()
+    b = Node()
+    a.partner = b
+    b.partner = a
+
+make_cycle()
+print(gc.collect())  # topilgan/tozalangan obyektlar soni <button class="copy" onclick="copyCode(this)">Copy</button></div>
+ <p>Garbage Collector tracked container obyektlar orasidagi bog‘lanishlarni tekshirib, tashqaridan yetib borib bo‘lmaydigan cycle'larni aniqlashga yordam beradi.</p>
+ <div class="callout warn">Integer va string kabi obyektlar boshqa obyektlarga reference saqlamaydi. List va class instance kabi containerlar cycle tarkibida bo‘lishi mumkin. Tuple va dict tracking holati optimallashtirishga qarab farq qilishi mumkin.</div></div>
+ <div class="interactive"><h3>Cycle topildi!</h3><p class="muted">Simulyatsiyada tashqi nomlarni olib tashla, so‘ng collectorni ishga tushir.</p><div class="controls"><button class="btn" onclick="cycleDrop()">del a, del b</button><button class="btn green" onclick="cycleCollect()">gc.collect()</button><button class="btn secondary" onclick="cycleReset()">Reset</button></div><div class="diagram"><div class="node" id="ca">A</div><div class="arrow" id="carrow">⇄</div><div class="node" id="cb">B</div></div><div class="result" id="cycleres">A va B tashqi nomlar orqali mavjud.</div></div>
+</section>
+
+<section class="section" id="l10" data-progress>
+ <div class="sectionhead"><div class="chapter">10</div><div><h2>Garbage Collector</h2><div class="sub">Generations, threshold va collection pause</div></div></div>
+ <div class="card"><h3>Generational collection</h3><p>G‘oya shunday: ko‘p yangi obyektlar qisqa umr ko‘radi. Bir necha tekshiruvdan omon qolgan obyektlar esa uzoqroq yashashi ehtimoli bor. Shu sababli collector yangi obyektlarni tez-tez, eski obyektlarni kamroq tekshirishi mumkin.</p>
+ <div class="diagram"><div class="node"><b>Generation 0</b><small>Yangi obyektlar</small></div><div class="arrow">→</div><div class="node"><b>Generation 1</b><small>Omon qolganlar</small></div><div class="arrow">→</div><div class="node"><b>Generation 2</b><small>Uzoq yashovchilar</small></div></div>
+ <div class="code">import gc
+
+print(gc.get_threshold())
+print(gc.get_count()) <button class="copy" onclick="copyCode(this)">Copy</button></div>
+ <p>Threshold va generation tafsilotlari Python/CPython versiyalarida o‘zgaradi. Prezentatsiyada CPython 3.13.18 uchun threshold <code>(2000, 10, 10)</code> o‘lchangan; buni universal konstanta deb yodlama.</p></div>
+ <div class="card"><h3>Collector pause</h3><p>Collection vaqtida tracked obyektlarni ko‘rib chiqish kerak. Juda ko‘p tirik containerlar bo‘lsa, tekshiruv uzoqroq davom etishi mumkin. Real-time o‘yinlarda frame drop kabi ta’sir sezilishi mumkin.</p><div class="callout warn">Faqat tezlik uchun <code>gc.disable()</code> qilish xavfli: cycle obyektlar xotirada qolishi mumkin. Avval profiling qil, keyin tor va nazoratli optimallashtirish qil.</div></div>
+</section>
+
+<section class="section" id="l11" data-progress>
+ <div class="sectionhead"><div class="chapter">11</div><div><h2>Memory leak diagnosis</h2><div class="sub">Xotira qayerda ortayotganini topish</div></div></div>
+ <div class="card"><h3>Weak Reference</h3><p>Weak reference obyektga murojaat qiladi, lekin o‘zi obyektni tirik saqlab turmaydi. Masalan, cache obyektni ushlab qolmasdan kuzatishi mumkin.</p><div class="code">import weakref
+
+class Table:
+    pass
+
+t = Table()
+w = weakref.ref(t)
+print(w())   # Table object
+
+del t
+print(w())   # None <button class="copy" onclick="copyCode(this)">Copy</button></div>
+ <h3>Tracemalloc</h3><p>Python allocationlarini kuzatib, ikki snapshot orasida qaysi qator ko‘proq xotira ishlatganini ko‘rsatadi.</p><div class="code">import tracemalloc
+
+tracemalloc.start()
+before = tracemalloc.take_snapshot()
+
+# Shubhali kodni shu yerda ishga tushir
+
+after = tracemalloc.take_snapshot()
+for stat in after.compare_to(before, "lineno")[:3]:
+    print(stat) <button class="copy" onclick="copyCode(this)">Copy</button></div>
+ <div class="callout good"><b>Amaliy maslahat:</b> ko‘p hollarda “memory leak” collector buzilgani emas — dasturdagi list, dict yoki cache hali ham obyektga reference ushlab turganidir.</div></div>
+</section>
+
+<section class="section" id="games">
+ <div class="sectionhead"><div class="chapter">★</div><div><h2>Mini games & challenge</h2><div class="sub">Nazariyani o‘yin orqali mustahkamla</div></div></div>
+ <div class="interactive"><div class="qmeta">GAME 01 · OUTPUT PREDICTOR</div><h3>Kod natijasini oldindan top</h3><p class="muted">Kodni ishga tushirmasdan, natijani tanla.</p><div class="code">a = [1, 2]
+b = a
+b.append(3)
+print(a)</div><button class="quizopt" onclick="gameChoice(this,false)">[1, 2]</button><button class="quizopt" onclick="gameChoice(this,true)">[1, 2, 3]</button><button class="quizopt" onclick="gameChoice(this,false)">Error</button><div class="quizfeedback"></div></div>
+ <div class="interactive"><div class="qmeta">GAME 02 · BUG HUNTER</div><h3>Xatoni top!</h3><p>Quyidagi kodda nima muammo bor?</p><div class="code">def collect(item, data=[]):
+    data.append(item)
+    return data</div><button class="quizopt" onclick="gameChoice(this,true)">Default list har chaqiruvda qayta ishlatiladi</button><button class="quizopt" onclick="gameChoice(this,false)">Function ichida list yaratish mumkin emas</button><button class="quizopt" onclick="gameChoice(this,false)">append() immutable obyektni o‘zgartiradi</button><div class="quizfeedback"></div></div>
+ <div class="interactive"><div class="qmeta">GAME 03 · MEMORY ARCHITECT</div><h3>Reference diagramni qur</h3><p class="muted">Vazifa: bitta listga ikkita nom bog‘la. To‘g‘ri ketma-ketlikni tanla.</p><button class="quizopt" onclick="gameChoice(this,false)">a = [1, 2]; b = a.copy()</button><button class="quizopt" onclick="gameChoice(this,true)">a = [1, 2]; b = a</button><button class="quizopt" onclick="gameChoice(this,false)">a == b</button><div class="quizfeedback"></div></div>
+</section>
+
+<section class="section" id="finalquiz">
+ <div class="sectionhead"><div class="chapter">✓</div><div><h2>Final assessment</h2><div class="sub">O‘rganganlaringni tekshir — 8 ta savol</div></div></div>
+ <div class="card" id="finalbox"><div id="quizarea"></div><div class="controls"><button class="btn" id="nextq" onclick="nextQuestion()">Keyingi savol →</button><button class="btn secondary hide" id="restart" onclick="restartQuiz()">Qayta boshlash</button></div><div id="finalscore" class="result hide"></div></div>
+</section>
+<div class="footer">Python Memory Lab · Dars sen yuborgan “How Python Memory Works” prezentatsiyasi asosida tayyorlandi.<br>O‘lchovlar va CPython ichki mexanizmlari versiyaga bog‘liq bo‘lishi mumkin.</div>
+</div></main></div>
+<script>
+const $=s=>document.querySelector(s);
+function copyCode(btn){const t=btn.parentElement.innerText.replace('Copy','').trim();navigator.clipboard?.writeText(t);btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1200)}
+function instant(btn,ok,msg){const box=btn.parentElement;box.querySelectorAll('.quizopt').forEach(x=>x.classList.remove('correct','wrong'));btn.classList.add(ok?'correct':'wrong');box.querySelector('.quizfeedback').textContent=(ok?'✓ To‘g‘ri! ':'✕ Hali emas. ')+msg}
+let aliasLinked=false,aliasVal=[1,2];function aliasDraw(){let v=$('#aliasview');v.innerHTML='<div class="node">a</div>'+(aliasLinked?'<div class="node">b</div>':'')+'<div class="arrow">→</div><div class="object" id="aliasobj">['+aliasVal.join(', ')+']</div>'}function aliasAdd(){aliasLinked=true;aliasDraw();$('#aliasresult').textContent='Endi a va b bitta list obyektiga reference beradi.'}function aliasMutate(){if(!aliasLinked){$('#aliasresult').textContent='Avval b = a tugmasini bos.';return}if(!aliasVal.includes(3))aliasVal.push(3);aliasDraw();$('#aliasresult').textContent='b.append(3) bajarildi. a ham shu obyektni ko‘rgani uchun list o‘zgardi.'}function aliasReset(){aliasLinked=false;aliasVal=[1,2];aliasDraw();$('#aliasresult').textContent='Reset: faqat a nomi bor.'}
+let refCount=1;function refDraw(){$('#refnum').textContent=refCount;$('#refstate').textContent=refCount===0?'Obyekt bo‘shatildi — reference qolmadi.':`Obyekt tirik. ${refCount} ta reference mavjud.`}function refChange(n){if(refCount===0&&n<0)return;if(refCount===0&&n>0){$('#refstate').textContent='Bu obyekt allaqachon bo‘shatilgan. Reset qil.';return}refCount=Math.max(0,refCount+n);refDraw()}function refReset(){refCount=1;refDraw()}
+const mutItems=[['list',true],['tuple',false],['dict',true],['str',false],['set',true],['int',false],['float',false]];let mutI=0,mutCorrect=0,mutDone=0;function mutAnswer(v){let [name,truth]=mutItems[mutI];let ok=v===truth;mutDone++;if(ok)mutCorrect++;$('#mutfeedback').textContent=(ok?'✓ To‘g‘ri! ':'✕ To‘g‘ri javob: ')+(truth?'Mutable':'Immutable');$('#mutscore').textContent=`Hisob: ${mutCorrect} / ${mutDone}`;mutI=(mutI+1)%mutItems.length;setTimeout(()=>{$('#mutitem').textContent=mutItems[mutI][0];$('#mutfeedback').textContent=''},850)}
+let copyDone=false;function copyExperiment(){copyDone=true;$('#copyorig').textContent='[99]';$('#copyshallow').textContent='[99]';$('#copymsg').textContent='Shallow copy yangi tashqi list yaratdi, lekin ichki list umumiy edi. Shuning uchun ikkalasi ham o‘zgardi.'}function copyReset(){copyDone=false;$('#copyorig').textContent='[10]';$('#copyshallow').textContent='[10]';$('#copymsg').textContent='Reset qilindi.'}
+let cycleState=0;function cycleDrop(){cycleState=1;$('#cycleres').textContent='Tashqi nomlar o‘chirildi. A va B bir-biriga reference berib turibdi — cycle saqlanib qoldi.'}function cycleCollect(){if(cycleState===0){$('#cycleres').textContent='Avval del a, del b tugmasini bos.';return}cycleState=2;$('#ca').style.opacity='.2';$('#cb').style.opacity='.2';$('#carrow').textContent='×';$('#cycleres').textContent='Collector cycle’ni aniqladi va obyektlarni tozaladi (simulyatsiya).'}function cycleReset(){cycleState=0;$('#ca').style.opacity=1;$('#cb').style.opacity=1;$('#carrow').textContent='⇄';$('#cycleres').textContent='A va B tashqi nomlar orqali mavjud.'}
+function gameChoice(btn,ok){instant(btn,ok,ok?'Zo‘r! Tushunchani to‘g‘ri qo‘llading.':'Yana o‘yla: assignment, reference va mutable obyektlarni esla.')}
+const qs=[
+ {q:'b = a yozuvi listni avtomatik nusxalaydimi?',o:['Ha, doim','Yo‘q, yana bir reference bog‘laydi','Faqat integerda'],a:1,e:'Assignment odatda obyektni ko‘chirmaydi; nomni obyektga bog‘laydi.'},
+ {q:'== operatori nimani tekshiradi?',o:['Identity','Qiymatlarning tengligi','Reference count'],a:1,e:'== qiymat tengligini tekshiradi. is esa identity uchun.'},
+ {q:'Qaysi biri mutable?',o:['tuple','str','list'],a:2,e:'List mutable. Tuple va str immutable.'},
+ {q:'Default argument basket=[] qachon yaratiladi?',o:['Har chaqiruvda','def bajarilganda bir marta','Programma tugaganda'],a:1,e:'Default qiymat function ta’riflanayotganda bir marta yaratiladi.'},
+ {q:'Shallow copy nested listni ham alohida nusxalaydimi?',o:['Ha','Yo‘q, nested reference umumiy qoladi','Faqat dictda'],a:1,e:'Shallow copy faqat tashqi container nusxasini yaratadi.'},
+ {q:'CPython reference count 0 bo‘lsa nima bo‘ladi?',o:['Obyekt odatda darhol bo‘shatiladi','Har doim 10 sekund kutadi','GC hech qachon o‘chirmaydi'],a:0,e:'CPython reference counting orqali count 0 bo‘lganda obyektni odatda darhol bo‘shatadi.'},
+ {q:'List boshiga ko‘p marta qo‘shish uchun qaysi tuzilma qulay?',o:['list.insert(0, x)','collections.deque.appendleft(x)','dict'],a:1,e:'Deque boshidan/oxiridan qo‘shish uchun samarali.'},
+ {q:'Circular reference muammosini aniqlash/tozalashda nima yordam beradi?',o:['Garbage Collector','print()','== operatori'],a:0,e:'Tracing garbage collector tashqi reference yo‘q cycle’larni aniqlashga yordam beradi.'}
+];let qi=0,score=0,chosen=null,locked=false;function renderQ(){let q=qs[qi];$('#quizarea').innerHTML=`<div class="qmeta">SAVOL ${qi+1} / ${qs.length}</div><h3>${q.q}</h3>`+q.o.map((x,i)=>`<button class="quizopt" onclick="pickQ(${i},this)">${String.fromCharCode(65+i)}. ${x}</button>`).join('')+`<div class="quizfeedback" id="qfeed"></div>`;$('#nextq').textContent=qi===qs.length-1?'Natijani ko‘r →':'Keyingi savol →';$('#nextq').disabled=true;locked=false}
+function pickQ(i,el){if(locked)return;locked=true;let q=qs[qi];if(i===q.a)score++;document.querySelectorAll('#quizarea .quizopt').forEach((b,j)=>{if(j===q.a)b.classList.add('correct');else if(j===i)b.classList.add('wrong')});$('#qfeed').textContent=(i===q.a?'✓ To‘g‘ri. ':'✕ Noto‘g‘ri. ')+q.e;$('#nextq').disabled=false}
+function nextQuestion(){if(!locked)return;if(qi<qs.length-1){qi++;renderQ()}else{$('#quizarea').innerHTML='<h3>Test yakunlandi!</h3>';$('#nextq').classList.add('hide');$('#restart').classList.remove('hide');$('#finalscore').classList.remove('hide');let pct=Math.round(score/qs.length*100);$('#finalscore').innerHTML=`<b>Natija: ${score} / ${qs.length} (${pct}%)</b><br>${pct>=88?'Ajoyib! Mavzuni juda yaxshi tushungansan.':pct>=63?'Yaxshi! Xato qilgan mavzularingni qayta ko‘rib chiq.':'Darslarni qayta o‘qib, mini games bilan mashq qil.'}`;markDone('finalquiz')}}
+function restartQuiz(){qi=0;score=0;$('#nextq').classList.remove('hide');$('#restart').classList.add('hide');$('#finalscore').classList.add('hide');renderQ()}
+function markDone(id){let el=document.getElementById(id);if(el)el.dataset.completed='1';updateProgress()}
+function updateProgress(){let els=[...document.querySelectorAll('[data-progress]')];let n=els.filter(x=>x.dataset.completed==='1').length+(document.querySelector('#finalquiz').dataset.completed==='1'?1:0);let total=els.length+1;let p=Math.round(n/total*100);$('#bar').style.width=p+'%';$('#pct').textContent=p+'%';$('#done').textContent=n+' / '+total+' bo‘lim tugadi'}
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}}),{rootMargin:'-25% 0px -65% 0px'});document.querySelectorAll('.section,#start').forEach(s=>observer.observe(s));
+document.querySelectorAll('[data-progress]').forEach(s=>{let b=document.createElement('button');b.className='btn secondary';b.style.marginTop='10px';b.textContent='Bo‘limni tugatdim ✓';b.onclick=()=>{s.dataset.completed='1';updateProgress();b.textContent='Tugallandi ✓';b.classList.add('green')};s.querySelector('.card:last-child')?.appendChild(b)});
+renderQ();updateProgress();
+</script>
+</body>
+</html>

@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Dars — Flask bilan ML Modellarni Deploy qilish</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    body { background: #ffffff; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes bounce-in {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes slide-right {
+      0% { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(var(--slide-dist, 200px)); opacity: 0.6; }
+    }
+    @keyframes slide-left {
+      0% { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(var(--slide-back, -200px)); opacity: 0.6; }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 5px rgba(59,130,246,0.3); }
+      50% { box-shadow: 0 0 20px rgba(59,130,246,0.6); }
+    }
+    @keyframes fade-up {
+      0% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-5deg); }
+      75% { transform: rotate(5deg); }
+    }
+    @keyframes packet-move {
+      0% { left: 0%; top: 50%; }
+      30% { left: 38%; top: 50%; }
+      60% { left: 72%; top: 50%; }
+      100% { left: 72%; top: 50%; }
+    }
+    @keyframes packet-return {
+      0% { left: 72%; top: 50%; }
+      50% { left: 38%; top: 50%; }
+      100% { left: 0%; top: 50%; }
+    }
+    @keyframes confetti-fall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100px) rotate(720deg); opacity: 0; }
+    }
+    @keyframes success-ring {
+      0% { transform: scale(0); opacity: 1; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+    @keyframes blink-caret {
+      from, to { border-color: transparent; }
+      50% { border-color: #3b82f6; }
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes pop {
+      0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+      60% { transform: scale(1.2) rotate(3deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .animate-float { animation: float 3s ease-in-out infinite; }
+    .animate-bounce-in { animation: bounce-in 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55); }
+    .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .animate-fade-up { animation: fade-up 0.7s ease-out both; }
+    .animate-wiggle { animation: wiggle 0.5s ease-in-out; }
+    .animate-pop { animation: pop 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55) both; }
+    .animate-spin-slow { animation: spin-slow 2s linear infinite; }
+
+    .shimmer-bg {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    .tooltip-content {
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      transform: translateY(8px) scale(0.95);
+    }
+    .tooltip-trigger:hover .tooltip-content {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .glass-card {
+      background: rgba(255,255,255,0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .progress-step-active {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: white;
+      box-shadow: 0 4px 15px rgba(59,130,246,0.4);
+    }
+
+    .code-block {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .code-keyword { color: #cba6f7; }
+    .code-string { color: #a6e3a1; }
+    .code-function { color: #89b4fa; }
+    .code-comment { color: #6c7086; }
+    .code-decorator { color: #f9e2af; }
+    .code-param { color: #fab387; }
+
+    .confetti-piece {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      animation: confetti-fall 1.5s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    /* ───── Confetti Component ───── */
+    function Confetti({ active }) {
+      if (!active) return null;
+      const colors = ['#3b82f6','#eab308','#22c55e','#ef4444','#a855f7','#ec4899'];
+      const pieces = Array.from({ length: 30 }, (_, i) => ({
+        id: i,
+        left: Math.random() * 100 + '%',
+        color: colors[Math.floor(Math.random() * colors.length)],
+        delay: Math.random() * 0.5 + 's',
+        rotation: Math.random() * 360,
+        size: Math.random() * 6 + 5,
+      }));
+      return (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-50">
+          {pieces.map(p => (
+            <div key={p.id} className="confetti-piece"
+              style={{
+                left: p.left, top: '-10px',
+                width: p.size, height: p.size,
+                background: p.color,
+                animationDelay: p.delay,
+                transform: `rotate(${p.rotation}deg)`,
+                borderRadius: Math.random() > 0.5 ? '50%' : '2px',
+              }} />
+          ))}
+        </div>
+      );
+    }
+
+    /* ───── Progress Bar ───── */
+    function ProgressBar({ currentStep, onStepClick }) {
+      const steps = [
+        { id: 1, label: "Restoran Analogy", emoji: "🍽️" },
+        { id: 2, label: "Kodni O'rganamiz", emoji: "💻" },
+        { id: 3, label: "UCI Dataset", emoji: "📚" },
+      ];
+      return (
+        <div className="flex items-center justify-center gap-2 md:gap-4 mb-10 animate-fade-up">
+          {steps.map((step, i) => (
+            <React.Fragment key={step.id}>
+              <button
+                onClick={() => onStepClick(step.id)}
+                className={`
+                  flex items-center gap-2 px-4 py-2.5 md:px-6 md:py-3 rounded-full font-semibold text-sm md:text-base
+                  transition-all duration-500 cursor-pointer select-none
+                  ${currentStep === step.id
+                    ? 'progress-step-active scale-105'
+                    : currentStep > step.id
+                      ? 'bg-green-100 text-green-700 border-2 border-green-300 hover:scale-105'
+                      : 'bg-gray-100 text-gray-400 border-2 border-gray-200 hover:bg-gray-200 hover:scale-105'
+                  }
+                `}
+              >
+                <span className="text-lg md:text-xl">{step.emoji}</span>
+                <span className="hidden sm:inline">{step.label}</span>
+                {currentStep > step.id && <span className="text-green-500">✓</span>}
+              </button>
+              {i < steps.length - 1 && (
+                <div className={`w-8 md:w-16 h-1 rounded-full transition-all duration-700 ${
+                  currentStep > step.id ? 'bg-green-400' : 'bg-gray-200'
+                }`} />
+              )}
+            </React.Fragment>
+          ))}
+        </div>
+      );
+    }
+
+    /* ───── MODULE 1: Restaurant Analogy ───── */
+    function Module1({ onComplete }) {
+      const [phase, setPhase] = useState('idle'); // idle, ordering, cooking, serving, done
+      const [showDetails, setShowDetails] = useState(null);
+      const containerRef = useRef(null);
+
+      const handleOrder = () => {
+        setPhase('ordering');
+        setTimeout(() => setPhase('cooking'), 1600);
+        setTimeout(() => setPhase('serving'), 3200);
+        setTimeout(() => setPhase('done'), 4800);
+      };
+
+      const actors = [
+        {
+          id: 'mijoz',
+          emoji: '🧑‍💼',
+          label: 'Mijoz',
+          sublabel: 'HTML Sahifa (Menu)',
+          color: 'blue',
+          bg: 'bg-blue-50',
+          border: 'border-blue-200',
+          ring: 'ring-blue-400',
+          description: 'Foydalanuvchi veb-sahifada ma\'lumotlarni kiritadi — xuddi restoranda menyudan tanlash kabi.',
+        },
+        {
+          id: 'ofitsiant',
+          emoji: '🤵',
+          label: 'Ofitsiant',
+          sublabel: 'Flask API',
+          color: 'yellow',
+          bg: 'bg-yellow-50',
+          border: 'border-yellow-200',
+          ring: 'ring-yellow-400',
+          description: 'Flask — bu ofitsiant. U mijozdan so\'rovni oladi va oshpazga yetkazadi.',
+        },
+        {
+          id: 'oshpaz',
+          emoji: '👨‍🍳',
+          label: 'Oshpaz',
+          sublabel: 'ML Model',
+          color: 'green',
+          bg: 'bg-green-50',
+          border: 'border-green-200',
+          ring: 'ring-green-400',
+          description: 'ML modeli — bu oshpaz. U ma\'lumotlarni qayta ishlaydi va natija (bashorat) tayyorlaydi.',
+        },
+      ];
+
+      const getPacketPosition = () => {
+        if (phase === 'ordering') return 'left-[15%] md:left-[18%]';
+        if (phase === 'cooking') return 'left-[48%] md:left-[50%]';
+        if (phase === 'serving') return 'left-[15%] md:left-[18%]';
+        return 'hidden';
+      };
+
+      const getPacketContent = () => {
+        if (phase === 'ordering') return { emoji: '📦', text: 'So\'rov →', direction: 'animate-bounce' };
+        if (phase === 'cooking') return { emoji: '⚙️', text: 'Ishlayapti...', direction: 'animate-spin-slow' };
+        if (phase === 'serving') return { emoji: '✅', text: '← Natija', direction: 'animate-bounce' };
+        return { emoji: '', text: '', direction: '' };
+      };
+
+      return (
+        <div className="animate-fade-up" ref={containerRef}>
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-3xl font-extrabold text-gray-800 mb-3">
+              🍽️ Restoran Analogy — Flask nima?
+            </h2>
+            <p className="text-gray-500 max-w-2xl mx-auto text-sm md:text-base">
+              Tasavvur qiling, siz restoranga keldingiz. Siz <strong>mijoz</strong>siz, 
+              ofitsiant sizning buyurtmangizni oshpazga yetkazadi. Xuddi shu tarzda 
+              <strong> Flask</strong> ham ishlaydi!
+            </p>
+          </div>
+
+          {/* Actors Row */}
+          <div className="relative flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 mb-8 px-4">
+            {/* Connector Lines (desktop) */}
+            <div className="hidden md:block absolute top-1/2 left-[22%] right-[22%] h-1 bg-gradient-to-r from-blue-200 via-yellow-200 to-green-200 rounded-full -translate-y-1/2 z-0" />
+
+            {actors.map((actor, i) => (
+              <div
+                key={actor.id}
+                onClick={() => setShowDetails(showDetails === actor.id ? null : actor.id)}
+                className={`
+                  relative z-10 flex flex-col items-center p-6 rounded-2xl cursor-pointer
+                  transition-all duration-500 w-full md:w-56
+                  ${actor.bg} border-2 ${actor.border}
+                  hover:scale-110 hover:shadow-xl hover:ring-4 hover:${actor.ring}
+                  ${phase === 'ordering' && actor.id === 'mijoz' ? 'animate-wiggle ring-4 ring-blue-300' : ''}
+                  ${phase === 'cooking' && actor.id === 'oshpaz' ? 'animate-wiggle ring-4 ring-green-300' : ''}
+                  ${phase === 'serving' && actor.id === 'ofitsiant' ? 'animate-wiggle ring-4 ring-yellow-300' : ''}
+                  ${phase === 'done' && actor.id === 'mijoz' ? 'ring-4 ring-green-400' : ''}
+                `}
+              >
+                <span className={`text-5xl mb-3 ${phase !== 'idle' ? '' : 'animate-float'}`} style={{ animationDelay: `${i * 0.3}s` }}>
+                  {actor.emoji}
+                </span>
+                <span className="font-bold text-gray-800 text-lg">{actor.label}</span>
+                <span className="text-xs text-gray-500 mt-1 text-center">{actor.sublabel}</span>
+                <span className="text-xs text-gray-400 mt-2">👆 bosing</span>
+
+                {/* Detail tooltip */}
+                {showDetails === actor.id && (
+                  <div className="absolute -bottom-24 left-1/2 -translate-x-1/2 w-64 p-3 bg-white rounded-xl shadow-xl border z-50 animate-pop text-sm text-gray-600 text-center">
+                    {actor.description}
+                    <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-l border-t rotate-45" />
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {/* Animated Packet */}
+            {phase !== 'idle' && phase !== 'done' && (
+              <div className={`
+                absolute z-20 transition-all duration-[1500ms] ease-in-out
+                ${getPacketPosition()} top-1/2 -translate-y-1/2
+              `}>
+                <div className={`
+                  bg-white px-4 py-2 rounded-full shadow-lg border-2 border-blue-300
+                  flex items-center gap-2 whitespace-nowrap text-sm font-semibold
+                  ${getPacketContent().direction}
+                `}>
+                  <span className="text-xl">{getPacketContent().emoji}</span>
+                  <span>{getPacketContent().text}</span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Result Card */}
+          {phase === 'done' && (
+            <div className="relative max-w-md mx-auto mb-6 animate-pop">
+              <Confetti active={true} />
+              <div className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300 rounded-2xl p-6 text-center shadow-lg">
+                <span className="text-4xl block mb-2">🎉</span>
+                <h3 className="text-xl font-bold text-green-700 mb-2">Bashorat tayyor!</h3>
+                <p className="text-green-600 text-sm">
+                  Model ma'lumotni qabul qildi, qayta ishladi va natijani qaytardi.
+                  Flask xuddi ofitsiant kabi ikkala tomon o'rtasida ishonchli ko'prik!
+                </p>
+                <div className="mt-3 inline-block bg-green-100 px-4 py-1.5 rounded-full text-green-700 font-mono text-sm">
+                  {"{"}"natija": "Ijobiy", "ishonch": "94%"{"}"}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="flex justify-center gap-4 mt-4">
+            {phase === 'idle' && (
+              <button
+                onClick={handleOrder}
+                className="
+                  bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold
+                  px-8 py-3.5 rounded-full shadow-lg hover:shadow-xl
+                  hover:scale-110 active:scale-95 transition-all duration-300
+                  animate-pulse-glow text-base
+                "
+              >
+                🛎️ Buyurtma berish
+              </button>
+            )}
+            {phase === 'done' && (
+              <div className="flex gap-3">
+                <button
+                  onClick={() => { setPhase('idle'); setShowDetails(null); }}
+                  className="bg-gray-100 text-gray-600 font-semibold px-6 py-3 rounded-full hover:bg-gray-200 hover:scale-105 transition-all"
+                >
+                  🔄 Qayta boshlash
+                </button>
+                <button
+                  onClick={onComplete}
+                  className="bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold px-8 py-3 rounded-full shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all"
+                >
+                  Keyingisi →
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    /* ───── MODULE 2: Code Learning ───── */
+    function Module2({ onComplete }) {
+      const [visibleLines, setVisibleLines] = useState(0);
+      const [activeTooltip, setActiveTooltip] = useState(null);
+      const totalLines = 14;
+
+      useEffect(() => {
+        if (visibleLines < totalLines) {
+          const timer = setTimeout(() => setVisibleLines(v => v + 1), 180);
+          return () => clearTimeout(timer);
+        }
+      }, [visibleLines]);
+
+      const tooltips = {
+        joblib: {
+          emoji: '💾',
+          title: 'joblib.load() nima?',
+          text: 'Bu — oldin o\'qitilgan modelni xotiraga yuklash. Xuddi kitobni javondan olish kabi. Har safar o\'qitish shart emas!',
+        },
+        route: {
+          emoji: '🛣️',
+          title: '@app.route() nima?',
+          text: 'Bu — manzil (URL). Xuddi restoranning eshigi kabi. Mijoz aynan shu manzilga keladi va buyurtma beradi.',
+        },
+        predict: {
+          emoji: '🔮',
+          title: 'model.predict() nima?',
+          text: 'Bu — bashorat qilish. Oshpaz (model) kiritilgan ma\'lumotlarni qayta ishlaydi va javob qaytaradi.',
+        },
+        jsonify: {
+          emoji: '📬',
+          title: 'jsonify() nima?',
+          text: 'Bu — javobni JSON formatiga o\'zgartiradi. Xuddi ofitsiant javobni chiroyli qilib yozib, mijozga yetkazgandek.',
+        },
+      };
+
+      const codeLines = [
+        { indent: 0, parts: [
+          { text: 'from ', cls: 'code-keyword' },
+          { text: 'flask ', cls: '' },
+          { text: 'import ', cls: 'code-keyword' },
+          { text: 'Flask, request, jsonify', cls: '' },
+        ]},
+        { indent: 0, parts: [
+          { text: 'import ', cls: 'code-keyword' },
+          { text: 'joblib', cls: '' },
+        ]},
+        { indent: 0, parts: [{ text: '', cls: '' }] },
+        { indent: 0, parts: [
+          { text: '# Flask ilovasini yaratamiz', cls: 'code-comment' },
+        ]},
+        { indent: 0, parts: [
+          { text: 'app = Flask(__name__)', cls: '' },
+        ]},
+        { indent: 0, parts: [{ text: '', cls: '' }] },
+        { indent: 0, parts: [
+          { text: '# Modelni yuklash', cls: 'code-comment' },
+        ], tooltip: 'joblib' },
+        { indent: 0, parts: [
+          { text: 'model = joblib.', cls: '' },
+          { text: 'load', cls: 'code-function' },
+          { text: '(', cls: '' },
+          { text: "'model.pkl'", cls: 'code-string' },
+          { text: ')', cls: '' },
+        ], tooltip: 'joblib' },
+        { indent: 0, parts: [{ text: '', cls: '' }] },
+        { indent: 0, parts: [
+          { text: '@app.route', cls: 'code-decorator' },
+          { text: '(', cls: '' },
+          { text: "'/predict'", cls: 'code-string' },
+          { text: ', methods=[', cls: '' },
+          { text: "'POST'", cls: 'code-string' },
+          { text: '])', cls: '' },
+        ], tooltip: 'route' },
+        { indent: 0, parts: [
+          { text: 'def ', cls: 'code-keyword' },
+          { text: 'predict', cls: 'code-function' },
+          { text: '():', cls: '' },
+        ]},
+        { indent: 1, parts: [
+          { text: 'data = request.get_json()', cls: '' },
+        ]},
+        { indent: 1, parts: [
+          { text: 'natija = model.', cls: '' },
+          { text: 'predict', cls: 'code-function' },
+          { text: '(data[', cls: '' },
+          { text: "'qiymatlar'", cls: 'code-string' },
+          { text: '])', cls: '' },
+        ], tooltip: 'predict' },
+        { indent: 1, parts: [
+          { text: 'return ', cls: 'code-keyword' },
+          { text: 'jsonify', cls: 'code-function' },
+          { text: '({', cls: '' },
+          { text: "'bashorat'", cls: 'code-string' },
+          { text: ': natija.tolist()})', cls: '' },
+        ], tooltip: 'jsonify' },
+      ];
+
+      return (
+        <div className="animate-fade-up">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-3xl font-extrabold text-gray-800 mb-3">
+              💻 Kodni O'rganamiz
+            </h2>
+            <p className="text-gray-500 max-w-2xl mx-auto text-sm md:text-base">
+              Quyida Flask yordamida bashorat qiluvchi oddiy API kodi berilgan. 
+              <span className="text-blue-500 font-semibold"> ❓ belgisiga</span> sichqonchani olib boring — tushuntirish chiqadi!
+            </p>
+          </div>
+
+          <div className="max-w-3xl mx-auto">
+            {/* Code Window */}
+            <div className="code-block shadow-2xl">
+              {/* Window Bar */}
+              <div className="flex items-center gap-2 px-4 py-3 bg-[#181825] border-b border-[#313244]">
+                <div className="w-3 h-3 rounded-full bg-red-400" />
+                <div className="w-3 h-3 rounded-full bg-yellow-400" />
+                <div className="w-3 h-3 rounded-full bg-green-400" />
+                <span className="ml-3 text-xs text-gray-500 font-mono">app.py</span>
+              </div>
+
+              {/* Code Content */}
+              <div className="p-5 font-mono text-sm md:text-base leading-7 overflow-x-auto">
+                {codeLines.map((line, i) => (
+                  <div
+                    key={i}
+                    className={`flex items-center gap-1 transition-all duration-300 ${
+                      i < visibleLines ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
+                    }`}
+                    style={{ paddingLeft: line.indent * 24 }}
+                  >
+                    <span className="text-[#585b70] w-6 text-right mr-4 select-none text-xs">{i + 1}</span>
+                    <span className="flex-1">
+                      {line.parts.map((part, j) => (
+                        <span key={j} className={part.cls}>{part.text}</span>
+                      ))}
+                    </span>
+                    {/* Tooltip trigger */}
+                    {line.tooltip && i < visibleLines && (
+                      <span className="tooltip-trigger relative ml-2 cursor-pointer">
+                        <span
+                          className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 text-xs font-bold animate-pulse-glow hover:bg-blue-500/40 transition-all"
+                          onClick={() => setActiveTooltip(activeTooltip === line.tooltip ? null : line.tooltip)}
+                        >
+                          ?
+                        </span>
+                        {/* Hover tooltip (desktop) */}
+                        <div className="tooltip-content absolute right-8 top-1/2 -translate-y-1/2 w-72 z-50">
+                          <div className="bg-white text-gray-700 p-4 rounded-xl shadow-2xl border text-sm">
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="text-2xl">{tooltips[line.tooltip].emoji}</span>
+                              <span className="font-bold text-gray-800">{tooltips[line.tooltip].title}</span>
+                            </div>
+                            <p className="text-gray-500 leading-relaxed">{tooltips[line.tooltip].text}</p>
+                          </div>
+                        </div>
+                      </span>
+                    )}
+                  </div>
+                ))}
+                {visibleLines < totalLines && (
+                  <span className="inline-block w-2 h-5 bg-blue-400 animate-pulse ml-10" />
+                )}
+              </div>
+            </div>
+
+            {/* Mobile tooltip display */}
+            {activeTooltip && (
+              <div className="md:hidden mt-4 animate-pop">
+                <div className="bg-white p-4 rounded-xl shadow-xl border-2 border-blue-200">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-2xl">{tooltips[activeTooltip].emoji}</span>
+                    <span className="font-bold text-gray-800">{tooltips[activeTooltip].title}</span>
+                  </div>
+                  <p className="text-gray-500 text-sm leading-relaxed">{tooltips[activeTooltip].text}</p>
+                </div>
+              </div>
+            )}
+
+            {/* Summary Cards */}
+            {visibleLines >= totalLines && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 animate-fade-up">
+                {Object.entries(tooltips).map(([key, tip], i) => (
+                  <div
+                    key={key}
+                    className="bg-white border-2 border-gray-100 rounded-xl p-4 hover:border-blue-300 hover:shadow-lg transition-all duration-300 cursor-default"
+                    style={{ animationDelay: `${i * 0.1}s` }}
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-xl">{tip.emoji}</span>
+                      <span className="font-bold text-gray-800 text-sm">{tip.title}</span>
+                    </div>
+                    <p className="text-gray-400 text-xs leading-relaxed">{tip.text}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {visibleLines >= totalLines && (
+            <div className="flex justify-center mt-8">
+              <button
+                onClick={onComplete}
+                className="bg-gradient-to-r from-purple-500 to-blue-500 text-white font-bold px-8 py-3 rounded-full shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all"
+              >
+                Keyingisi →
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ───── MODULE 3: UCI Dataset ───── */
+    function Module3() {
+      const [loadState, setLoadState] = useState('idle'); // idle, loading, success
+      const [hoverBook, setHoverBook] = useState(null);
+      const [showConfetti, setShowConfetti] = useState(false);
+
+      const datasets = [
+        { name: 'Iris', icon: '🌸', rows: '150', desc: 'Gullar turi aniqlash' },
+        { name: 'Wine', icon: '🍷', rows: '178', desc: 'Vino sifatini baholash' },
+        { name: 'Heart Disease', icon: '❤️', rows: '303', desc: 'Yurak kasalligini bashorat' },
+        { name: 'Diabetes', icon: '🩺', rows: '442', desc: 'Diabet xavfini aniqlash' },
+        { name: 'Breast Cancer', icon: '🎗️', rows: '569', desc: 'Saraton turini aniqlash' },
+        { name: 'Digits', icon: '🔢', rows: '1797', desc: 'Raqamlarni tanish' },
+      ];
+
+      const handleLoad = () => {
+        setLoadState('loading');
+        setTimeout(() => {
+          setLoadState('success');
+          setShowConfetti(true);
+          setTimeout(() => setShowConfetti(false), 2000);
+        }, 2500);
+      };
+
+      return (
+        <div className="animate-fade-up relative">
+          <Confetti active={showConfetti} />
+
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-3xl font-extrabold text-gray-800 mb-3">
+              📚 UCI — Ulkan Ma'lumotlar Kutubxonasi
+            </h2>
+            <p className="text-gray-500 max-w-2xl mx-auto text-sm md:text-base">
+              UCI Machine Learning Repository — bu <strong>600+ ta</strong> tayyor dataset bor ulkan kutubxona.
+              Endi CSV fayllarni qidirib, yuklab olish shart emas — <strong>ucimlrepo</strong> bilan bir qatorda yuklanadi!
+            </p>
+          </div>
+
+          {/* Library Visual */}
+          <div className="max-w-4xl mx-auto mb-8">
+            <div className="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl p-6 md:p-8">
+              <div className="flex items-center gap-3 mb-6">
+                <span className="text-3xl">🏛️</span>
+                <h3 className="text-lg font-bold text-amber-800">UCI Kutubxonasi</h3>
+                <span className="ml-auto bg-amber-200 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">
+                  600+ dataset
+                </span>
+              </div>
+
+              {/* Dataset Books */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                {datasets.map((ds, i) => (
+                  <div
+                    key={ds.name}
+                    className={`
+                      relative bg-white rounded-xl p-3 border-2 border-amber-100 
+                      cursor-pointer transition-all duration-300
+                      hover:border-amber-400 hover:shadow-lg hover:-translate-y-2
+                      ${hoverBook === i ? 'border-amber-400 shadow-lg -translate-y-2' : ''}
+                    `}
+                    style={{ animationDelay: `${i * 0.08}s` }}
+                    onMouseEnter={() => setHoverBook(i)}
+                    onMouseLeave={() => setHoverBook(null)}
+                  >
+                    <div className="text-center">
+                      <span className="text-3xl block mb-1">{ds.icon}</span>
+                      <span className="text-xs font-bold text-gray-700 block">{ds.name}</span>
+                      <span className="text-[10px] text-gray-400">{ds.rows} qator</span>
+                    </div>
+                    {hoverBook === i && (
+                      <div className="absolute -top-12 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-3 py-1.5 rounded-lg whitespace-nowrap z-10 animate-pop">
+                        {ds.desc}
+                        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-800 rotate-45" />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Comparison: Old vs New */}
+          <div className="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            {/* Old Way */}
+            <div className="bg-red-50 border-2 border-red-200 rounded-2xl p-5 relative overflow-hidden">
+              <div className="absolute top-3 right-3 bg-red-200 text-red-700 text-xs font-bold px-2 py-0.5 rounded-full">Eski usul ❌</div>
+              <h4 className="font-bold text-red-700 mb-3 flex items-center gap-2">
+                <span className="text-xl">😫</span> CSV bilan ishlash
+              </h4>
+              <ul className="space-y-2 text-sm text-red-600">
+                <li className="flex items-start gap-2"><span>1.</span> Google'da qidiring</li>
+                <li className="flex items-start gap-2"><span>2.</span> To'g'ri saytni toping</li>
+                <li className="flex items-start gap-2"><span>3.</span> Faylni yuklab oling</li>
+                <li className="flex items-start gap-2"><span>4.</span> Papkaga ko'chiring</li>
+                <li className="flex items-start gap-2"><span>5.</span> pd.read_csv() bilan o'qing</li>
+              </ul>
+              <div className="mt-3 text-red-400 text-xs font-semibold">⏱ 5-10 daqiqa</div>
+            </div>
+
+            {/* New Way */}
+            <div className="bg-green-50 border-2 border-green-200 rounded-2xl p-5 relative overflow-hidden">
+              <div className="absolute top-3 right-3 bg-green-200 text-green-700 text-xs font-bold px-2 py-0.5 rounded-full">Yangi usul ✅</div>
+              <h4 className="font-bold text-green-700 mb-3 flex items-center gap-2">
+                <span className="text-xl">🚀</span> ucimlrepo bilan
+              </h4>
+              <div className="code-block p-4 text-sm font-mono mb-3">
+                <div>
+                  <span className="code-keyword">from</span> ucimlrepo <span className="code-keyword">import</span> fetch_ucirepo
+                </div>
+                <div className="mt-1">
+                  <span className="code-comment"># Bir qatorda yuklanadi!</span>
+                </div>
+                <div>
+                  iris = <span className="code-function">fetch_ucirepo</span>(id=<span className="code-param">53</span>)
+                </div>
+                <div className="mt-1">
+                  X = iris.data.features
+                </div>
+                <div>
+                  y = iris.data.targets
+                </div>
+              </div>
+              <div className="text-green-400 text-xs font-semibold">⏱ 5 soniya</div>
+            </div>
+          </div>
+
+          {/* Load Button */}
+          <div className="flex flex-col items-center gap-4">
+            {loadState === 'idle' && (
+              <button
+                onClick={handleLoad}
+                className="
+                  bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold
+                  px-8 py-3.5 rounded-full shadow-lg hover:shadow-xl
+                  hover:scale-110 active:scale-95 transition-all duration-300
+                  animate-pulse-glow text-base
+                "
+              >
+                📦 ucimlrepo orqali yuklash
+              </button>
+            )}
+
+            {loadState === 'loading' && (
+              <div className="flex flex-col items-center gap-4 animate-fade-up">
+                <div className="relative w-64 h-3 bg-gray-200 rounded-full overflow-hidden">
+                  <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-[2500ms] ease-out w-full" />
+                </div>
+                <div className="flex items-center gap-3 text-gray-500">
+                  <div className="animate-spin-slow text-2xl">⚙️</div>
+                  <span className="text-sm font-medium">Iris datasetini yuklamoqda...</span>
+                </div>
+                <div className="space-y-2 w-72">
+                  <div className="shimmer-bg h-3 rounded-full" />
+                  <div className="shimmer-bg h-3 rounded-full w-4/5" />
+                  <div className="shimmer-bg h-3 rounded-full w-3/5" />
+                </div>
+              </div>
+            )}
+
+            {loadState === 'success' && (
+              <div className="animate-pop max-w-md w-full">
+                <div className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300 rounded-2xl p-6 text-center shadow-lg">
+                  {/* Success ring animation */}
+                  <div className="relative inline-block mb-3">
+                    <span className="text-5xl relative z-10">✅</span>
+                    <div className="absolute inset-0 bg-green-300 rounded-full opacity-0" style={{ animation: 'success-ring 0.8s ease-out' }} />
+                  </div>
+                  <h3 className="text-xl font-bold text-green-700 mb-2">Muvaffaqiyatli yuklandi! 🎉</h3>
+                  <p className="text-green-600 text-sm mb-4">
+                    Iris dataseti tayyor — 150 ta qator, 4 ta ustun, 3 ta sinf.
+                  </p>
+
+                  {/* Mini data preview */}
+                  <div className="bg-white rounded-xl p-3 border border-green-200 text-left overflow-x-auto">
+                    <table className="w-full text-xs font-mono">
+                      <thead>
+                        <tr className="text-green-600 border-b border-green-100">
+                          <th className="py-1 px-2 text-left">#</th>
+                          <th className="py-1 px-2 text-left">sepal_l</th>
+                          <th className="py-1 px-2 text-left">sepal_w</th>
+                          <th className="py-1 px-2 text-left">petal_l</th>
+                          <th className="py-1 px-2 text-left">petal_w</th>
+                          <th className="py-1 px-2 text-left">class</th>
+                        </tr>
+                      </thead>
+                      <tbody className="text-gray-600">
+                        <tr className="border-b border-gray-50"><td className="py-1 px-2 text-gray-400">0</td><td className="px-2">5.1</td><td className="px-2">3.5</td><td className="px-2">1.4</td><td className="px-2">0.2</td><td className="px-2 text-blue-500">setosa</td></tr>
+                        <tr className="border-b border-gray-50"><td className="py-1 px-2 text-gray-400">1</td><td className="px-2">4.9</td><td className="px-2">3.0</td><td className="px-2">1.4</td><td className="px-2">0.2</td><td className="px-2 text-blue-500">setosa</td></tr>
+                        <tr><td className="py-1 px-2 text-gray-400">2</td><td className="px-2">7.0</td><td className="px-2">3.2</td><td className="px-2">4.7</td><td className="px-2">1.4</td><td className="px-2 text-purple-500">versicolor</td></tr>
+                      </tbody>
+                    </table>
+                    <div className="text-center text-gray-300 text-xs mt-1">... yana 147 ta qator</div>
+                  </div>
+
+                  <div className="mt-4 flex justify-center">
+                    <button
+                      onClick={() => setLoadState('idle')}
+                      className="bg-gray-100 text-gray-500 font-semibold px-5 py-2 rounded-full hover:bg-gray-200 hover:scale-105 transition-all text-sm"
+                    >
+                      🔄 Qayta sinash
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Final summary */}
+          {loadState === 'success' && (
+            <div className="max-w-2xl mx-auto mt-10 bg-blue-50 border-2 border-blue-200 rounded-2xl p-6 text-center animate-fade-up">
+              <span className="text-3xl block mb-2">🎓</span>
+              <h3 className="text-lg font-bold text-blue-800 mb-2">Bugungi dars yakunlandi!</h3>
+              <p className="text-blue-600 text-sm leading-relaxed">
+                Siz bugun <strong>Flask</strong> orqali ML modelni deploy qilishni, 
+                <strong> API</strong> yaratishni, va <strong>UCI</strong> kutubxonasidan 
+                ma'lumotlarni oson yuklashni o'rgandingiz. Tabriklaymiz! 🚀
+              </p>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ───── MAIN APP ───── */
+    function App() {
+      const [currentStep, setCurrentStep] = useState(1);
+      const [startScreen, setStartScreen] = useState(true);
+
+      if (startScreen) {
+        return (
+          <div className="min-h-screen flex flex-col items-center justify-center px-4 bg-white">
+            <div className="text-center animate-fade-up">
+              <div className="text-7xl md:text-8xl mb-6 animate-float">🤖</div>
+              <h1 className="text-3xl md:text-5xl font-black text-gray-800 mb-4 leading-tight">
+                AI Dars:<br />
+                <span className="bg-gradient-to-r from-blue-500 via-purple-500 to-green-500 bg-clip-text text-transparent">
+                  Flask + ML + UCI
+                </span>
+              </h1>
+              <p className="text-gray-400 max-w-md mx-auto mb-8 text-sm md:text-base">
+                Bugun biz ML modelni Flask orqali deploy qilishni va UCI kutubxonasidan 
+                ma'lumotlarni yuklashni o'rganamiz — oddiy va qiziqarli tarzda!
+              </p>
+              <button
+                onClick={() => setStartScreen(false)}
+                className="
+                  bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold
+                  text-lg px-10 py-4 rounded-full shadow-xl
+                  hover:shadow-2xl hover:scale-110 active:scale-95
+                  transition-all duration-300 animate-pulse-glow
+                "
+              >
+                🚀 Darsni boshlash
+              </button>
+              <div className="mt-6 flex items-center justify-center gap-6 text-gray-300 text-sm">
+                <span className="flex items-center gap-1">🍽️ Analogy</span>
+                <span className="flex items-center gap-1">💻 Kod</span>
+                <span className="flex items-center gap-1">📚 Dataset</span>
+              </div>
+            </div>
+
+            {/* Floating decorations */}
+            <div className="absolute top-10 left-10 text-4xl animate-float opacity-20" style={{ animationDelay: '0s' }}>🧠</div>
+            <div className="absolute top-20 right-16 text-3xl animate-float opacity-20" style={{ animationDelay: '0.5s' }}>📊</div>
+            <div className="absolute bottom-20 left-20 text-3xl animate-float opacity-20" style={{ animationDelay: '1s' }}>⚡</div>
+            <div className="absolute bottom-16 right-10 text-4xl animate-float opacity-20" style={{ animationDelay: '1.5s' }}>🐍</div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="min-h-screen bg-white px-4 py-8 md:py-12">
+          {/* Header */}
+          <div className="text-center mb-6 animate-fade-up">
+            <h1 className="text-xl md:text-2xl font-black text-gray-800 flex items-center justify-center gap-2">
+              <span className="text-2xl">🤖</span>
+              AI Dars — Flask + ML + UCI
+            </h1>
+          </div>
+
+          {/* Progress */}
+          <ProgressBar currentStep={currentStep} onStepClick={setCurrentStep} />
+
+          {/* Content */}
+          <div className="max-w-5xl mx-auto">
+            {currentStep === 1 && (
+              <Module1 onComplete={() => setCurrentStep(2)} />
+            )}
+            {currentStep === 2 && (
+              <Module2 onComplete={() => setCurrentStep(3)} />
+            )}
+            {currentStep === 3 && (
+              <Module3 />
+            )}
+          </div>
+
+          {/* Footer */}
+          <div className="text-center mt-16 text-gray-300 text-xs">
+            AI Darslik © 2026 • React + Tailwind CSS
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

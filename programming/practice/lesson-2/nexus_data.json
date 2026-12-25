@@ -1,0 +1,82 @@
+{
+  "employees": [
+    {
+      "name": "Jasur Karimov",
+      "hire_date": "2021-03-15",
+      "id": "EMP-1042",
+      "grade": 3,
+      "status": "active",
+      "projects": [
+        "NeuroLink-2",
+        "BioSensor X"
+      ]
+    },
+    {
+      "name": "Malika Yusupova",
+      "hire_date": "2019-11-02",
+      "id": "EMP-0871",
+      "grade": 5,
+      "status": "active",
+      "projects": [
+        "GeneEdit Pro"
+      ]
+    },
+    {
+      "name": "Bobur Rahimov",
+      "hire_date": "2022-06-20",
+      "id": "EMP-1100",
+      "grade": 2,
+      "status": "on leave",
+      "projects": [
+        "BioSensor X"
+      ]
+    },
+    {
+      "name": "Dilnoza Aliyeva",
+      "hire_date": "2020-01-10",
+      "id": "EMP-0950",
+      "grade": 5,
+      "status": "active",
+      "projects": []
+    }
+  ],
+  "projects": [
+    {
+      "name": "NeuroLink-2",
+      "priority": 1,
+      "skills": [
+        "ML",
+        "Neural networks",
+        "Python"
+      ],
+      "description": "Neural interface research"
+    },
+    {
+      "name": "BioSensor X",
+      "priority": 2,
+      "skills": [
+        "Electronics",
+        "Signal processing"
+      ],
+      "description": "Next-generation biosensor"
+    },
+    {
+      "name": "GeneEdit Pro",
+      "priority": 1,
+      "skills": [
+        "Bioinformatics",
+        "CRISPR"
+      ],
+      "description": "Precision gene editing"
+    },
+    {
+      "name": "QuantumDot",
+      "priority": 3,
+      "skills": [
+        "Nanotech",
+        "Optics"
+      ],
+      "description": "Quantum dot materials"
+    }
+  ]
+}

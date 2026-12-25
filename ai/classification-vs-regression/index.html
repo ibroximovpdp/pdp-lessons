@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasniflash vs Regressiya | Machine Learning Interaktiv Qo'llanma</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            clf: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            reg: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            },
+            accent: {
+              emerald: '#10b981',
+              cyan: '#0ea5e9',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- KaTeX CSS & JS for Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+  <!-- React 18 & ReactDOM & Babel Standalone -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #ffffff;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Subtle dot grid pattern */
+    .bg-grid-pattern {
+      background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
+      background-size: 24px 24px;
+    }
+    /* Glass card styles */
+    .clean-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .clean-card:hover {
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+      border-color: #cbd5e1;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f8fafc;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Pulsing glow */
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.8; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+    .animate-pulse-glow {
+      animation: pulse-glow 3s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-white min-h-screen selection:bg-indigo-100 selection:text-indigo-900">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // --- High Quality SVG Icons Component System ---
+    const Icon = ({ name, className = "w-5 h-5", ...props }) => {
+      const icons = {
+        layers: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <polygon points="12 2 2 7 12 12 22 7 12 2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <polyline points="2 17 12 22 22 17" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <polyline points="2 12 12 17 22 12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        ),
+        target: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <circle cx="12" cy="12" r="10" strokeWidth="2"/>
+            <circle cx="12" cy="12" r="6" strokeWidth="2"/>
+            <circle cx="12" cy="12" r="2" strokeWidth="2"/>
+          </svg>
+        ),
+        trendingUp: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <polyline points="17 6 23 6 23 12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        ),
+        check: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <polyline points="20 6 9 17 4 12" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        ),
+        x: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <line x1="18" y1="6" x2="6" y2="18" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <line x1="6" y1="6" x2="18" y2="18" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        ),
+        helpCircle: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <circle cx="12" cy="12" r="10" strokeWidth="2"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" strokeWidth="2" strokeLinecap="round"/>
+            <line x1="12" y1="17" x2="12.01" y2="17" strokeWidth="3" strokeLinecap="round"/>
+          </svg>
+        ),
+        sparkles: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        ),
+        activity: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        ),
+        sliders: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <line x1="4" y1="21" x2="4" y2="14" strokeWidth="2" strokeLinecap="round"/>
+            <line x1="4" y1="10" x2="4" y2="3" strokeWidth="2" strokeLinecap="round"/>
+            <line x1="12" y1="21" x2="12" y2="12" strokeWidth="2" strokeLinecap="round"/>
+            <line x1="12" y1="8" x2="12" y2="3" strokeWidth="2" strokeLinecap="round"/>
+            <line x1="20" y1="21" x2="20" y2="16" strokeWidth="2" strokeLinecap="round"/>
+            <line x1="20" y1="12" x2="20" y2="3" strokeWidth="2" strokeLinecap="round"/>
+            <line x1="1" y1="14" x2="7" y2="14" strokeWidth="2" strokeLinecap="round"/>
+            <line x1="9" y1="8" x2="15" y2="8" strokeWidth="2" strokeLinecap="round"/>
+            <line x1="17" y1="16" x2="23" y2="16" strokeWidth="2" strokeLinecap="round"/>
+          </svg>
+        ),
+        award: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <circle cx="12" cy="8" r="7" strokeWidth="2"/>
+            <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        ),
+        refresh: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M3 3v5h5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M16 21h5v-5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        ),
+        arrowRight: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <line x1="5" y1="12" x2="19" y2="12" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <polyline points="12 5 19 12 12 19" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        ),
+        info: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <circle cx="12" cy="12" r="10" strokeWidth="2"/>
+            <line x1="12" y1="16" x2="12" y2="12" strokeWidth="2" strokeLinecap="round"/>
+            <line x1="12" y1="8" x2="12.01" y2="8" strokeWidth="3" strokeLinecap="round"/>
+          </svg>
+        ),
+        calculator: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <rect x="4" y="2" width="16" height="20" rx="2" strokeWidth="2"/>
+            <line x1="8" y1="6" x2="16" y2="6" strokeWidth="2"/>
+            <line x1="16" y1="14" x2="16" y2="18" strokeWidth="2"/>
+            <path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M8 18h.01M12 18h.01" strokeWidth="2" strokeLinecap="round"/>
+          </svg>
+        ),
+        bookOpen: (
+          <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        ),
+      };
+      return icons[name] || icons.info;
+    };
+
+    // Math formula renderer using KaTeX
+    const MathFormula = ({ math, inline = false }) => {
+      const containerRef = useRef(null);
+
+      useEffect(() => {
+        if (containerRef.current && window.katex) {
+          try {
+            window.katex.render(math, containerRef.current, {
+              displayMode: !inline,
+              throwOnError: false,
+            });
+          } catch (e) {
+            containerRef.current.innerText = math;
+          }
+        }
+      }, [math, inline]);
+
+      return <span ref={containerRef} className={inline ? "inline-block px-1 font-mono" : "block py-2 overflow-x-auto text-center"} />;
+    };
+
+    // Glossary Knowledge Base
+    const GLOSSARY_ITEMS = {
+      supervised: {
+        title: "Nazorat Ostidagi Ta'lim (Supervised Learning)",
+        badge: "ML Poydevori",
+        color: "indigo",
+        explanation: "Mashinali o'rganishning eng keng tarqalgan turi. Bunda modelga kiruvchi xususiyatlar (X) bilan birga to'g'ri javoblar (Y - label) ham beriladi. Model ular orasidagi qonuniyatni topadi.",
+        analogy: "Xuddi o'qituvchi o'quvchiga 100 ta masalani yechimi va javobi bilan berib, 101-yangi masalani mustaqil yechishni so'raganiga o'xshaydi.",
+        keyPoint: "Barcha Classification va Regression masalalari Supervised Learning turkumiga kiradi."
+      },
+      discrete_continuous: {
+        title: "Diskret vs Uzluksiz (Continuous)",
+        badge: "Qiymat Turlari",
+        color: "emerald",
+        explanation: "Diskret qiymatlar faqat chekli, aniq ajratilgan qadamlardan (guruhlardan) iborat. Uzluksiz qiymatlar esa sonlar o'qida cheksiz mayda bo'laklarga bo'linishi mumkin.",
+        analogy: "Diskret — bu zinapoyaning pog'onalari (1, 2, 3-pog'ona bor, 1.5-pog'ona yo'q). Uzluksiz — bu silliq qiyalik yoki termometrdagi simob (21.45°C, 21.458°C... istalgan oraliq mavjud).",
+        keyPoint: "Tasniflash doim Diskret (toifalar), Regressiya esa doim Uzluksiz (sonlar) bilan ishlaydi."
+      },
+      linear_formula: {
+        title: "y = wx + b (Chiziqli Regressiya Formulasi)",
+        badge: "Regressiya Poydevori",
+        color: "amber",
+        explanation: "Oddiy chiziqli bog'liqlik formulasi. x — kiruvchi parametr (masalan, uy maydoni), w — vazn (burchak nishabligi), b — erkin koeffitsient (bias, boshlang'ich narx), y — bashorat qilingan natija.",
+        analogy: "Taksiga o'tirganingizda: b — bu eshikni ochish narxi (masalan, 5 000 so'm), w — har bir kilometr narxi (masalan, 2 500 so'm/km), x — bosib o'tilgan masofa.",
+        keyPoint: "Regressiya chizig'ining qiyaligi va balandligini aynan shu w va b parametrlari belgilaydi."
+      },
+      residuals: {
+        title: "Qoldiq Xatolar (Residuals: y - ŷ)",
+        badge: "Xatoliklar",
+        color: "cyan",
+        explanation: "Haqiqiy kuzatilgan qiymat (y) bilan model bashorat qilgan qiymat (ŷ) orasidagi vertikal masofa. Agar nuqta chiziqdan yuqorida bo'lsa xato musbat, pastda bo'lsa manfiy bo'ladi.",
+        analogy: "Bozorda sotuvchi tarvuzni 20 000 so'm deb o'yladi, taroziga qo'ygach 23 000 so'm chiqdi. Qoldiq xato: 23 000 - 20 000 = +3 000 so'm.",
+        keyPoint: "Regressiya modelining asosiy maqsadi barcha nuqtalar bo'yicha bu qoldiqlar yig'indisini nolga yaqinlashtirishdir."
+      },
+      mse: {
+        title: "MSE (Mean Squared Error — Kvadratik Xato)",
+        badge: "Metrika",
+        color: "reg",
+        explanation: "Har bir xatoning kvadratini olib, ularning o'rtachasini hisoblaydi. Kvadratga ko'tarish xatolarning manfiyligini yo'qotadi va eng muhimi: katta xatolarni qattiq jazolaydi!",
+        analogy: "Darsga 1 daqiqa kechikkan talabaga ogohlantirish beriladi (1²=1), lekin 10 daqiqa kechikkan talaba 10 marta emas, 100 barobar qattiq jazolanadi (10²=100)!",
+        keyPoint: "Agar ma'lumotlarda katta yanglishishlar xavfli bo'lsa (masalan, dori dozasi, samolyot yoqilg'isi), MSE eng yaxshi metrikadir."
+      },
+      r2_score: {
+        title: "R² Score (Determinatsiya Koeffitsienti)",
+        badge: "Model Sifati",
+        color: "indigo",
+        explanation: "Model ma'lumotlardagi tarqoqlikni (o'zgaruvchanlikni) necha foizga tushunganini ko'rsatuvchi son. Odatda 0 dan 1 gacha (0% dan 100% gacha) bo'ladi.",
+        analogy: "R² = 0.88 degani: 'Uylarning narxi nima sababdan har xil ekanligini ushbu model 88% aniqlikda tushuntirib bera oladi, qolgan 12% esa tasodifiy omillardir'.",
+        keyPoint: "R² = 1 — ideal model. R² = 0 — model shunchaki hamma uylarga bir xil o'rtacha narxni aytyapti degani."
+      }
+    };
+
+    // Main App Component
+    function App() {
+      const [activeTab, setActiveTab] = useState(0);
+      const [glossaryKey, setGlossaryKey] = useState(null);
+
+      const tabs = [
+        { id: 0, title: "1. Asosiy Farq & Nazariya", icon: "bookOpen" },
+        { id: 1, title: "2. Vizual Laboratoriya", icon: "activity" },
+        { id: 2, title: "3. Formulalar & Metrikalar", icon: "calculator" },
+        { id: 3, title: "4. Algoritmlar & Test", icon: "award" },
+      ];
+
+      return (
+        <div className="min-h-screen bg-white text-slate-800 flex flex-col justify-between selection:bg-indigo-100 selection:text-indigo-900">
+          {/* Top Clean Header */}
+          <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-emerald-400 flex items-center justify-center text-white shadow-sm shadow-indigo-200">
+                  <Icon name="layers" className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-extrabold text-lg tracking-tight text-slate-900">
+                      ML Paradigmalari:
+                    </span>
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                      AIGrow Education
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 font-medium">
+                    Tasniflash (Classification) <span className="text-slate-300">vs</span> Regressiya (Regression)
+                  </p>
+                </div>
+              </div>
+
+              {/* Dual Color Concept Badges & Glossary Quick Access */}
+              <div className="flex items-center gap-2 sm:gap-3">
+                <button 
+                  onClick={() => setGlossaryKey('discrete_continuous')}
+                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-colors"
+                >
+                  <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
+                  Tasniflash: Toifalar (Diskret)
+                </button>
+                <button 
+                  onClick={() => setGlossaryKey('linear_formula')}
+                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors"
+                >
+                  <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+                  Regressiya: Qiymatlar (Uzluksiz)
+                </button>
+                <button
+                  onClick={() => setGlossaryKey('supervised')}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-all shadow-sm"
+                >
+                  <Icon name="helpCircle" className="w-4 h-4 text-emerald-400" />
+                  <span>Lug'at & Tushunchalar</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Navigation Tabs Bar */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100 flex overflow-x-auto no-scrollbar">
+              {tabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex items-center gap-2 py-3 px-4 border-b-2 font-semibold text-sm whitespace-nowrap transition-all duration-200 ${
+                      isActive
+                        ? "border-indigo-600 text-indigo-600 bg-indigo-50/50"
+                        : "border-transparent text-slate-500 hover:text-slate-900 hover:border-slate-300"
+                    }`}
+                  >
+                    <Icon name={tab.icon} className={`w-4 h-4 ${isActive ? "text-indigo-600" : "text-slate-400"}`} />
+                    {tab.title}
+                  </button>
+                );
+              })}
+            </div>
+          </header>
+
+          {/* Main Module Content */}
+          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            {activeTab === 0 && <Module1Theory setGlossaryKey={setGlossaryKey} />}
+            {activeTab === 1 && <Module2Lab setGlossaryKey={setGlossaryKey} />}
+            {activeTab === 2 && <Module3Metrics setGlossaryKey={setGlossaryKey} />}
+            {activeTab === 3 && <Module4Quiz setGlossaryKey={setGlossaryKey} />}
+          </main>
+
+          {/* Footer */}
+          <footer className="border-t border-slate-200 bg-white py-6">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Interaktiv Data Science & Machine Learning Kursi uchun maxsus tayyorlandi</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <span>Konseptlar: <strong>Supervised Learning</strong></span>
+                <span>•</span>
+                <span className="text-indigo-600 font-semibold">Tasniflash</span>
+                <span>•</span>
+                <span className="text-amber-600 font-semibold">Regressiya</span>
+              </div>
+            </div>
+          </footer>
+
+          {/* Glowing Glossary Modal */}
+          {glossaryKey && (
+            <GlossaryModal 
+              item={GLOSSARY_ITEMS[glossaryKey]} 
+              onClose={() => setGlossaryKey(null)} 
+            />
+          )}
+        </div>
+      );
+    }
+
+    // ==========================================
+    // MODULE 1: ASOSIY FARQ VA NAZARIYA
+    // ==========================================
+    function Module1Theory({ setGlossaryKey }) {
+      const arenaExamples = [
+        {
+          id: 1,
+          question: "Mijoz kelgusi oyda bank kreditini to'lay oladimi yoki yo'qmi?",
+          type: "classification",
+          output: "2 ta toifa: 'Ha' (Qaytaradi) yoki 'Yo'q' (Defolt)",
+          explanation: "Natija sonli miqdor emas, balki ikki qat'iy sinfdan biriga (Ha/Yo'q) tegishli diskret xulosa bo'lgani uchun bu Tasniflash (Binary Classification) masalasidir.",
+          badge: "Moliya & Bank",
+          color: "indigo"
+        },
+        {
+          id: 2,
+          question: "Toshkent shahridagi 85 m² xonadonning bozor narxini aniqlash",
+          type: "regression",
+          output: "Uzluksiz pul qiymati: Masalan $78,400 yoki $81,250",
+          explanation: "Natija aniq dollar yoki so'm ko'rinishidagi uzluksiz son bo'ladi. Narx istalgan oraliqda o'zgarishi mumkin bo'lgani sababli bu Regressiya masalasidir.",
+          badge: "Ko'chmas Mulk",
+          color: "amber"
+        },
+        {
+          id: 3,
+          question: "Kelgan yangi elektron xat Spam yoki Foydali xat ekanligini ajratish",
+          type: "classification",
+          output: "2 ta kategoriya: 'Spam' yoki 'Inbox'",
+          explanation: "Har bir xat qat'iy ravishda ma'lum qutiga tushadi. Hech qanday '24.5 dona spam' degan son bo'lmaydi — faqat kategoriya aniqlanadi.",
+          badge: "Kiberxavfsizlik",
+          color: "indigo"
+        },
+        {
+          id: 4,
+          question: "Ertaga havo harorati necha daraja bo'lishini bashorat qilish",
+          type: "regression",
+          output: "Uzluksiz harorat: Masalan 24.6°C yoki 18.2°C",
+          explanation: "Harorat termometrda uzluksiz o'zgaruvchi sonli fizik kattalikdir (masalan, 22.4°C). Shuning uchun bu aniq Regressiya hisoblanadi.",
+          badge: "Gidrometeorologiya",
+          color: "amber"
+        },
+        {
+          id: 5,
+          question: "Talabaning yakuniy test imtihonida to'playdigan aniq bali (0 dan 100 gacha)",
+          type: "regression",
+          output: "Sonli natija: Masalan 84.5 ball",
+          explanation: "Agar 'O'tdi / Yiqildi' deb sinfga ajratsak tasniflash bo'lardi, lekin aniq sonli ballni bashorat qilish — bu Regressiyadir.",
+          badge: "Ta'lim",
+          color: "amber"
+        },
+        {
+          id: 6,
+          question: "Rentgen tasviriga qarab bemorda zotiljam (pnevmoniya) bor yoki yo'qligini aniqlash",
+          type: "classification",
+          output: "Tibbiy tashxis: 'Kasal' yoki 'Sog'lom'",
+          explanation: "Bu yerda model toifani ajratadi: bemor rentgenida kasallik alomati mavjudmi yoki yo'qmi. Bu klassik tibbiy tasniflashdir.",
+          badge: "Tibbiyot AI",
+          color: "indigo"
+        },
+        {
+          id: 7,
+          question: "Taksi chaqirganda haydovchi yetib kelishiga qancha daqiqa ketishini hisoblash",
+          type: "regression",
+          output: "Vaqt davomiyligi: Masalan 7.4 daqiqa",
+          explanation: "Yetib kelish vaqti (ETA) — bu uzluksiz sonli kattalik. U yo'l tirbandligi, masofaga qarab doimiy o'zgaradi.",
+          badge: "Transport & Logistika",
+          color: "amber"
+        },
+        {
+          id: 8,
+          question: "Mijoz qaysi tarif rejasini tanlaydi: 'Standart', 'Premium' yoki 'Biznes'?",
+          type: "classification",
+          output: "Ko'p sinfli toifa: 3 ta reja variantlari",
+          explanation: "Bu bir necha toifalar orasidan tanlash (Multi-class classification). Natija son emas, aniq tarif nomi bo'ladi.",
+          badge: "Marketing",
+          color: "indigo"
+        }
+      ];
+
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [userAnswers, setUserAnswers] = useState({});
+      const [showResult, setShowResult] = useState(false);
+      const [score, setScore] = useState(0);
+
+      const currentItem = arenaExamples[currentIndex];
+      const hasAnsweredCurrent = userAnswers[currentItem.id] !== undefined;
+
+      const handleChoice = (choice) => {
+        if (hasAnsweredCurrent) return;
+        const isCorrect = choice === currentItem.type;
+        setUserAnswers(prev => ({ ...prev, [currentItem.id]: { choice, isCorrect } }));
+        if (isCorrect) setScore(s => s + 1);
+        setShowResult(true);
+      };
+
+      const handleNext = () => {
+        if (currentIndex < arenaExamples.length - 1) {
+          setCurrentIndex(i => i + 1);
+          setShowResult(false);
+        }
+      };
+
+      const handleReset = () => {
+        setCurrentIndex(0);
+        setUserAnswers({});
+        setShowResult(false);
+        setScore(0);
+      };
+
+      return (
+        <div className="space-y-10">
+          {/* Hero Section */}
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+              <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
+              Modul 1: Poydevor va Asosiy Farq
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Machine Learning’ning Ikki Buyuk Qanoti
+            </h1>
+            <p className="text-base text-slate-600 leading-relaxed">
+              Supervised Learning (Nazorat ostidagi ta'lim)da biz kompyuterga savol bilan birga to'g'ri javoblarni o'rgatamiz. 
+              Lekin bu javoblar qanday shaklda bo'lishiga qarab barcha modellar ikki asosiy toifaga bo'linadi.
+            </p>
+          </div>
+
+          {/* Side by Side Comparative Breakdown Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Classification Card */}
+            <div className="clean-card p-6 sm:p-8 rounded-2xl border-l-4 border-l-indigo-600 relative overflow-hidden group">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+              
+              <div className="flex items-center justify-between mb-4">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  Kategoriya / Guruh
+                </span>
+                <button 
+                  onClick={() => setGlossaryKey('discrete_continuous')}
+                  className="text-slate-400 hover:text-indigo-600 transition-colors p-1"
+                  title="Diskret tushunchasini o'qish"
+                >
+                  <Icon name="helpCircle" className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shadow-md shadow-indigo-200">
+                  <Icon name="target" className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-2xl font-bold text-slate-900">Tasniflash</h3>
+                  <span className="text-xs font-semibold text-indigo-600 uppercase tracking-wider font-mono">Classification</span>
+                </div>
+              </div>
+
+              <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+                Kiruvchi ma'lumotni oldindan belgilangan <strong>diskret (aniq) toifalarga</strong> yoki qutilarga ajratish. 
+                Model har doim: <span className="text-indigo-700 font-semibold italic">"Bu qaysi sinfga tegishli?"</span> degan savolga javob izlaydi.
+              </p>
+
+              <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80 mb-6">
+                <div className="flex items-start gap-2.5 text-xs text-slate-700">
+                  <span className="w-5 h-5 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0 mt-0.5">?</span>
+                  <div>
+                    <strong>Asosiy Savol:</strong> "Ushbu ob'ekt qaysi guruhga mansub? (A yoki B?)"
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5 text-xs text-slate-700">
+                  <span className="w-5 h-5 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0 mt-0.5">Y</span>
+                  <div>
+                    <strong>Chiqish Qiymati (Label):</strong> Diskret sinflar (Mushuk / It, Spam / Muhim, Ha / Yo'q).
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5 text-xs text-slate-700">
+                  <span className="w-5 h-5 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0 mt-0.5">⚙️</span>
+                  <div>
+                    <strong>Keng tarqalgan modellar:</strong> Logistic Regression, Decision Tree Classifier, SVM, Random Forest Classifier.
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-slate-100 pt-4">
+                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Hayotiy Misol</span>
+                <p className="text-xs text-slate-600 italic bg-indigo-50/40 p-2.5 rounded-lg border border-indigo-100">
+                  "Elektron pochtangizga xat kelganda, filtr uning matnini tahlil qilib, 'Spam' yoki 'Asosiy' degan ikki qutidan biriga tashlaydi."
+                </p>
+              </div>
+            </div>
+
+            {/* Regression Card */}
+            <div className="clean-card p-6 sm:p-8 rounded-2xl border-l-4 border-l-amber-500 relative overflow-hidden group">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-amber-50 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+
+              <div className="flex items-center justify-between mb-4">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                  Sonli Qiymat / Miqdor
+                </span>
+                <button 
+                  onClick={() => setGlossaryKey('linear_formula')}
+                  className="text-slate-400 hover:text-amber-600 transition-colors p-1"
+                  title="Chiziqli formulani ko'rish"
+                >
+                  <Icon name="helpCircle" className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-xl shadow-md shadow-amber-200">
+                  <Icon name="trendingUp" className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-2xl font-bold text-slate-900">Regressiya</h3>
+                  <span className="text-xs font-semibold text-amber-600 uppercase tracking-wider font-mono">Regression</span>
+                </div>
+              </div>
+
+              <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+                Ob'ektning <strong>uzluksiz sonli qiymatini (miqdorini)</strong> bashorat qilish. 
+                Model har doim: <span className="text-amber-700 font-semibold italic">"Qancha? Necha pul? Necha daraja?"</span> degan savolga son bilan javob beradi.
+              </p>
+
+              <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80 mb-6">
+                <div className="flex items-start gap-2.5 text-xs text-slate-700">
+                  <span className="w-5 h-5 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0 mt-0.5">?</span>
+                  <div>
+                    <strong>Asosiy Savol:</strong> "Ushbu ko'rsatkich qanchaga teng bo'ladi? (Uzluksiz son)"
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5 text-xs text-slate-700">
+                  <span className="w-5 h-5 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0 mt-0.5">Y</span>
+                  <div>
+                    <strong>Chiqish Qiymati (Label):</strong> Cheksiz oraliqdagi son ($125,500, 24.5°C, 35.8 km/soat).
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5 text-xs text-slate-700">
+                  <span className="w-5 h-5 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0 mt-0.5">⚙️</span>
+                  <div>
+                    <strong>Keng tarqalgan modellar:</strong> Linear Regression, Ridge/Lasso, Decision Tree Regressor, SVR.
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-slate-100 pt-4">
+                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Hayotiy Misol</span>
+                <p className="text-xs text-slate-600 italic bg-amber-50/40 p-2.5 rounded-lg border border-amber-100">
+                  "Uyingiz maydoni, qavatlar soni va joylashgan hududini kiritganingizda, model uning bozor bahosi taxminan $84,200 bo'lishini hisoblab beradi."
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive "Sort & Predict Arena" */}
+          <div className="clean-card rounded-2xl p-6 sm:p-8 bg-gradient-to-b from-white to-slate-50/50 border border-slate-200">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-200 gap-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-100 text-indigo-800">
+                    Interaktiv Arena
+                  </span>
+                  <h3 className="text-xl font-bold text-slate-900">Saralash Arenasi: Tasniflashmi yoki Regressiya?</h3>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Har bir amaliy vaziyatni o'qing va uning to'g'ri paradigmasini tanlang. Bilimingizni sinab ko'ring!
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="text-right">
+                  <span className="text-xs text-slate-500 font-medium">Natijangiz:</span>
+                  <div className="text-lg font-extrabold text-slate-900 font-mono">
+                    <span className="text-indigo-600">{score}</span> / {arenaExamples.length}
+                  </div>
+                </div>
+                <button
+                  onClick={handleReset}
+                  className="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors"
+                  title="Boshidan boshlash"
+                >
+                  <Icon name="refresh" className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Progress Bar */}
+            <div className="w-full bg-slate-100 h-2 rounded-full mt-6 overflow-hidden">
+              <div 
+                className="bg-indigo-600 h-full transition-all duration-300 rounded-full"
+                style={{ width: `${((currentIndex + 1) / arenaExamples.length) * 100}%` }}
+              ></div>
+            </div>
+
+            {/* Active Card in Arena */}
+            <div className="mt-8 max-w-2xl mx-auto">
+              <div className="clean-card p-6 sm:p-8 rounded-2xl bg-white shadow-sm border border-slate-200 space-y-6">
+                <div className="flex items-center justify-between">
+                  <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                    Vaziyat {currentIndex + 1} / {arenaExamples.length}
+                  </span>
+                  <span className="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100">
+                    {currentItem.badge}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Muammo & Vazifa:</span>
+                  <h4 className="text-xl font-bold text-slate-900 leading-snug">
+                    "{currentItem.question}"
+                  </h4>
+                </div>
+
+                {/* Selection Buttons */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                  <button
+                    disabled={hasAnsweredCurrent}
+                    onClick={() => handleChoice("classification")}
+                    className={`p-4 rounded-xl border-2 flex items-center justify-between font-bold text-sm transition-all duration-200 ${
+                      hasAnsweredCurrent
+                        ? currentItem.type === "classification"
+                          ? "border-indigo-600 bg-indigo-50 text-indigo-700 shadow-sm"
+                          : userAnswers[currentItem.id]?.choice === "classification"
+                          ? "border-rose-400 bg-rose-50 text-rose-700"
+                          : "border-slate-200 opacity-40 bg-white"
+                        : "border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 text-slate-800"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <Icon name="target" className="w-4 h-4" />
+                      </div>
+                      <span>Tasniflash (Classification)</span>
+                    </div>
+                    {hasAnsweredCurrent && currentItem.type === "classification" && (
+                      <span className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs">
+                        <Icon name="check" className="w-3.5 h-3.5" />
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    disabled={hasAnsweredCurrent}
+                    onClick={() => handleChoice("regression")}
+                    className={`p-4 rounded-xl border-2 flex items-center justify-between font-bold text-sm transition-all duration-200 ${
+                      hasAnsweredCurrent
+                        ? currentItem.type === "regression"
+                          ? "border-amber-500 bg-amber-50 text-amber-800 shadow-sm"
+                          : userAnswers[currentItem.id]?.choice === "regression"
+                          ? "border-rose-400 bg-rose-50 text-rose-700"
+                          : "border-slate-200 opacity-40 bg-white"
+                        : "border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 text-slate-800"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <Icon name="trendingUp" className="w-4 h-4" />
+                      </div>
+                      <span>Regressiya (Regression)</span>
+                    </div>
+                    {hasAnsweredCurrent && currentItem.type === "regression" && (
+                      <span className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs">
+                        <Icon name="check" className="w-3.5 h-3.5" />
+                      </span>
+                    )}
+                  </button>
+                </div>
+
+                {/* Explanation Card after Choice */}
+                {hasAnsweredCurrent && (
+                  <div className={`p-4 rounded-xl border transition-all animate-fadeIn ${
+                    userAnswers[currentItem.id].isCorrect
+                      ? "bg-emerald-50/70 border-emerald-200 text-emerald-900"
+                      : "bg-rose-50/70 border-rose-200 text-rose-900"
+                  }`}>
+                    <div className="flex items-center gap-2 mb-2 font-bold text-sm">
+                      {userAnswers[currentItem.id].isCorrect ? (
+                        <>
+                          <span className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">
+                            <Icon name="check" className="w-3 h-3" />
+                          </span>
+                          <span>Juda to'g'ri! Barakalla!</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs">
+                            <Icon name="x" className="w-3 h-3" />
+                          </span>
+                          <span>Afsuski xato tanlov. Tahlilni o'qing:</span>
+                        </>
+                      )}
+                    </div>
+
+                    <p className="text-xs leading-relaxed text-slate-700 mb-2">
+                      {currentItem.explanation}
+                    </p>
+
+                    <div className="text-xs font-semibold pt-1 border-t border-slate-200/60 flex items-center gap-1.5 text-slate-600">
+                      <span className="text-slate-400">Kutilgan Chiqish:</span>
+                      <code className="bg-white/80 px-2 py-0.5 rounded text-indigo-700 border border-slate-200 font-mono">
+                        {currentItem.output}
+                      </code>
+                    </div>
+                  </div>
+                )}
+
+                {/* Next button */}
+                {hasAnsweredCurrent && (
+                  <div className="flex justify-end pt-2">
+                    {currentIndex < arenaExamples.length - 1 ? (
+                      <button
+                        onClick={handleNext}
+                        className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-sm"
+                      >
+                        <span>Keyingi vaziyat</span>
+                        <Icon name="arrowRight" className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-bold text-emerald-600">
+                          Barcha 8 ta vaziyatni yakunladingiz!
+                        </span>
+                        <button
+                          onClick={handleReset}
+                          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-sm"
+                        >
+                          Qaytadan sinash
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==========================================
+    // MODULE 2: VIZUAL LABORATORIYA (PLAYGROUND)
+    // ==========================================
+    function Module2Lab({ setGlossaryKey }) {
+      const [viewMode, setViewMode] = useState("classification"); // "classification" | "regression"
+
+      return (
+        <div className="space-y-8">
+          {/* Header & Toggle */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 mb-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Modul 2: Jonli Simulyator
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                Vizual Laboratoriya: Qaror Chegarasi vs Qoldiq Chiziq
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                Ikki model ma'lumotlarni qanday idrok etishini amalda sinab ko'ring va o'zgarishlarni bevosita kuzating.
+              </p>
+            </div>
+
+            {/* Switch Mode Controls */}
+            <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 shrink-0">
+              <button
+                onClick={() => setViewMode("classification")}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                  viewMode === "classification"
+                    ? "bg-indigo-600 text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Icon name="target" className="w-4 h-4" />
+                <span>1. Tasniflash Chegarasi</span>
+              </button>
+              <button
+                onClick={() => setViewMode("regression")}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                  viewMode === "regression"
+                    ? "bg-amber-500 text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Icon name="trendingUp" className="w-4 h-4" />
+                <span>2. Chiziqli Regressiya</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Interactive Views */}
+          {viewMode === "classification" ? (
+            <ClassificationPlayground setGlossaryKey={setGlossaryKey} />
+          ) : (
+            <RegressionPlayground setGlossaryKey={setGlossaryKey} />
+          )}
+        </div>
+      );
+    }
+
+    // 2.A: Classification Interactive Playground
+    function ClassificationPlayground({ setGlossaryKey }) {
+      // Pre-populated data points
+      const initialPoints = [
+        // Class A: Indigo (e.g., Sog'lom / A guruh)
+        { x: 70, y: 80, classType: 'A' },
+        { x: 90, y: 120, classType: 'A' },
+        { x: 120, y: 70, classType: 'A' },
+        { x: 140, y: 130, classType: 'A' },
+        { x: 80, y: 180, classType: 'A' },
+        { x: 160, y: 90, classType: 'A' },
+        { x: 110, y: 160, classType: 'A' },
+
+        // Class B: Emerald (e.g., Xavfli / B guruh)
+        { x: 260, y: 220, classType: 'B' },
+        { x: 280, y: 160, classType: 'B' },
+        { x: 310, y: 240, classType: 'B' },
+        { x: 340, y: 190, classType: 'B' },
+        { x: 250, y: 280, classType: 'B' },
+        { x: 360, y: 270, classType: 'B' },
+        { x: 300, y: 130, classType: 'B' },
+      ];
+
+      const [points, setPoints] = useState(initialPoints);
+      const [kNeighbors, setKNeighbors] = useState(3);
+      const [latestPoint, setLatestPoint] = useState(null);
+      const [nearestLines, setNearestLines] = useState([]);
+      const svgRef = useRef(null);
+
+      // Handle user clicking on canvas to add a new point
+      const handleCanvasClick = (e) => {
+        const svg = svgRef.current;
+        if (!svg) return;
+        const rect = svg.getBoundingClientRect();
+        const clientX = e.clientX - rect.left;
+        const clientY = e.clientY - rect.top;
+
+        // Scale to 400x320 SVG coordinates
+        const scaleX = 420 / rect.width;
+        const scaleY = 320 / rect.height;
+        const x = clientX * scaleX;
+        const y = clientY * scaleY;
+
+        // Calculate K nearest neighbors from existing points
+        const distances = points.map(p => {
+          const dist = Math.hypot(p.x - x, p.y - y);
+          return { ...p, dist };
+        });
+
+        distances.sort((a, b) => a.dist - b.dist);
+        const topK = distances.slice(0, kNeighbors);
+
+        // Majority voting
+        const countA = topK.filter(p => p.classType === 'A').length;
+        const countB = topK.filter(p => p.classType === 'B').length;
+        const assignedClass = countA >= countB ? 'A' : 'B';
+
+        const newPt = { x, y, classType: assignedClass, isNew: true, countA, countB };
+        setLatestPoint(newPt);
+        setNearestLines(topK.map(p => ({ fromX: x, fromY: y, toX: p.x, toY: p.y, classType: p.classType })));
+        setPoints(prev => [...prev, newPt]);
+      };
+
+      const handleClear = () => {
+        setPoints(initialPoints);
+        setLatestPoint(null);
+        setNearestLines([]);
+      };
+
+      return (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Canvas Interactive Board */}
+          <div className="lg:col-span-8 clean-card p-6 rounded-2xl bg-white border border-slate-200">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+              <div>
+                <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                  KNN (K-Nearest Neighbors) Qaror Chegarasi
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Maydonning istalgan joyiga sichqoncha bilan bosing — yangi nuqta qo'shiladi va avtomatik sinfga ajratiladi!
+                </p>
+              </div>
+              <button
+                onClick={handleClear}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors self-start sm:self-auto"
+              >
+                Tozalash
+              </button>
+            </div>
+
+            {/* Interactive SVG Area */}
+            <div className="mt-4 relative bg-slate-50/60 rounded-xl border border-slate-200 overflow-hidden cursor-crosshair">
+              {/* Decision Boundary Background Gradient (conceptual separating plane) */}
+              <div 
+                className="absolute inset-0 opacity-20 pointer-events-none"
+                style={{
+                  background: 'linear-gradient(125deg, rgba(79, 70, 229, 0.4) 0%, rgba(79, 70, 229, 0.1) 45%, rgba(16, 185, 129, 0.1) 55%, rgba(16, 185, 129, 0.4) 100%)'
+                }}
+              />
+
+              <svg
+                ref={svgRef}
+                viewBox="0 0 420 320"
+                className="w-full h-80 select-none block"
+                onClick={handleCanvasClick}
+              >
+                {/* Grid lines */}
+                <defs>
+                  <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                    <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#e2e8f0" strokeWidth="0.75" />
+                  </pattern>
+                </defs>
+                <rect width="420" height="320" fill="url(#grid)" />
+
+                {/* Animated Decision Boundary Line */}
+                <line
+                  x1="60"
+                  y1="310"
+                  x2="360"
+                  y2="20"
+                  stroke="#94a3b8"
+                  strokeWidth="2"
+                  strokeDasharray="6 4"
+                />
+                <text x="70" y="300" fill="#64748b" fontSize="10" fontWeight="bold">
+                  Qaror Chegarasi (Decision Boundary)
+                </text>
+
+                {/* Lines to nearest neighbors */}
+                {nearestLines.map((line, idx) => (
+                  <line
+                    key={idx}
+                    x1={line.fromX}
+                    y1={line.fromY}
+                    x2={line.toX}
+                    y2={line.toY}
+                    stroke={line.classType === 'A' ? "#6366f1" : "#10b981"}
+                    strokeWidth="1.5"
+                    strokeDasharray="3 3"
+                    className="animate-pulse"
+                  />
+                ))}
+
+                {/* Render Existing Points */}
+                {points.map((pt, idx) => {
+                  const isA = pt.classType === 'A';
+                  return (
+                    <g key={idx} className="transition-all duration-300">
+                      <circle
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={pt.isNew ? 8 : 6}
+                        fill={isA ? "#4f46e5" : "#10b981"}
+                        stroke="#ffffff"
+                        strokeWidth="2"
+                        className={pt.isNew ? "filter drop-shadow-md animate-bounce" : ""}
+                      />
+                    </g>
+                  );
+                })}
+              </svg>
+
+              {/* Legend & Hint */}
+              <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-xs bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-slate-200/80">
+                <div className="flex items-center gap-4">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block"></span>
+                    <strong className="text-slate-800">A Guruhi (Masalan: Sog'lom)</strong>
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+                    <strong className="text-slate-800">B Guruhi (Masalan: Xavf guruh)</strong>
+                  </span>
+                </div>
+                <span className="text-slate-400 font-medium hidden sm:inline">
+                  Bosib yangi nuqta qo'shing 👆
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Controls & Realtime Explanation Sidebar */}
+          <div className="lg:col-span-4 space-y-6">
+            {/* K-Value Slider */}
+            <div className="clean-card p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  Qo'shnilar soni (K = {kNeighbors})
+                </label>
+                <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  K = {kNeighbors}
+                </span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="7"
+                step="2"
+                value={kNeighbors}
+                onChange={(e) => setKNeighbors(Number(e.target.value))}
+                className="w-full accent-indigo-600 cursor-pointer"
+              />
+              <p className="text-xs text-slate-500 leading-relaxed">
+                K toq son (1, 3, 5, 7) tanlanadi, toki ovoz berishda tenglik yuzaga kelmasin. Yangi nuqta o'ziga eng yaqin <strong>{kNeighbors} ta qo'shnining</strong> ovoziga qarab sinfga kiritiladi.
+              </p>
+            </div>
+
+            {/* Latest Classification Result Card */}
+            <div className="clean-card p-6 rounded-2xl bg-white border border-slate-200">
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">
+                So'nggi Bashorat Natijasi
+              </span>
+              {latestPoint ? (
+                <div className="space-y-3">
+                  <div className={`p-4 rounded-xl border flex items-center justify-between ${
+                    latestPoint.classType === 'A'
+                      ? "bg-indigo-50 border-indigo-200 text-indigo-900"
+                      : "bg-emerald-50 border-emerald-200 text-emerald-900"
+                  }`}>
+                    <div>
+                      <div className="text-xs uppercase font-semibold">Ajratilgan Sinf:</div>
+                      <div className="text-lg font-extrabold">
+                        {latestPoint.classType === 'A' ? "A Guruhi (Binafsha)" : "B Guruhi (Yashil)"}
+                      </div>
+                    </div>
+                    <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center font-bold text-lg shadow-sm border border-slate-200">
+                      {latestPoint.classType}
+                    </div>
+                  </div>
+
+                  <div className="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200/80 space-y-1">
+                    <div><strong>Ovozlar nisbati:</strong></div>
+                    <div className="flex items-center justify-between text-slate-500">
+                      <span>A guruhi qo'shnilari:</span>
+                      <strong className="text-indigo-600">{latestPoint.countA} ta</strong>
+                    </div>
+                    <div className="flex items-center justify-between text-slate-500">
+                      <span>B guruhi qo'shnilari:</span>
+                      <strong className="text-emerald-600">{latestPoint.countB} ta</strong>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center py-8 text-slate-400 space-y-2">
+                  <Icon name="target" className="w-8 h-8 mx-auto text-slate-300 stroke-1" />
+                  <p className="text-xs">
+                    Maydon ustiga bosing — KNN qanday qilib nuqtani sinflarga ajratishini shu yerda ko'rasiz.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // 2.B: Regression Interactive Playground
+    function RegressionPlayground({ setGlossaryKey }) {
+      // House size (m²) vs Actual Price ($k)
+      const dataPoints = [
+        { size: 50, price: 58 },
+        { size: 65, price: 72 },
+        { size: 80, price: 84 },
+        { size: 95, price: 92 },
+        { size: 110, price: 115 },
+        { size: 130, price: 122 },
+        { size: 150, price: 148 },
+        { size: 175, price: 162 },
+        { size: 190, price: 184 },
+      ];
+
+      // Linear Regression model parameters: y = w*x + b
+      // Price = 0.82 * size + 22 ($k)
+      const w = 0.82;
+      const b = 22;
+
+      const [selectedSize, setSelectedSize] = useState(105);
+      const [showResiduals, setShowResiduals] = useState(true);
+
+      const predictedPrice = (w * selectedSize + b).toFixed(1);
+
+      // SVG coordinate helpers (SVG size: 480 x 300)
+      // X range: 40m² -> 210m²  (padding 40 to 440)
+      // Y range: 30k -> 200k    (padding 260 to 30)
+      const mapX = (size) => 50 + ((size - 40) / (210 - 40)) * 390;
+      const mapY = (price) => 260 - ((price - 30) / (200 - 30)) * 220;
+
+      return (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Scatter Plot & Best Fit Line SVG */}
+          <div className="lg:col-span-8 clean-card p-6 rounded-2xl bg-white border border-slate-200">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+              <div>
+                <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                  Chiziqli Regressiya: Uy Maydoni (m²) va Narxi ($k)
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Ushbu chiziq modelning optimal mos keluvchi chizig'i (<span className="font-mono text-amber-700">y = wx + b</span>) hisoblanadi.
+                </p>
+              </div>
+
+              {/* Residuals Toggle */}
+              <button
+                onClick={() => setShowResiduals(!showResiduals)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                  showResiduals
+                    ? "bg-amber-50 text-amber-800 border-amber-300"
+                    : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${showResiduals ? "bg-amber-500" : "bg-slate-400"}`}></span>
+                Qoldiq Xatolar (Residuals): {showResiduals ? "Yoqilgan" : "O'chirilgan"}
+              </button>
+            </div>
+
+            {/* SVG Visual Stage */}
+            <div className="mt-4 relative bg-slate-50/70 rounded-xl border border-slate-200 overflow-hidden">
+              <svg viewBox="0 0 480 300" className="w-full h-80 select-none block">
+                {/* Axes and Grid */}
+                <line x1="50" y1="260" x2="450" y2="260" stroke="#cbd5e1" strokeWidth="1.5" />
+                <line x1="50" y1="30" x2="50" y2="260" stroke="#cbd5e1" strokeWidth="1.5" />
+
+                {/* X Axis Tick Labels */}
+                {[50, 80, 110, 140, 170, 200].map(sz => (
+                  <g key={sz}>
+                    <line x1={mapX(sz)} y1="260" x2={mapX(sz)} y2="265" stroke="#94a3b8" />
+                    <text x={mapX(sz)} y="278" fontSize="10" fill="#64748b" textAnchor="middle" fontWeight="500">
+                      {sz}m²
+                    </text>
+                  </g>
+                ))}
+
+                {/* Y Axis Tick Labels */}
+                {[40, 80, 120, 160, 200].map(pr => (
+                  <g key={pr}>
+                    <line x1="45" y1={mapY(pr)} x2="50" y2={mapY(pr)} stroke="#94a3b8" />
+                    <text x="40" y={mapY(pr) + 3} fontSize="10" fill="#64748b" textAnchor="end" fontWeight="500">
+                      ${pr}k
+                    </text>
+                  </g>
+                ))}
+
+                {/* Residual Lines (Vertical distance from actual dot to line) */}
+                {showResiduals && dataPoints.map((pt, idx) => {
+                  const linePrice = w * pt.size + b;
+                  return (
+                    <line
+                      key={idx}
+                      x1={mapX(pt.size)}
+                      y1={mapY(pt.price)}
+                      x2={mapX(pt.size)}
+                      y2={mapY(linePrice)}
+                      stroke="#ef4444"
+                      strokeWidth="2"
+                      strokeDasharray="3 2"
+                    />
+                  );
+                })}
+
+                {/* Best Fit Line: y = wx + b */}
+                <line
+                  x1={mapX(40)}
+                  y1={mapY(w * 40 + b)}
+                  x2={mapX(205)}
+                  y2={mapY(w * 205 + b)}
+                  stroke="#f59e0b"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                />
+
+                {/* Actual Real-world Data Points */}
+                {dataPoints.map((pt, idx) => (
+                  <circle
+                    key={idx}
+                    cx={mapX(pt.size)}
+                    cy={mapY(pt.price)}
+                    r="5"
+                    fill="#0ea5e9"
+                    stroke="#ffffff"
+                    strokeWidth="2"
+                    className="cursor-pointer hover:r-7 transition-all"
+                  />
+                ))}
+
+                {/* Interactive User Prediction Point on Line */}
+                <g>
+                  {/* Vertical guide line from X slider */}
+                  <line
+                    x1={mapX(selectedSize)}
+                    y1="260"
+                    x2={mapX(selectedSize)}
+                    y2={mapY(predictedPrice)}
+                    stroke="#f59e0b"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 3"
+                  />
+                  {/* Glowing Prediction Dot */}
+                  <circle
+                    cx={mapX(selectedSize)}
+                    cy={mapY(predictedPrice)}
+                    r="8"
+                    fill="#f59e0b"
+                    stroke="#ffffff"
+                    strokeWidth="3"
+                    className="filter drop-shadow-md animate-pulse"
+                  />
+                </g>
+              </svg>
+
+              {/* Explanatory Caption Bar */}
+              <div className="absolute top-2 right-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-slate-200 text-xs flex items-center gap-3">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>
+                  <span className="text-slate-700">Haqiqiy uylar (y)</span>
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-3 h-1 bg-amber-500 rounded"></span>
+                  <span className="text-slate-700 font-semibold">Model chizig'i (ŷ)</span>
+                </span>
+                {showResiduals && (
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-3 h-0.5 bg-rose-500 border-dashed"></span>
+                    <span className="text-rose-600 font-medium">Qoldiq xato (y - ŷ)</span>
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Controls & Math Output Sidebar */}
+          <div className="lg:col-span-4 space-y-6">
+            {/* Slider Control */}
+            <div className="clean-card p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  Uy maydonini tanlang (m²)
+                </label>
+                <span className="px-2.5 py-1 rounded text-xs font-bold font-mono bg-amber-50 text-amber-700 border border-amber-200">
+                  {selectedSize} m²
+                </span>
+              </div>
+              <input
+                type="range"
+                min="45"
+                max="200"
+                value={selectedSize}
+                onChange={(e) => setSelectedSize(Number(e.target.value))}
+                className="w-full accent-amber-500 cursor-pointer"
+              />
+              <div className="flex justify-between text-xs text-slate-400 font-mono">
+                <span>45 m²</span>
+                <span>120 m²</span>
+                <span>200 m²</span>
+              </div>
+            </div>
+
+            {/* Calculated Dynamic Prediction Card */}
+            <div className="clean-card p-6 rounded-2xl bg-gradient-to-br from-white to-amber-50/40 border border-amber-200/80 shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-amber-800 uppercase tracking-wider">
+                  Regressiya Bashorati
+                </span>
+                <button
+                  onClick={() => setGlossaryKey('linear_formula')}
+                  className="text-amber-600 hover:text-amber-800"
+                  title="Formulani ko'rish"
+                >
+                  <Icon name="helpCircle" className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="text-center py-2">
+                <span className="text-xs text-slate-500 font-medium block">Taxminiy Narx:</span>
+                <span className="text-4xl font-extrabold text-slate-900 tracking-tight font-mono text-amber-600">
+                  ${(Number(predictedPrice) * 1000).toLocaleString('en-US')}
+                </span>
+                <span className="text-xs text-slate-500 block mt-1">
+                  ({predictedPrice} ming dollar)
+                </span>
+              </div>
+
+              {/* Equation breakdown */}
+              <div className="bg-white p-3 rounded-xl border border-slate-200 text-xs font-mono text-slate-700 space-y-1">
+                <div className="text-slate-400 font-sans text-2xs uppercase font-bold">Matematik hisob-kitob:</div>
+                <div className="text-indigo-900 font-semibold">
+                  y = w · x + b
+                </div>
+                <div className="text-slate-600">
+                  y = 0.82 × {selectedSize} + 22 = <strong className="text-amber-700">{predictedPrice} ($k)</strong>
+                </div>
+              </div>
+
+              <div className="border-t border-amber-200/60 pt-3 text-xs text-slate-600 leading-relaxed">
+                <strong>💡 Mohiyati:</strong> Regressiya siz qaysi sonni bersangiz ham, chiziq bo'ylab unga to'g'ri keluvchi aniq narxni hisoblab chiqara oladi.
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==========================================
+    // MODULE 3: METRIKALAR & XATO KALKULYATORI
+    // ==========================================
+    function Module3Metrics({ setGlossaryKey }) {
+      // Interactive Error Simulator State
+      const [singleError, setSingleError] = useState(4); // Error magnitude from 1 to 12
+
+      // Baseline error differences for 5 sample houses
+      // e1, e2, e3, e4 are fixed; e5 is driven by the slider
+      const baseErrors = [2, 1, 3, 2];
+      const allErrors = [...baseErrors, singleError];
+
+      // Calculate MAE and MSE
+      const mae = (allErrors.reduce((acc, val) => acc + Math.abs(val), 0) / allErrors.length).toFixed(2);
+      const mse = (allErrors.reduce((acc, val) => acc + Math.pow(val, 2), 0) / allErrors.length).toFixed(2);
+      const rmse = Math.sqrt(mse).toFixed(2);
+
+      return (
+        <div className="space-y-12">
+          {/* Header */}
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+              <span className="w-2 h-2 rounded-full bg-cyan-500"></span>
+              Modul 3: Baholash & Xatolarni O'lchash
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Modelni Qanday Baholaymiz? Formulalar & Metrikalar
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Tasniflashda biz "nechta to'g'ri topildi?" deb o'lchasak, Regressiyada "bashorat qanchalik uzoqqa yanglishdi?" degan xatolikni o'lchaymiz.
+            </p>
+          </div>
+
+          {/* Deep Side-by-Side Metrics Cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Classification Evaluation Metrics */}
+            <div className="clean-card p-6 sm:p-8 rounded-2xl border-t-4 border-t-indigo-600 space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider font-mono">
+                    Tasniflash Baholash
+                  </span>
+                  <h3 className="text-2xl font-bold text-slate-900">Classification Metrikalari</h3>
+                </div>
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+                  <Icon name="target" className="w-5 h-5" />
+                </div>
+              </div>
+
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Tasniflashda to'g'ri va noto'g'ri javoblarning soni hisoblanadi. Eng mashhur vosita — bu <strong>Confusion Matrix (Chalkashlik matritsasi)</strong>.
+              </p>
+
+              {/* Confusion Matrix Mini Visual */}
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                <span className="text-xs font-bold text-slate-700 block">
+                  Confusion Matrix Tushunchasi (Tibbiy misol):
+                </span>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                    <strong className="text-emerald-800 block">TP (True Positive)</strong>
+                    <span className="text-slate-600">Bemor edi va model bemor deb to'g'ri topdi.</span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200">
+                    <strong className="text-rose-800 block">FP (False Positive)</strong>
+                    <span className="text-slate-600">Sog'lom odamga adashib 'kasal' tashxisi qo'yildi.</span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200">
+                    <strong className="text-rose-800 block">FN (False Negative)</strong>
+                    <span className="text-slate-600">Kasal odamni model 'sog'lom' deb o'tkazib yubordi!</span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                    <strong className="text-emerald-800 block">TN (True Negative)</strong>
+                    <span className="text-slate-600">Sog'lom odamni to'g'ri 'sog'lom' dedi.</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Core Metrics list */}
+              <div className="space-y-4">
+                <div className="border border-slate-200 p-3.5 rounded-xl bg-white space-y-1">
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-900">
+                    <span>1. Accuracy (Umumiy aniqlik)</span>
+                    <span className="font-mono text-indigo-600">(TP + TN) / Jami</span>
+                  </div>
+                  <p className="text-2xs text-slate-500">Barcha berilgan taxminlardan qanchasi haqiqatan to'g'ri chiqdi.</p>
+                </div>
+
+                <div className="border border-slate-200 p-3.5 rounded-xl bg-white space-y-1">
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-900">
+                    <span>2. Precision (Ishonchlilik)</span>
+                    <span className="font-mono text-indigo-600">TP / (TP + FP)</span>
+                  </div>
+                  <p className="text-2xs text-slate-500">Model "bu kasal" deb aytgan odamlardan qanchasi haqiqatan kasal bo'lib chiqdi?</p>
+                </div>
+
+                <div className="border border-slate-200 p-3.5 rounded-xl bg-white space-y-1">
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-900">
+                    <span>3. Recall (Qamrov / Eslab qolish)</span>
+                    <span className="font-mono text-indigo-600">TP / (TP + FN)</span>
+                  </div>
+                  <p className="text-2xs text-slate-500">Haqiqiy barcha bemorlarning necha foizini model ushlay oldi?</p>
+                </div>
+
+                <div className="border border-slate-200 p-3.5 rounded-xl bg-white space-y-1">
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-900">
+                    <span>4. F1-Score (Garmonik muvozanat)</span>
+                    <span className="font-mono text-indigo-600">2 × (P × R) / (P + R)</span>
+                  </div>
+                  <p className="text-2xs text-slate-500">Precision va Recall orasidagi adolatli o'rtacha ko'rsatkich.</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Regression Evaluation Metrics */}
+            <div className="clean-card p-6 sm:p-8 rounded-2xl border-t-4 border-t-amber-500 space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-bold text-amber-700 uppercase tracking-wider font-mono">
+                    Regressiya Baholash
+                  </span>
+                  <h3 className="text-2xl font-bold text-slate-900">Regression Metrikalari</h3>
+                </div>
+                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+                  <Icon name="calculator" className="w-5 h-5" />
+                </div>
+              </div>
+
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Regressiyada to'g'ri/noto'g'ri degan chegara bo'lmaydi. Bu yerda model haqiqiy qiymatdan <strong>qanchaga adashganligi (xatolik)</strong> hisoblanadi.
+              </p>
+
+              {/* Formula Cards */}
+              <div className="space-y-3">
+                {/* MAE */}
+                <div className="border border-slate-200 p-3.5 rounded-xl bg-white space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-900">MAE — Mean Absolute Error</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-medium">O'rtacha Mutlaq Xato</span>
+                  </div>
+                  <div className="bg-slate-50 py-1 px-3 rounded-lg text-center font-mono text-xs text-slate-800">
+                    MAE = (1/n) × Σ |yᵢ - ŷᵢ|
+                  </div>
+                  <p className="text-2xs text-slate-500">
+                    O'rtacha hisobda model har bir bashoratda qancha dollarga yoki birlikka yanglishyapti. Tushunish eng oson metrika.
+                  </p>
+                </div>
+
+                {/* MSE */}
+                <div className="border border-slate-200 p-3.5 rounded-xl bg-white space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-slate-900">MSE — Mean Squared Error</span>
+                      <button onClick={() => setGlossaryKey('mse')} className="text-amber-600">
+                        <Icon name="helpCircle" className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <span className="text-xs px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-medium">Kvadratik Xato</span>
+                  </div>
+                  <div className="bg-slate-50 py-1 px-3 rounded-lg text-center font-mono text-xs text-slate-800">
+                    MSE = (1/n) × Σ (yᵢ - ŷᵢ)²
+                  </div>
+                  <p className="text-2xs text-slate-500">
+                    Xatolarni kvadratga ko'taradi. Shuning uchun <strong>katta xatolarga juda qattiq jarima</strong> beradi.
+                  </p>
+                </div>
+
+                {/* RMSE */}
+                <div className="border border-slate-200 p-3.5 rounded-xl bg-white space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-900">RMSE — Root Mean Squared Error</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-medium">Ildizli Kvadratik</span>
+                  </div>
+                  <div className="bg-slate-50 py-1 px-3 rounded-lg text-center font-mono text-xs text-slate-800">
+                    RMSE = √(MSE)
+                  </div>
+                  <p className="text-2xs text-slate-500">
+                    MSE o'lchov birligini ($²) asl holatiga ($ ga) qaytarish uchun undan kvadrat ildiz chiqariladi.
+                  </p>
+                </div>
+
+                {/* R² Score */}
+                <div className="border border-slate-200 p-3.5 rounded-xl bg-white space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-slate-900">R² Score (R-squared)</span>
+                      <button onClick={() => setGlossaryKey('r2_score')} className="text-indigo-600">
+                        <Icon name="helpCircle" className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <span className="text-xs px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-medium">0 dan 1 gacha</span>
+                  </div>
+                  <div className="bg-slate-50 py-1 px-3 rounded-lg text-center font-mono text-xs text-slate-800">
+                    R² = 1 - (SS_res / SS_tot)
+                  </div>
+                  <p className="text-2xs text-slate-500">
+                    Model ma'lumotlarning tarqoqligini necha foizga tushuntira olayotganini ko'rsatadi (1 = 100% ideal tushundi).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive "Xato Kalkulyatori" (Loss Simulator) */}
+          <div className="clean-card rounded-2xl p-6 sm:p-8 bg-gradient-to-b from-white to-slate-50/50 border border-slate-200 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-800">
+                    Interaktiv Simulyator
+                  </span>
+                  <h3 className="text-xl font-bold text-slate-900">
+                    Xato Kalkulyatori: MAE vs MSE Qanday O'zgaradi?
+                  </h3>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Bitta uy narxida adashish xatosini oshirib ko'ring va MSE ning qanday "portlab" o'sishiga guvoh bo'ling!
+                </p>
+              </div>
+            </div>
+
+            {/* Slider & Metrics Display */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              {/* Slider panel */}
+              <div className="md:col-span-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    5-uy bo'yicha yakka xatolik (Error):
+                  </label>
+                  <span className="px-3 py-1 rounded-lg text-sm font-extrabold font-mono bg-rose-50 text-rose-700 border border-rose-200">
+                    e₅ = {singleError} ming $
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="1"
+                  max="15"
+                  value={singleError}
+                  onChange={(e) => setSingleError(Number(e.target.value))}
+                  className="w-full accent-rose-500 cursor-pointer"
+                />
+                <div className="flex justify-between text-2xs text-slate-400 font-mono">
+                  <span>1k $ (Kichik xato)</span>
+                  <span>7k $ (O'rta xato)</span>
+                  <span>15k $ (Ukan xato!)</span>
+                </div>
+
+                <div className="text-xs text-slate-600 bg-white p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+                  <div className="font-semibold text-slate-900">Barcha 5 ta uy bo'yicha xatolar ro'yxati:</div>
+                  <div className="flex items-center gap-2 font-mono text-2xs">
+                    <span className="bg-slate-100 px-2 py-0.5 rounded text-slate-700">e₁: $2k</span>
+                    <span className="bg-slate-100 px-2 py-0.5 rounded text-slate-700">e₂: $1k</span>
+                    <span className="bg-slate-100 px-2 py-0.5 rounded text-slate-700">e₃: $3k</span>
+                    <span className="bg-slate-100 px-2 py-0.5 rounded text-slate-700">e₄: $2k</span>
+                    <span className="bg-rose-100 px-2 py-0.5 rounded text-rose-800 font-bold">e₅: ${singleError}k</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Dynamic Metrics Comparison Box */}
+              <div className="md:col-span-6 grid grid-cols-2 gap-4">
+                {/* MAE Result */}
+                <div className="clean-card p-5 rounded-xl bg-white border border-slate-200 text-center space-y-1">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                    MAE (O'rtacha Xato)
+                  </span>
+                  <div className="text-3xl font-extrabold text-indigo-600 font-mono">
+                    ${mae}k
+                  </div>
+                  <span className="text-2xs text-slate-400 block">
+                    Chiziqli o'smoqda
+                  </span>
+                </div>
+
+                {/* MSE Result */}
+                <div className="clean-card p-5 rounded-xl bg-white border border-rose-200 text-center space-y-1 relative overflow-hidden">
+                  <span className="text-xs font-bold text-rose-600 uppercase tracking-wider block">
+                    MSE (Kvadratik Xato)
+                  </span>
+                  <div className="text-3xl font-extrabold text-rose-600 font-mono">
+                    {mse}
+                  </div>
+                  <span className="text-2xs text-rose-400 block font-semibold">
+                    {singleError > 7 ? "Katta jarima sabab sakradi!" : "Kvadratik o'smoqda"}
+                  </span>
+                </div>
+
+                {/* Pedagogical insight banner */}
+                <div className="col-span-2 bg-amber-50/70 border border-amber-200 p-3.5 rounded-xl text-xs text-amber-900 leading-relaxed">
+                  <strong>💡 Asosiy Xulosa:</strong> Xato {singleError} ga yetganda, uning kvadrati <strong>{singleError}² = {singleError * singleError}</strong> ga aylanadi! 
+                  Aynan shuning uchun agar sizga "kamdan-kam bo'lsa ham katta xato qilish mutlaqo taqiqlangan" model kerak bo'lsa (masalan, samolyot yoqilg'isi yoki dori dozasi), har doim <strong>MSE</strong> metrikasini minimallashtirish tanlanadi.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==========================================
+    // MODULE 4: ALGORITMLAR & MINI TEST (QUIZ)
+    // ==========================================
+    function Module4Quiz({ setGlossaryKey }) {
+      const quizQuestions = [
+        {
+          id: 1,
+          question: "Tibbiy laboratoriya tahlillari asosida bemorda shamollash virusi bor yoki yo'qligini aniqlash qaysi turga kiradi?",
+          options: [
+            "Tasniflash (Classification)",
+            "Chiziqli Regressiya (Linear Regression)",
+            "Klasterlash (Clustering)",
+            "Vaqt qatorlari tahlili"
+          ],
+          correctIndex: 0,
+          explanation: "Natija faqat ikki toifadan ('Virus bor' yoki 'Virus yo'q') iborat diskret sinf bo'lgani sababli, bu Tasniflash masalasidir."
+        },
+        {
+          id: 2,
+          question: "Regressiya modelidagi 'Residual' (Qoldiq xato: y - ŷ) tushunchasi nimani anglatadi?",
+          options: [
+            "Modelning ishlash tezligini (sekundlarda)",
+            "Haqiqiy qiymat bilan model bashorati orasidagi masofani (farqni)",
+            "Ma'lumotlar bazasidagi qatorlar sonini",
+            "Model xotirasining to'lib qolgan qismini"
+          ],
+          correctIndex: 1,
+          explanation: "Qoldiq (Residual) — bu haqiqiy kuzatilgan qiymat (y) va model bergan taxmin (ŷ) orasidagi aniq sonli farqdir."
+        },
+        {
+          id: 3,
+          question: "Nega ba'zi muammolarda MAE o'rniga aynan MSE (Mean Squared Error) ishlatiladi?",
+          options: [
+            "MSE hisoblashni sekinlashtirish uchun",
+            "Chunki MSE katta xatolarga juda qattiq jarima qo'llaydi",
+            "MSE har doim manfiy son bo'lgani uchun",
+            "MSE faqat matnli ma'lumotlarda ishlagani uchun"
+          ],
+          correctIndex: 1,
+          explanation: "Xatolik kvadratga ko'tarilganda, kichik xatolar kichik qoladi, lekin katta xato favqulodda ulkan jarima keltirib chiqaradi va model uni tuzatishga majbur bo'ladi."
+        },
+        {
+          id: 4,
+          question: "Logistic Regression modelining nomida 'Regression' so'zi bor bo'lsa-da, u aslida nima uchun ishlatiladi?",
+          options: [
+            "Uylarning narxini baholash uchun",
+            "Tasniflash (Classification) masalalari uchun",
+            "Faqat rasmlarni siqish uchun",
+            "Uzluksiz haroratni topish uchun"
+          ],
+          correctIndex: 1,
+          explanation: "Logistic Regression nomiga qaramay, sigmoida funksiyasi orqali ehtimollikni hisoblab, ob'ektni sinflarga (0 yoki 1) ajratuvchi mashhur Tasniflash modelidir."
+        }
+      ];
+
+      const [selectedAnswers, setSelectedAnswers] = useState({});
+      const [quizSubmitted, setQuizSubmitted] = useState(false);
+
+      const handleSelect = (qId, optionIdx) => {
+        if (quizSubmitted) return;
+        setSelectedAnswers(prev => ({ ...prev, [qId]: optionIdx }));
+      };
+
+      const calculateScore = () => {
+        let sc = 0;
+        quizQuestions.forEach(q => {
+          if (selectedAnswers[q.id] === q.correctIndex) sc++;
+        });
+        return sc;
+      };
+
+      const handleResetQuiz = () => {
+        setSelectedAnswers({});
+        setQuizSubmitted(false);
+      };
+
+      return (
+        <div className="space-y-12">
+          {/* Header */}
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+              <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
+              Modul 4: Taqqoslash & Yakuniy Sinov
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Algoritmlarning Ikki Qiyofasi & Mini Quiz
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Bitta algoritm oilasi qanday qilib bir vaqtning o'zida ham Tasniflashda, ham Regressiyada ishlay olishini solishtiring.
+            </p>
+          </div>
+
+          {/* Algorithm Dual Hats Comparison Table */}
+          <div className="clean-card rounded-2xl p-6 sm:p-8 bg-white border border-slate-200 space-y-6">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">
+                  Bir Algoritm — Ikki Qiyofa (Classifier vs Regressor)
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Scikit-Learn kutubxonasida deyarli har bir algoritm ikkala shaklda mavjud.
+                </p>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-700 font-bold">
+                    <th className="p-3.5 rounded-l-lg">Algoritm Oilasi</th>
+                    <th className="p-3.5 text-indigo-700">Tasniflash Shakli (Classifier)</th>
+                    <th className="p-3.5 text-amber-700">Regressiya Shakli (Regressor)</th>
+                    <th className="p-3.5 rounded-r-lg text-slate-600">Qanday qilib ikkiga ajraladi?</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  <tr className="hover:bg-slate-50/60 transition-colors">
+                    <td className="p-3.5 font-bold text-slate-900">
+                      K-Nearest Neighbors
+                    </td>
+                    <td className="p-3.5 text-indigo-700 font-mono">
+                      KNeighborsClassifier
+                    </td>
+                    <td className="p-3.5 text-amber-700 font-mono">
+                      KNeighborsRegressor
+                    </td>
+                    <td className="p-3.5 text-slate-600">
+                      Tasniflashda qo'shnilar <strong>ovoz beradi (majority)</strong>, regressiyada esa ularning <strong>o'rtachasi (average)</strong> olinadi.
+                    </td>
+                  </tr>
+
+                  <tr className="hover:bg-slate-50/60 transition-colors">
+                    <td className="p-3.5 font-bold text-slate-900">
+                      Decision Tree (Qaror Daraxti)
+                    </td>
+                    <td className="p-3.5 text-indigo-700 font-mono">
+                      DecisionTreeClassifier
+                    </td>
+                    <td className="p-3.5 text-amber-700 font-mono">
+                      DecisionTreeRegressor
+                    </td>
+                    <td className="p-3.5 text-slate-600">
+                      Barglarida toifa ehtimolligi (Gini impurity) hisoblanadi vs barglariga tushgan sonlarning o'rtacha qiymati (MSE pasayishi).
+                    </td>
+                  </tr>
+
+                  <tr className="hover:bg-slate-50/60 transition-colors">
+                    <td className="p-3.5 font-bold text-slate-900">
+                      Random Forest (Tasodifiy O'rmon)
+                    </td>
+                    <td className="p-3.5 text-indigo-700 font-mono">
+                      RandomForestClassifier
+                    </td>
+                    <td className="p-3.5 text-amber-700 font-mono">
+                      RandomForestRegressor
+                    </td>
+                    <td className="p-3.5 text-slate-600">
+                      100 ta daraxt eng ko'p qaysi sinfga ovoz bersa o'sha olinadi vs barcha daraxtlarning bergan sonlari o'rtachasi olinadi.
+                    </td>
+                  </tr>
+
+                  <tr className="hover:bg-slate-50/60 transition-colors">
+                    <td className="p-3.5 font-bold text-slate-900">
+                      Linear Modellar
+                    </td>
+                    <td className="p-3.5 text-indigo-700 font-mono">
+                      LogisticRegression (0/1 sinf)
+                    </td>
+                    <td className="p-3.5 text-amber-700 font-mono">
+                      LinearRegression (y = wx + b)
+                    </td>
+                    <td className="p-3.5 text-slate-600">
+                      Sigmoida yordamida ehtimollik sinfiga o'giradi vs to'g'ridan-to'g'ri sonli qiymatni hisoblab chiqaradi.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Interactive 4-Question Quiz */}
+          <div className="clean-card rounded-2xl p-6 sm:p-8 bg-gradient-to-b from-white to-slate-50/50 border border-slate-200 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-200 gap-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">
+                    Bilimni Mustahkamlash
+                  </span>
+                  <h3 className="text-xl font-bold text-slate-900">
+                    Mini Test: 4 ta Muhim Savol
+                  </h3>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Savollarga javob bering va bilimingiz qanchalik mustahkamlanganini tekshiring!
+                </p>
+              </div>
+
+              {quizSubmitted && (
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <span className="text-xs text-slate-500 font-medium">To'plangan Ball:</span>
+                    <div className="text-lg font-extrabold text-emerald-600 font-mono">
+                      {calculateScore()} / {quizQuestions.length}
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleResetQuiz}
+                    className="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors"
+                    title="Qaytadan ishlash"
+                  >
+                    <Icon name="refresh" className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Questions List */}
+            <div className="space-y-8">
+              {quizQuestions.map((q, qIndex) => {
+                const userSelected = selectedAnswers[q.id];
+                const isAnswered = userSelected !== undefined;
+                const isCorrect = userSelected === q.correctIndex;
+
+                return (
+                  <div key={q.id} className="clean-card p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+                    <div className="flex items-start gap-3">
+                      <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                        {qIndex + 1}
+                      </span>
+                      <h4 className="text-sm font-bold text-slate-900 leading-snug">
+                        {q.question}
+                      </h4>
+                    </div>
+
+                    {/* Options Grid */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                      {q.options.map((opt, optIdx) => {
+                        let btnStyle = "border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 text-slate-700";
+
+                        if (quizSubmitted) {
+                          if (optIdx === q.correctIndex) {
+                            btnStyle = "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold shadow-sm";
+                          } else if (userSelected === optIdx) {
+                            btnStyle = "border-rose-400 bg-rose-50 text-rose-800 line-through";
+                          } else {
+                            btnStyle = "border-slate-100 opacity-40 bg-white";
+                          }
+                        } else if (userSelected === optIdx) {
+                          btnStyle = "border-indigo-600 bg-indigo-50 text-indigo-900 font-semibold";
+                        }
+
+                        return (
+                          <button
+                            key={optIdx}
+                            disabled={quizSubmitted}
+                            onClick={() => handleSelect(q.id, optIdx)}
+                            className={`p-3 rounded-xl border text-left text-xs transition-all flex items-center justify-between ${btnStyle}`}
+                          >
+                            <span>{opt}</span>
+                            {quizSubmitted && optIdx === q.correctIndex && (
+                              <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-2xs shrink-0">
+                                <Icon name="check" className="w-3 h-3" />
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Post-submit explanation */}
+                    {quizSubmitted && (
+                      <div className={`p-3.5 rounded-xl border text-xs leading-relaxed animate-fadeIn ${
+                        isCorrect ? "bg-emerald-50/70 border-emerald-200 text-emerald-900" : "bg-rose-50/70 border-rose-200 text-rose-900"
+                      }`}>
+                        <div className="font-bold flex items-center gap-1.5 mb-1">
+                          {isCorrect ? (
+                            <>
+                              <Icon name="check" className="w-4 h-4 text-emerald-600" />
+                              <span>To'g'ri javob!</span>
+                            </>
+                          ) : (
+                            <>
+                              <Icon name="x" className="w-4 h-4 text-rose-600" />
+                              <span>Xato! Tushuntirish:</span>
+                            </>
+                          )}
+                        </div>
+                        <p className="text-slate-700 text-2xs leading-relaxed">
+                          {q.explanation}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Quiz Action Bottom Bar */}
+            <div className="pt-4 flex justify-end">
+              {!quizSubmitted ? (
+                <button
+                  onClick={() => setQuizSubmitted(true)}
+                  disabled={Object.keys(selectedAnswers).length < quizQuestions.length}
+                  className={`px-6 py-3 rounded-xl font-bold text-xs flex items-center gap-2 transition-all shadow-sm ${
+                    Object.keys(selectedAnswers).length === quizQuestions.length
+                      ? "bg-indigo-600 hover:bg-indigo-700 text-white"
+                      : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                  }`}
+                >
+                  <Icon name="award" className="w-4 h-4" />
+                  <span>Javoblarni Tekshirish ({Object.keys(selectedAnswers).length}/{quizQuestions.length})</span>
+                </button>
+              ) : (
+                <button
+                  onClick={handleResetQuiz}
+                  className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2"
+                >
+                  <Icon name="refresh" className="w-4 h-4" />
+                  <span>Testni qayta topshirish</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==========================================
+    // GLOSSARY MODAL COMPONENT
+    // ==========================================
+    function GlossaryModal({ item, onClose }) {
+      if (!item) return null;
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fadeIn">
+          <div className="clean-card bg-white w-full max-w-lg rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-2xl space-y-5 relative">
+            <button
+              onClick={onClose}
+              className="absolute top-5 right-5 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            >
+              <Icon name="x" className="w-5 h-5" />
+            </button>
+
+            <div className="space-y-1">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                {item.badge}
+              </span>
+              <h3 className="text-xl font-extrabold text-slate-900 tracking-tight pt-1">
+                {item.title}
+              </h3>
+            </div>
+
+            <div className="space-y-4 text-xs text-slate-600 leading-relaxed">
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                <strong className="text-slate-900 block mb-1">📖 Ilmiy Tushuntirish:</strong>
+                {item.explanation}
+              </div>
+
+              <div className="bg-amber-50/60 p-4 rounded-xl border border-amber-200/80 text-amber-950">
+                <strong className="text-amber-900 block mb-1">💡 Hayotiy O'xshatish (Analogiya):</strong>
+                {item.analogy}
+              </div>
+
+              <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200 text-emerald-900 font-semibold flex items-center gap-2">
+                <Icon name="sparkles" className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{item.keyPoint}</span>
+              </div>
+            </div>
+
+            <div className="pt-2 flex justify-end">
+              <button
+                onClick={onClose}
+                className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-sm"
+              >
+                Tushunarli, yopish
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Mount App
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

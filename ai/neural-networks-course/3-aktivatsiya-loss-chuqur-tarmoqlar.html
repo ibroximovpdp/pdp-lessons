@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6-dars: Aktivatsiya funksiyalari, Loss funksiyalari va Chuqur Tarmoqlar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom range slider styling for crisp classroom projection */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 24px;
+      width: 24px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 3px solid #0f172a;
+      margin-top: -8px;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.6);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .slide-enter {
+      animation: slideFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .glow-cyan {
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.15);
+    }
+    .glow-violet {
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.15);
+    }
+    /* Custom scrollbar for drawer */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- Top Navigation & Progress Bar -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+    <!-- Top thin progress bar -->
+    <div class="w-full h-1.5 bg-slate-900">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-cyan-400 via-violet-500 to-emerald-400 transition-all duration-300" style="width: 8.33%;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button id="openMenuBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-sm font-semibold transition">
+          <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span class="hidden sm:inline">Slaydlar ro'yxati</span>
+        </button>
+        <div class="hidden md:flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">AI / Neyron Tarmoqlar</span>
+          <span>•</span>
+          <span>6-dars (80 daqiqa)</span>
+        </div>
+      </div>
+
+      <!-- Current Slide Title Indicator -->
+      <div id="headerSlideTitle" class="text-sm sm:text-base font-bold text-slate-200 truncate max-w-xs sm:max-w-md md:max-w-lg text-center">
+        1. Kirish
+      </div>
+
+      <!-- Slide Counter & Quick Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="slideCounter" class="font-mono-code text-sm sm:text-base font-bold px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-cyan-300">
+          1 / 12
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slide Drawer / Overview Modal -->
+  <div id="slideDrawerBackdrop" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200">
+    <div id="slideDrawer" class="fixed inset-y-0 left-0 w-full max-w-md bg-slate-900 border-r border-slate-800 p-6 overflow-y-auto transform -translate-x-full transition-transform duration-300">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Dars rejasi (12 ta slayd)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Istalgan slaydga o'tish uchun bosing</p>
+        </div>
+        <button id="closeMenuBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="drawerList" class="mt-4 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Main Slide Stage -->
+  <main class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-10 py-6">
+    <div id="slideStage" class="w-full max-w-6xl min-h-[540px] bg-slate-900/75 border border-slate-800/90 rounded-3xl p-6 sm:p-10 lg:p-12 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+      <!-- Dynamic Slide Content Injected Here -->
+    </div>
+  </main>
+
+  <!-- Bottom Navigation Footer -->
+  <footer class="sticky bottom-0 z-20 bg-slate-950/90 backdrop-blur-md border-t border-slate-800/80 py-3 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <button id="prevBtn" class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700 text-white font-bold text-sm sm:text-base transition active:scale-95">
+        <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Oldingi</span>
+      </button>
+
+      <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
+        <kbd class="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono-code">←</kbd>
+        <kbd class="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono-code">→</kbd>
+        <span>yoki</span>
+        <kbd class="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono-code">Space</kbd>
+        <span>tugmalari bilan boshqaring</span>
+      </div>
+
+      <button id="nextBtn" class="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-cyan-500/20 transition active:scale-95">
+        <span>Keyingi</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // LESSON 6 DATA & SLIDE DEFINITIONS (UZBEK LANGUAGE)
+    // =========================================================================
+    const slidesMeta = [
+      { id: 1, title: "6-dars: Kirish va Reja", tag: "Kirish" },
+      { id: 2, title: "Takrorlash va Asosiy Savol", tag: "Muammo" },
+      { id: 3, title: "Nega chiziqli bo'lmaganlik kerak?", tag: "Interaktiv" },
+      { id: 4, title: "Aktivatsiya funksiyalari nima?", tag: "Nazariya" },
+      { id: 5, title: "ReLU va Sigmoid tadqiqotchisi", tag: "Interaktiv" },
+      { id: 6, title: "Softmax — Ko'p sinfli tanlov (MNIST)", tag: "Interaktiv" },
+      { id: 7, title: "Yo'qotish (Loss) funksiyasi nima?", tag: "Nazariya" },
+      { id: 8, title: "MSE va Cross-Entropy solishtiruvi", tag: "Interaktiv" },
+      { id: 9, title: "Nega tarmoqlar 'Chuqur' bo'ladi?", tag: "Vizual" },
+      { id: 10, title: "Jonli Mini Neyron Tarmoq", tag: "Amaliyot" },
+      { id: 11, title: "Bilimni tekshiramiz (Mini-Quiz)", tag: "Savol-Javob" },
+      { id: 12, title: "Xulosa va 7-darsga ko'prik", tag: "Yakun" }
+    ];
+
+    let currentSlide = 0;
+
+    // Persistent interactive states across slide re-renders
+    const appState = {
+      slide2Revealed: false,
+      slide3Mode: 'linear', // 'linear' | 'nonlinear'
+      slide3ExtraNoise: false,
+      slide5Fn: 'relu', // 'relu' | 'sigmoid'
+      slide5Z: 1.5,
+      slide6Logits: { 3: 1.2, 5: 0.4, 8: 2.8, 0: -0.5 },
+      slide8MseActual: 100,
+      slide8MsePred: 130,
+      slide8CeConf: 85,
+      slide9Layer: 0,
+      slide10InputType: 'cat', // 'cat' | 'dog'
+      slide10Act: 'relu', // 'relu' | 'sigmoid'
+      quizAnswers: {}
+    };
+
+    // =========================================================================
+    // SLIDE RENDERERS
+    // =========================================================================
+    function renderSlideContent(index) {
+      switch (index) {
+        case 0: return renderSlide1();
+        case 1: return renderSlide2();
+        case 2: return renderSlide3();
+        case 3: return renderSlide4();
+        case 4: return renderSlide5();
+        case 5: return renderSlide6();
+        case 6: return renderSlide7();
+        case 7: return renderSlide8();
+        case 8: return renderSlide9();
+        case 9: return renderSlide10();
+        case 10: return renderSlide11();
+        case 11: return renderSlide12();
+        default: return renderSlide1();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 1: TITLE SLIDE
+    // -------------------------------------------------------------------------
+    function renderSlide1() {
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between relative z-10">
+          <!-- Decorative ambient blobs -->
+          <div class="absolute -top-24 -right-24 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-violet-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="px-4 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-bold text-sm">
+              6-DARS
+            </span>
+            <span class="px-4 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-medium text-sm">
+              ⏱ 80 daqiqa • Amaliy va Vizual
+            </span>
+            <span class="px-4 py-1.5 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-300 font-medium text-sm">
+              Boshlang'ich daraja
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-6">
+            <div class="lg:col-span-7 space-y-5">
+              <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white">
+                Aktivatsiya funksiyalari, <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">Loss funksiyalari</span> va Chuqur Tarmoqlar
+              </h1>
+              <p class="text-lg sm:text-xl text-slate-300 leading-relaxed max-w-2xl">
+                Neyron tarmoqlar qanday qilib murakkab egri chiziqlarni o'rganadi, o'z xatolarini aniq o'lchaydi va ko'p qatlamli fikrlashni quradi?
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3">
+                <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
+                  <div class="text-cyan-400 font-extrabold text-sm">1-QISM</div>
+                  <div class="font-bold text-white mt-1">Aktivatsiya</div>
+                  <div class="text-xs text-slate-400 mt-0.5">ReLU, Sigmoid, Softmax</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
+                  <div class="text-amber-400 font-extrabold text-sm">2-QISM</div>
+                  <div class="font-bold text-white mt-1">Loss (Yo'qotish)</div>
+                  <div class="text-xs text-slate-400 mt-0.5">MSE va Cross-Entropy</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
+                  <div class="text-violet-400 font-extrabold text-sm">3-QISM</div>
+                  <div class="font-bold text-white mt-1">Chuqur Tarmoqlar</div>
+                  <div class="text-xs text-slate-400 mt-0.5">Qatlamlar ierarxiyasi</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Hero Neural Network Canvas -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center bg-slate-950/80 border border-slate-800 rounded-3xl p-4 glow-cyan">
+              <canvas id="heroCanvas" class="w-full h-64 sm:h-72 rounded-2xl"></canvas>
+              <p class="text-xs text-slate-400 mt-2 text-center">
+                Jonli signal oqimi: Kirish → Yashirin qatlamlar → Aktivatsiya → Natija
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-800/80 text-sm text-slate-400">
+            <div>Oldingi darslar (1–5): Perceptron, matematika, loop va MNIST raqamlari</div>
+            <button onclick="goToSlide(1)" class="px-5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 font-bold transition">
+              Darsni boshlash →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 2: RECAP & HOOK
+    // -------------------------------------------------------------------------
+    function renderSlide2() {
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Takrorlash va Muammo</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">1–5 darslarda nimalarni o'rgandik?</h2>
+          </div>
+
+          <!-- 5 Past Lessons Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            ${[
+              { num: "1-dars", title: "NN Kirish", desc: "Neyron va miya ilhomi" },
+              { num: "2-dars", title: "Ishlash prinsipi", desc: "Vazn (w) va siljish (b)" },
+              { num: "3-dars", title: "Matematika", desc: "z = w·x + b formulasi" },
+              { num: "4-dars", title: "Oddiy kod", desc: "For-loop va learning rate" },
+              { num: "5-dars", title: "MNIST", desc: "Qo'lyozma raqamlarni tanish" }
+            ].map(item => `
+              <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 flex flex-col justify-between">
+                <span class="text-xs font-bold text-emerald-400">${item.num}</span>
+                <div class="font-bold text-white text-base mt-2">${item.title}</div>
+                <p class="text-xs text-slate-400 mt-1">${item.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Big Provocation Question Box -->
+          <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-indigo-950/90 via-slate-900 to-slate-950 border-2 border-violet-500/40 glow-violet space-y-5">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-violet-500/20 border border-violet-400/40 flex items-center justify-center text-2xl shrink-0">
+                🤔
+              </div>
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-violet-300">Sinfga asosiy savol:</span>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1 leading-snug">
+                  Agar barcha neyronlar faqat oddiy ko'paytirish va qo'shish (<span class="font-mono-code text-cyan-300">w · x + b</span>) bajarsa, 100 ta qatlam qo'shsak ham nima o'zgaradi?
+                </h3>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button onclick="toggleSlide2Answer()" class="px-6 py-3 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-base shadow-lg shadow-violet-600/25 transition">
+                ${appState.slide2Revealed ? "Javobni yashirish" : "💡 Javobni ko'rish"}
+              </button>
+            </div>
+
+            ${appState.slide2Revealed ? `
+              <div class="p-5 rounded-2xl bg-slate-950/90 border border-emerald-500/40 animate-fadeIn space-y-2">
+                <div class="text-lg sm:text-xl font-extrabold text-emerald-400">
+                  Hech narsa o'zgarmaydi! U baribir bitta to'g'ri chiziq bo'lib qoladi!
+                </div>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                  Matematikada chiziqli funksiyalarning kompozitsiyasi yana chiziqli funksiya beradi:
+                  <span class="font-mono-code text-cyan-300 bg-slate-900 px-2 py-0.5 rounded">W₂(W₁x + b₁) + b₂ = W_yangi·x + b_yangi</span>.
+                  Ya'ni 100 qatlamli tarmoq ham xuddi 1 qatlamli oddiy chiziqdek ojiz bo'lib qoladi!
+                </p>
+              </div>
+            ` : `
+              <p class="text-sm text-slate-400 italic">Talabalar bilan 1 daqiqa muhokama qiling, so'ngra javobni oching...</p>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 3: WHY NON-LINEARITY MATTERS (2D DECISION BOUNDARY PLAYGROUND)
+    // -------------------------------------------------------------------------
+    function renderSlide3() {
+      const isLinear = appState.slide3Mode === 'linear';
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-5">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Vizual Tajriba</span>
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">Nega chiziqli bo'lmaganlik (Non-Linearity) kerak?</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setSlide3Mode('linear')" class="px-4 py-2.5 rounded-xl font-bold text-sm transition ${isLinear ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/25' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">
+                📏 Chiziqli (Aktivatsiyasiz)
+              </button>
+              <button onclick="setSlide3Mode('nonlinear')" class="px-4 py-2.5 rounded-xl font-bold text-sm transition ${!isLinear ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/25' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">
+                🌀 Chiziqli bo'lmagan (ReLU / Sigmoid)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Canvas Playground -->
+            <div class="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-3xl p-4 flex flex-col items-center">
+              <canvas id="boundaryCanvas" class="w-full h-72 sm:h-80 rounded-2xl"></canvas>
+              <div class="flex flex-wrap items-center justify-between w-full mt-3 px-2 text-xs text-slate-400 gap-2">
+                <div class="flex items-center gap-4">
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span> A sinf (Ichki doira)</span>
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> B sinf (Tashqi halqa)</span>
+                </div>
+                <button onclick="toggleSlide3Noise()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition">
+                  ${appState.slide3ExtraNoise ? "Nuqtalarni kamaytirish" : "+ Qo'shimcha nuqtalar qo'shish"}
+                </button>
+              </div>
+            </div>
+
+            <!-- Explanation Panel -->
+            <div class="lg:col-span-5 space-y-4">
+              ${isLinear ? `
+                <div class="p-6 rounded-3xl bg-rose-950/30 border border-rose-500/40 space-y-3">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold">
+                    ❌ MUAMMO: Faqat to'g'ri chiziq
+                  </div>
+                  <h3 class="text-xl font-extrabold text-white">Chiziqli model ajrata olmayapti!</h3>
+                  <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    Aktivatsiya funksiyasisiz neyron tarmoq faqat <strong>bitta tekis chiziq</strong> chiza oladi. Ichki doiradagi ko'k nuqtalarni tashqi sariq halqadan hech qanday to'g'ri chiziq bilan ajratib bo'lmaydi.
+                  </p>
+                  <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 font-mono-code text-xs text-rose-300">
+                    Aniqlik (Accuracy): ~52% (Taxminan tanga tashlashdek!)
+                  </div>
+                </div>
+              ` : `
+                <div class="p-6 rounded-3xl bg-emerald-950/30 border border-emerald-500/40 space-y-3">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">
+                    ✅ YECHIM: Egiluvchan chegara
+                  </div>
+                  <h3 class="text-xl font-extrabold text-white">Aktivatsiya chiziqni "bukishga" yordam beradi!</h3>
+                  <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    ReLU yoki Sigmoid qo'shilganda, har bir neyron fazodagi chiziqni bukadi. Bir nechta bukilgan chiziqlar birlashib, ko'k nuqtalarni o'rab oluvchi <strong>yopiq doira</strong> hosil qiladi!
+                  </p>
+                  <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 font-mono-code text-xs text-emerald-300">
+                    Aniqlik (Accuracy): ~99% (A'lo darajada ajratildi!)
+                  </div>
+                </div>
+              `}
+
+              <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 text-sm text-slate-300">
+                <strong class="text-cyan-400">Real hayotda:</strong> Mushuk rasmi, ovoz yoki qo'lyozma raqamlar hech qachon to'g'ri chiziq bilan ajralmaydi — ularga albatta egri chegaralar kerak!
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 4: ACTIVATION FUNCTIONS OVERVIEW
+    // -------------------------------------------------------------------------
+    function renderSlide4() {
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Asosiy Tushuncha</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">Aktivatsiya funksiyasi nima?</h2>
+            <p class="text-slate-300 text-base sm:text-lg mt-2 max-w-3xl">
+              Neyron ichidagi <span class="text-cyan-300 font-bold">"Darvozabon" (Filtr)</span>: kirib kelayotgan signalni qanchalik kuchli o'tkazish yoki to'xtatishni hal qiladi.
+            </p>
+          </div>
+
+          <!-- Visual Neuron Flow Diagram -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-950/90 border border-slate-800 flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-sm sm:text-base">
+            <div class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-mono-code text-slate-200">
+              Kirish: x₁, x₂
+            </div>
+            <span class="text-cyan-400 font-bold">→</span>
+            <div class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-mono-code text-amber-300">
+              z = Σ(w·x) + b
+            </div>
+            <span class="text-cyan-400 font-bold">→</span>
+            <div class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-violet-500/20 border-2 border-cyan-400 font-extrabold text-cyan-300 shadow-lg shadow-cyan-500/10">
+              ⚡ Aktivatsiya f(z)
+            </div>
+            <span class="text-cyan-400 font-bold">→</span>
+            <div class="px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 font-mono-code text-emerald-300 font-bold">
+              Chiqish: a
+            </div>
+          </div>
+
+          <!-- The Big Three Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- ReLU -->
+            <div class="p-6 rounded-3xl bg-slate-950 border border-cyan-500/30 hover:border-cyan-400 transition flex flex-col justify-between space-y-4">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 text-xs font-extrabold">ENG MASHHUR</span>
+                  <span class="text-2xl">⚡</span>
+                </div>
+                <h3 class="text-2xl font-black text-white mt-3">ReLU</h3>
+                <div class="font-mono-code text-xs text-cyan-300 mt-1">f(z) = max(0, z)</div>
+                <p class="text-slate-300 text-sm mt-3 leading-relaxed">
+                  <strong>Qoidasi juda oddiy:</strong> Agar son manfiy bo'lsa — <span class="text-rose-400 font-bold">0</span> qiladi. Musbat bo'lsa — o'zgarishsiz o'tkazadi.
+                </p>
+              </div>
+              <div class="pt-3 border-t border-slate-800 text-xs text-slate-400">
+                <strong class="text-slate-200">Qayerda:</strong> Yashirin (Hidden) qatlamlarning 90% ida ishlatiladi.
+              </div>
+            </div>
+
+            <!-- Sigmoid -->
+            <div class="p-6 rounded-3xl bg-slate-950 border border-violet-500/30 hover:border-violet-400 transition flex flex-col justify-between space-y-4">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-violet-500/15 text-violet-300 text-xs font-extrabold">EHTIMOLLIK (0..1)</span>
+                  <span class="text-2xl">🎚️</span>
+                </div>
+                <h3 class="text-2xl font-black text-white mt-3">Sigmoid</h3>
+                <div class="font-mono-code text-xs text-violet-300 mt-1">f(z) = 1 / (1 + e⁻ᶻ)</div>
+                <p class="text-slate-300 text-sm mt-3 leading-relaxed">
+                  Istalgan katta yoki kichik sonni <strong>0 va 1 orasiga</strong> yumshoq S-shaklida siqib beradi (masalan: 0.85 = 85% ehtimol).
+                </p>
+              </div>
+              <div class="pt-3 border-t border-slate-800 text-xs text-slate-400">
+                <strong class="text-slate-200">Qayerda:</strong> Ikkilik tanlovda (Ha/Yo'q, Spam/Spam emas).
+              </div>
+            </div>
+
+            <!-- Softmax -->
+            <div class="p-6 rounded-3xl bg-slate-950 border border-emerald-500/30 hover:border-emerald-400 transition flex flex-col justify-between space-y-4">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-extrabold">KO'P SINFLI TANLOV</span>
+                  <span class="text-2xl">🎯</span>
+                </div>
+                <h3 class="text-2xl font-black text-white mt-3">Softmax</h3>
+                <div class="font-mono-code text-xs text-emerald-300 mt-1">P(i) = eᶻⁱ / Σ eᶻʲ</div>
+                <p class="text-slate-300 text-sm mt-3 leading-relaxed">
+                  Bir nechta nomzod ballarini <strong>yig'indisi 100% bo'ladigan</strong> ehtimolliklarga aylantiradi.
+                </p>
+              </div>
+              <div class="pt-3 border-t border-slate-800 text-xs text-slate-400">
+                <strong class="text-slate-200">Qayerda:</strong> Oxirgi chiqish qatlamida (masalan: MNIST 0–9 raqamlari).
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 5: INTERACTIVE ACTIVATION EXPLORER (ReLU vs Sigmoid)
+    // -------------------------------------------------------------------------
+    function renderSlide5() {
+      const z = appState.slide5Z;
+      const isRelu = appState.slide5Fn === 'relu';
+      const output = isRelu ? Math.max(0, z) : 1 / (1 + Math.exp(-z));
+
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Interaktiv Grafik</span>
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">ReLU va Sigmoidni jonli sinab ko'ring</h2>
+            </div>
+            <div class="flex gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
+              <button onclick="setSlide5Fn('relu')" class="px-5 py-2.5 rounded-xl font-extrabold text-sm transition ${isRelu ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'}">
+                ReLU: max(0, z)
+              </button>
+              <button onclick="setSlide5Fn('sigmoid')" class="px-5 py-2.5 rounded-xl font-extrabold text-sm transition ${!isRelu ? 'bg-violet-500 text-white' : 'text-slate-300 hover:text-white'}">
+                Sigmoid: 1 / (1 + e⁻ᶻ)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Graph Canvas -->
+            <div class="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-3xl p-4">
+              <canvas id="activationCanvas" class="w-full h-72 sm:h-80 rounded-2xl"></canvas>
+            </div>
+
+            <!-- Controls & Live Readout -->
+            <div class="lg:col-span-5 space-y-5">
+              <div class="p-6 rounded-3xl bg-slate-950 border border-slate-800 space-y-4">
+                <div class="flex items-center justify-between">
+                  <label for="zSlider" class="font-bold text-slate-200 text-base">Kirish qiymati (z):</label>
+                  <span id="zValBadge" class="font-mono-code text-xl font-black px-3 py-1 rounded-xl bg-slate-900 border border-slate-700 text-cyan-300">
+                    ${z > 0 ? '+' + z.toFixed(1) : z.toFixed(1)}
+                  </span>
+                </div>
+
+                <input id="zSlider" type="range" min="-6" max="6" step="0.1" value="${z}" oninput="updateSlide5Z(this.value)" class="w-full" />
+
+                <div class="flex justify-between text-xs text-slate-500 font-mono-code">
+                  <span>-6.0</span>
+                  <span>0.0</span>
+                  <span>+6.0</span>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800 grid grid-cols-2 gap-3">
+                  <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-xs text-slate-400">Kirish (z)</div>
+                    <div id="readoutZ" class="font-mono-code text-2xl font-black text-white mt-1">${z.toFixed(2)}</div>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-slate-900 border ${isRelu ? 'border-cyan-500/40' : 'border-violet-500/40'}">
+                    <div class="text-xs text-slate-400">Chiqish a = f(z)</div>
+                    <div id="readoutA" class="font-mono-code text-2xl font-black ${isRelu ? 'text-cyan-400' : 'text-violet-400'} mt-1">${output.toFixed(3)}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="slide5Explanation" class="p-5 rounded-2xl ${isRelu ? 'bg-cyan-950/30 border border-cyan-500/30' : 'bg-violet-950/30 border border-violet-500/30'} text-sm sm:text-base text-slate-200 leading-relaxed">
+                ${isRelu
+                  ? `<strong>ReLU mantig'i:</strong> Manfiy qiymatlarni <span class="text-rose-400 font-bold">0</span> ga tushiradi, musbatlarini esa o'zidek o'tkazadi. Hisoblash juda tez va chuqur tarmoqlarda samarali!`
+                  : `<strong>Sigmoid mantig'i:</strong> Har qanday sonni <span class="text-violet-300 font-bold">0 dan 1 gacha</span> ehtimollikka siqadi. <code class="font-mono-code">z = 0</code> bo'lganda natija aniq <code class="font-mono-code">0.500</code> (50%) bo'ladi.`
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 6: SOFTMAX — MULTI-CLASS CHOICE (MNIST)
+    // -------------------------------------------------------------------------
+    function renderSlide6() {
+      const digits = [3, 5, 8, 0];
+      const logits = digits.map(d => appState.slide6Logits[d]);
+      const maxLogit = Math.max(...logits);
+      const exps = logits.map(v => Math.exp(v - maxLogit));
+      const sumExps = exps.reduce((a, b) => a + b, 0);
+      const probs = exps.map(e => (e / sumExps) * 100);
+
+      let winnerIdx = 0;
+      probs.forEach((p, idx) => {
+        if (p > probs[winnerIdx]) winnerIdx = idx;
+      });
+
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">5-dars (MNIST) bilan bog'liqlik</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">Softmax — Ko'p sinfli tanlov</h2>
+            <p class="text-slate-300 text-sm sm:text-base mt-1">
+              Tarmoqning oxirgi qatlamidan xom ballar (<strong>Logits</strong>) chiqadi. Softmax ularni yig'indisi <strong class="text-emerald-400">100%</strong> bo'lgan ehtimolliklarga aylantiradi.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Logit Sliders -->
+            <div class="lg:col-span-6 p-6 rounded-3xl bg-slate-950 border border-slate-800 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-white text-lg">1. Xom ballarni (Logits) o'zgartiring:</h3>
+                <button onclick="resetSlide6Logits()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold">
+                  Tiklash
+                </button>
+              </div>
+
+              <div class="space-y-4">
+                ${digits.map((digit, i) => `
+                  <div class="space-y-1.5">
+                    <div class="flex justify-between text-sm font-bold">
+                      <span class="text-slate-200">Raqam <span class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono-code">"${digit}"</span> uchun ball:</span>
+                      <span id="logitVal_${digit}" class="font-mono-code text-cyan-300">${appState.slide6Logits[digit].toFixed(1)}</span>
+                    </div>
+                    <input type="range" min="-3" max="6" step="0.1" value="${appState.slide6Logits[digit]}"
+                      oninput="updateSlide6Logit(${digit}, this.value)" class="w-full" />
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Softmax Probability Bars -->
+            <div class="lg:col-span-6 p-6 rounded-3xl bg-slate-950 border border-emerald-500/30 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-white text-lg">2. Softmax Ehtimolliklari:</h3>
+                <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-mono-code text-xs font-bold">
+                  Jami = 100.0%
+                </span>
+              </div>
+
+              <div id="softmaxBarsContainer" class="space-y-4">
+                ${digits.map((digit, i) => {
+                  const pct = probs[i];
+                  const isWinner = i === winnerIdx;
+                  return `
+                    <div class="space-y-1.5">
+                      <div class="flex justify-between items-center text-sm font-bold">
+                        <span class="flex items-center gap-2 ${isWinner ? 'text-emerald-300' : 'text-slate-300'}">
+                          Raqam "${digit}"
+                          ${isWinner ? '<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-black">TANLANDI</span>' : ''}
+                        </span>
+                        <span class="font-mono-code text-base ${isWinner ? 'text-emerald-400 font-black' : 'text-slate-400'}">
+                          ${pct.toFixed(1)}%
+                        </span>
+                      </div>
+                      <div class="w-full h-4 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+                        <div class="h-full rounded-full transition-all duration-200 ${isWinner ? 'bg-gradient-to-r from-emerald-400 to-cyan-400' : 'bg-slate-600'}" style="width: ${pct.toFixed(1)}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs sm:text-sm text-slate-300">
+                💡 <strong>E'tibor bering:</strong> Bir raqamning ballini oshirsangiz, boshqa raqamlarning foizi avtomatik kamayadi — chunki jami ehtimollik doim 100%!
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 7: WHAT IS A LOSS FUNCTION?
+    // -------------------------------------------------------------------------
+    function renderSlide7() {
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">2-Qism: Xatoni O'lchash</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">Yo'qotish (Loss) funksiyasi nima?</h2>
+            <p class="text-slate-300 text-base sm:text-lg mt-2 max-w-3xl">
+              Model bashorat qildi. Lekin u qanchalik adashganini qanday bilsin? Buning uchun bitta aniq baho — <strong class="text-amber-300">Loss (Xato qiymati)</strong> kerak!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Archery Analogy Visual -->
+            <div class="lg:col-span-6 p-6 rounded-3xl bg-slate-950 border border-amber-500/30 flex flex-col items-center text-center space-y-4">
+              <div class="relative w-48 h-48 flex items-center justify-center">
+                <!-- Target rings -->
+                <div class="w-48 h-48 rounded-full bg-slate-800 border-4 border-slate-700 flex items-center justify-center">
+                  <div class="w-32 h-32 rounded-full bg-cyan-950 border-4 border-cyan-500/50 flex items-center justify-center">
+                    <div class="w-16 h-16 rounded-full bg-amber-500/30 border-4 border-amber-400 flex items-center justify-center">
+                      <div class="w-5 h-5 rounded-full bg-emerald-400 shadow-lg shadow-emerald-400"></div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Arrow hit marker -->
+                <div class="absolute top-6 right-8 flex items-center gap-1 bg-rose-500 text-white text-xs font-extrabold px-2.5 py-1 rounded-full shadow-lg">
+                  🎯 Bashorat (ŷ)
+                </div>
+                <!-- Distance line -->
+                <div class="absolute top-12 right-16 w-14 h-0.5 bg-rose-400 rotate-[-40deg]"></div>
+              </div>
+
+              <div>
+                <h3 class="text-xl font-extrabold text-white">Kamondan o'q otish o'xshatishi</h3>
+                <p class="text-sm text-slate-300 mt-1 max-w-md">
+                  Markaz — <strong class="text-emerald-400">Haqiqiy javob (y)</strong>. O'q tekkan joy — <strong class="text-rose-400">Model bashorati (ŷ)</strong>. Oradagi masofa esa <strong class="text-amber-300">Loss</strong>!
+                </p>
+              </div>
+            </div>
+
+            <!-- Training Loop Connection -->
+            <div class="lg:col-span-6 space-y-4">
+              <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+                <h3 class="text-lg font-extrabold text-white">4-darsdagi kodimizni eslang:</h3>
+                <div class="space-y-2.5 text-sm">
+                  <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900">
+                    <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-300 font-bold flex items-center justify-center">1</span>
+                    <span>Model taxmin qiladi (<span class="font-mono-code text-cyan-300">ŷ</span>)</span>
+                  </div>
+                  <div class="flex items-center gap-3 p-3 rounded-xl bg-amber-500/15 border border-amber-500/40">
+                    <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-black flex items-center justify-center">2</span>
+                    <span class="font-bold text-amber-200">Loss funksiyasi xatoni hisoblaydi (Loss = 0.74)</span>
+                  </div>
+                  <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900">
+                    <span class="w-7 h-7 rounded-lg bg-violet-500/20 text-violet-300 font-bold flex items-center justify-center">3</span>
+                    <span>Vaznlar (<span class="font-mono-code text-violet-300">w</span>) xatoni kamaytirish tomonga o'zgaradi</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/30 text-sm text-emerald-200">
+                <strong>Asosiy qoida:</strong> Loss qanchalik <strong>kichik (0 ga yaqin)</strong> bo'lsa, model shunchalik aqlli va aniq ishlayapti!
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 8: MSE VS CROSS-ENTROPY (INTERACTIVE DEMO)
+    // -------------------------------------------------------------------------
+    function renderSlide8() {
+      const actual = appState.slide8MseActual;
+      const pred = appState.slide8MsePred;
+      const mseVal = Math.pow(actual - pred, 2);
+
+      const conf = appState.slide8CeConf; // 1 to 99%
+      const p = conf / 100;
+      const ceVal = -Math.log(p);
+
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Ikki Asosiy Loss Funksiyasi</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">MSE va Cross-Entropy — Qachon qaysi biri?</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Left: MSE Card -->
+            <div class="p-6 rounded-3xl bg-slate-950 border border-cyan-500/30 flex flex-col justify-between space-y-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 text-xs font-extrabold">SON BASHORATI (REGRESSION)</span>
+                  <span class="font-mono-code text-xs text-slate-400">MSE = (y - ŷ)²</span>
+                </div>
+                <h3 class="text-2xl font-black text-white">MSE (O'rtacha kvadrat xato)</h3>
+                <p class="text-xs sm:text-sm text-slate-300">
+                  Uy narxi, harorat yoki ball kabi <strong>uzluksiz sonlarni</strong> topishda ishlatiladi. Katta xatoni kvadratga oshirib jazolaydi.
+                </p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+                <div class="flex justify-between text-xs font-bold text-slate-300">
+                  <span>Haqiqiy uy narxi: <strong class="text-emerald-400">$100k</strong></span>
+                  <span>Model bashorati: <strong id="msePredLabel" class="text-cyan-300">$${pred}k</strong></span>
+                </div>
+                <input type="range" min="50" max="150" step="5" value="${pred}" oninput="updateSlide8Mse(this.value)" class="w-full" />
+                <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+                  <span class="text-xs text-slate-400">Hisoblangan MSE xatosi:</span>
+                  <span id="mseValOutput" class="font-mono-code text-xl font-black text-amber-400">${mseVal}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Cross-Entropy Card -->
+            <div class="p-6 rounded-3xl bg-slate-950 border border-violet-500/30 flex flex-col justify-between space-y-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-violet-500/15 text-violet-300 text-xs font-extrabold">SINFLARGA AJRATISH (CLASSIFICATION)</span>
+                  <span class="font-mono-code text-xs text-slate-400">-log(p)</span>
+                </div>
+                <h3 class="text-2xl font-black text-white">Cross-Entropy Loss</h3>
+                <p class="text-xs sm:text-sm text-slate-300">
+                  Mushuk/It yoki MNIST raqamlari kabi <strong>toifalarni</strong> topishda ishlatiladi. Agar model xato javobga 99% ishonsa — <strong>juda qattiq jazolaydi!</strong>
+                </p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+                <div class="flex justify-between text-xs font-bold text-slate-300">
+                  <span>To'g'ri sinfga berilgan ishonch:</span>
+                  <span id="ceConfLabel" class="text-violet-300 font-mono-code">${conf}%</span>
+                </div>
+                <input type="range" min="1" max="99" step="1" value="${conf}" oninput="updateSlide8Ce(this.value)" class="w-full" />
+                <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+                  <span class="text-xs text-slate-400">Cross-Entropy jazosi:</span>
+                  <span id="ceValOutput" class="font-mono-code text-xl font-black ${ceVal > 1.5 ? 'text-rose-400' : 'text-emerald-400'}">${ceVal.toFixed(2)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 9: WHY NETWORKS GO DEEP (LAYER HIERARCHY)
+    // -------------------------------------------------------------------------
+    function renderSlide9() {
+      const stages = [
+        {
+          step: "1-qadam: Kirish (Piksellar)",
+          badge: "Kirish qatlami",
+          title: "Xom piksellar (Yorug'lik nuqtalari)",
+          desc: "Kompyuter rasmni odamdek ko'rmaydi — u uchun bu shunchaki 0 dan 255 gacha bo'lgan sonlar jadvali.",
+          visual: `
+            <div class="grid grid-cols-6 gap-1.5 w-44 h-44 p-3 bg-slate-900 rounded-2xl border border-slate-700">
+              ${Array.from({length: 36}).map((_, i) => {
+                const active = [7,8,9,10,13,16,19,22,25,26,27,28].includes(i);
+                return `<div class="rounded ${active ? 'bg-cyan-400' : 'bg-slate-800'} flex items-center justify-center text-[9px] font-mono-code text-slate-950 font-bold">${active ? '1' : '0'}</div>`;
+              }).join('')}
+            </div>
+          `
+        },
+        {
+          step: "2-qadam: 1-Yashirin qatlam",
+          badge: "Quyi xususiyatlar",
+          title: "Oddiy chiziqlar va qirralar (Edges)",
+          desc: "Birinchi qatlam neyronlari yorug' va qorong'i piksellar chegarasidan gorizontal, vertikal va qiya chiziqchalarni aniqlaydi.",
+          visual: `
+            <div class="flex items-center justify-center gap-4 w-full h-44 bg-slate-900 rounded-2xl border border-cyan-500/30 p-4">
+              <div class="w-16 h-16 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center">
+                <div class="w-10 h-1.5 bg-cyan-400 rounded"></div>
+              </div>
+              <div class="w-16 h-16 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center">
+                <div class="w-1.5 h-10 bg-emerald-400 rounded"></div>
+              </div>
+              <div class="w-16 h-16 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center">
+                <div class="w-10 h-1.5 bg-violet-400 rounded rotate-45"></div>
+              </div>
+            </div>
+          `
+        },
+        {
+          step: "3-qadam: 2-Yashirin qatlam",
+          badge: "O'rta xususiyatlar",
+          title: "Burchaklar, yoylar va shakllar (Shapes)",
+          desc: "Ikkinchi qatlam oldingi oddiy chiziqchalarni birlashtirib, doira, burchak va egri yoylarni yasaydi.",
+          visual: `
+            <div class="flex items-center justify-center gap-5 w-full h-44 bg-slate-900 rounded-2xl border border-violet-500/30 p-4">
+              <div class="w-20 h-20 rounded-full border-4 border-cyan-400 flex items-center justify-center text-xs text-cyan-300 font-bold">Doira</div>
+              <div class="w-20 h-20 border-t-4 border-l-4 border-amber-400 rounded-tl-xl flex items-center justify-center text-xs text-amber-300 font-bold">Burchak</div>
+            </div>
+          `
+        },
+        {
+          step: "4-qadam: Chuqur qatlam + Chiqish",
+          badge: "Yakuniy obyekt",
+          title: "Raqam qismlari va Yakuniy tanish (Whole Object)",
+          desc: "Yuqori halqa + pastki halqa = '8' raqami! Chuqurlik (Deep) aynan shuning uchun kerak: oddiydan murakkabga qurish!",
+          visual: `
+            <div class="flex flex-col items-center justify-center w-full h-44 bg-gradient-to-br from-emerald-950/60 to-slate-900 rounded-2xl border-2 border-emerald-400 p-4">
+              <div class="text-5xl font-black text-emerald-400 font-mono-code">8</div>
+              <div class="mt-2 px-3 py-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-black">99.4% ishonch bilan "8" raqami!</div>
+            </div>
+          `
+        }
+      ];
+
+      const activeStage = stages[appState.slide9Layer];
+
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-violet-400">3-Qism: Chuqur O'rganish (Deep Learning)</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">Nega tarmoqlar "Chuqur" (Deep) bo'ladi?</h2>
+            <p class="text-slate-300 text-sm sm:text-base mt-1">
+              Har bir yangi qatlam oldingi qatlam topgan oddiy belgilardan murakkabroq ma'no yasaydi (Lego g'ishtlari kabi).
+            </p>
+          </div>
+
+          <!-- Step Selector Tabs -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            ${stages.map((st, idx) => `
+              <button onclick="setSlide9Layer(${idx})" class="p-3 rounded-2xl text-left border transition ${appState.slide9Layer === idx ? 'bg-violet-600/25 border-violet-400 text-white shadow-lg' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'}">
+                <div class="text-xs font-extrabold ${appState.slide9Layer === idx ? 'text-violet-300' : 'text-slate-500'}">0${idx + 1}</div>
+                <div class="font-bold text-xs sm:text-sm mt-0.5 truncate">${st.badge}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Active Stage Display -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center p-6 rounded-3xl bg-slate-950 border border-slate-800">
+            <div class="lg:col-span-5 flex justify-center">
+              ${activeStage.visual}
+            </div>
+            <div class="lg:col-span-7 space-y-3">
+              <span class="px-3 py-1 rounded-full bg-violet-500/20 text-violet-300 text-xs font-extrabold">
+                ${activeStage.step}
+              </span>
+              <h3 class="text-2xl font-extrabold text-white">${activeStage.title}</h3>
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                ${activeStage.desc}
+              </p>
+              <div class="pt-2 flex gap-3">
+                <button onclick="setSlide9Layer((appState.slide9Layer + 1) % 4)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold transition">
+                  Keyingi qatlamga o'tish →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 10: PUTTING IT TOGETHER — INTERACTIVE MINI-NETWORK PLAYGROUND
+    // -------------------------------------------------------------------------
+    function renderSlide10() {
+      const isCat = appState.slide10InputType === 'cat';
+      const isRelu = appState.slide10Act === 'relu';
+
+      // Input features: [Quloq uchli (1/-1), Mo'ylov uzun (1/-1)]
+      const x = isCat ? [1.0, 0.8] : [-0.9, -0.7];
+
+      // Pre-activation hidden sums z1, z2
+      const z1 = isCat ? 1.8 : -1.4;
+      const z2 = isCat ? -0.6 : 1.9;
+
+      // Apply chosen activation
+      const h1 = isRelu ? Math.max(0, z1) : 1 / (1 + Math.exp(-z1));
+      const h2 = isRelu ? Math.max(0, z2) : 1 / (1 + Math.exp(-z2));
+
+      // Output logits
+      const logitCat = 2.1 * h1 - 1.5 * h2;
+      const logitDog = -1.4 * h1 + 2.2 * h2;
+
+      // Softmax
+      const m = Math.max(logitCat, logitDog);
+      const eCat = Math.exp(logitCat - m);
+      const eDog = Math.exp(logitDog - m);
+      const pCat = eCat / (eCat + eDog);
+      const pDog = eDog / (eCat + eDog);
+
+      // Cross-Entropy Loss against true label
+      const trueProb = isCat ? pCat : pDog;
+      const loss = -Math.log(Math.max(trueProb, 0.0001));
+
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Hammasini birlashtiramiz</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">Jonli Mini Neyron Tarmoq Simulyatori</h2>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setSlide10Input('cat')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${isCat ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">
+                🐱 Kirish: Mushuk
+              </button>
+              <button onclick="setSlide10Input('dog')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${!isCat ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">
+                🐶 Kirish: Kuchuk
+              </button>
+              <button onclick="setSlide10Act(isRelu ? 'sigmoid' : 'relu')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-600/30 border border-violet-400 text-violet-200 hover:bg-violet-600/50 transition">
+                Aktivatsiya: ${isRelu ? 'ReLU' : 'Sigmoid'} ↻
+              </button>
+            </div>
+          </div>
+
+          <!-- 4-Column Pipeline -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+            <!-- Col 1: Input -->
+            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col justify-between space-y-3">
+              <div class="text-xs font-extrabold text-slate-400 uppercase">1. Kirish (Input)</div>
+              <div class="text-center py-2">
+                <div class="text-4xl">${isCat ? '🐱' : '🐶'}</div>
+                <div class="font-bold text-white mt-1">${isCat ? 'Haqiqiy sinf: Mushuk' : 'Haqiqiy sinf: Kuchuk'}</div>
+              </div>
+              <div class="space-y-1.5 text-xs font-mono-code bg-slate-900 p-3 rounded-xl">
+                <div class="flex justify-between"><span>x₁ (Quloq):</span><span class="text-cyan-300">${x[0].toFixed(1)}</span></div>
+                <div class="flex justify-between"><span>x₂ (Mo'ylov):</span><span class="text-cyan-300">${x[1].toFixed(1)}</span></div>
+              </div>
+            </div>
+
+            <!-- Col 2: Hidden Layer + Activation -->
+            <div class="p-4 rounded-2xl bg-slate-950 border border-violet-500/40 flex flex-col justify-between space-y-3">
+              <div class="text-xs font-extrabold text-violet-300 uppercase">2. Yashirin + ${isRelu ? 'ReLU' : 'Sigmoid'}</div>
+              <div class="space-y-3 my-auto">
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                  <div class="text-xs text-slate-400">Neyron H₁ (z₁ = ${z1.toFixed(1)})</div>
+                  <div class="font-mono-code text-lg font-black text-cyan-400 mt-0.5">a₁ = ${h1.toFixed(2)}</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                  <div class="text-xs text-slate-400">Neyron H₂ (z₂ = ${z2.toFixed(1)})</div>
+                  <div class="font-mono-code text-lg font-black text-cyan-400 mt-0.5">a₂ = ${h2.toFixed(2)}</div>
+                </div>
+              </div>
+              <div class="text-[11px] text-slate-400">
+                ${isRelu ? 'ReLU manfiy qiymatni 0 ga tushirdi.' : 'Sigmoid 0..1 oralig‘iga siqdi.'}
+              </div>
+            </div>
+
+            <!-- Col 3: Softmax Output -->
+            <div class="p-4 rounded-2xl bg-slate-950 border border-emerald-500/40 flex flex-col justify-between space-y-3">
+              <div class="text-xs font-extrabold text-emerald-300 uppercase">3. Softmax Natija</div>
+              <div class="space-y-3 my-auto">
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span>🐱 Mushuk</span>
+                    <span class="font-mono-code text-emerald-300">${(pCat * 100).toFixed(1)}%</span>
+                  </div>
+                  <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden">
+                    <div class="h-full bg-emerald-400 transition-all" style="width: ${(pCat * 100).toFixed(1)}%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span>🐶 Kuchuk</span>
+                    <span class="font-mono-code text-amber-300">${(pDog * 100).toFixed(1)}%</span>
+                  </div>
+                  <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-400 transition-all" style="width: ${(pDog * 100).toFixed(1)}%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="text-xs font-bold text-white bg-slate-900 p-2.5 rounded-xl text-center">
+                Bashorat: ${pCat > pDog ? '🐱 Mushuk' : '🐶 Kuchuk'}
+              </div>
+            </div>
+
+            <!-- Col 4: Cross-Entropy Loss -->
+            <div class="p-4 rounded-2xl bg-slate-950 border border-amber-500/40 flex flex-col justify-between space-y-3">
+              <div class="text-xs font-extrabold text-amber-300 uppercase">4. Cross-Entropy Loss</div>
+              <div class="my-auto text-center p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                <div class="text-xs text-slate-400">Xato qiymati:</div>
+                <div class="font-mono-code text-3xl font-black text-emerald-400 mt-1">${loss.toFixed(3)}</div>
+                <div class="text-[11px] text-slate-400 mt-2">0 ga juda yaqin — a'lo bashorat!</div>
+              </div>
+              <div class="text-[11px] text-slate-400">
+                Keyingi qadam: Backpropagation orqali vaznlarni yanada yaxshilash.
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 11: CLASSROOM MINI-QUIZ
+    // -------------------------------------------------------------------------
+    function renderSlide11() {
+      const questions = [
+        {
+          id: 'q1',
+          q: "1. Nega yashirin qatlamlarda ReLU kabi aktivatsiya funksiyasi ishlatiladi?",
+          options: [
+            "Kompyuter xotirasini tozalash uchun",
+            "Tarmoqqa chiziqli bo'lmagan (egri) chegaralarni o'rganish imkonini berish uchun",
+            "Barcha vaznlarni nolga tenglashtirish uchun"
+          ],
+          correct: 1,
+          explain: "To'g'ri! Aktivatsiyasiz har qancha qatlam qo'shsak ham, model faqat oddiy to'g'ri chiziq chiza oladi."
+        },
+        {
+          id: 'q2',
+          q: "2. MNIST (0–9 raqamlar) kabi 10 ta sinfdan bittasini tanlashda oxirgi qatlamga qaysi funksiya qo'yiladi?",
+          options: [
+            "Softmax",
+            "Faqat chiziqli yig'indi",
+            "MSE"
+          ],
+          correct: 0,
+          explain: "Barakalla! Softmax barcha 10 ta raqam uchun yig'indisi 100% bo'ladigan ehtimolliklarni chiqarib beradi."
+        },
+        {
+          id: 'q3',
+          q: "3. Sinflarga ajratish (Classification) masalalarida xatoni o'lchash uchun qaysi Loss funksiyasi eng mos?",
+          options: [
+            "Cross-Entropy Loss",
+            "ReLU",
+            "Learning Rate"
+          ],
+          correct: 0,
+          explain: "Ajoyib! Cross-Entropy ehtimollik bashoratlaridagi xatolarni (ayniqsa ishonch bilan qilingan xatolarni) aniq o'lchaydi."
+        }
+      ];
+
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Bilimni Tekshiramiz</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">Sinf uchun 3 ta tezkor savol</h2>
+            </div>
+            <button onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
+              Qayta boshlash
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${questions.map(item => {
+              const selected = appState.quizAnswers[item.id];
+              const hasAnswered = selected !== undefined;
+              const isRight = selected === item.correct;
+
+              return `
+                <div class="p-5 rounded-3xl bg-slate-950 border border-slate-800 flex flex-col justify-between space-y-4">
+                  <div class="space-y-3">
+                    <h3 class="font-bold text-white text-sm sm:text-base leading-snug">${item.q}</h3>
+                    <div class="space-y-2">
+                      ${item.options.map((opt, optIdx) => {
+                        let btnClass = "bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200";
+                        if (hasAnswered) {
+                          if (optIdx === item.correct) {
+                            btnClass = "bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold";
+                          } else if (optIdx === selected) {
+                            btnClass = "bg-rose-500/20 border-rose-400 text-rose-200";
+                          } else {
+                            btnClass = "bg-slate-900/50 border-slate-800 text-slate-500";
+                          }
+                        }
+                        return `
+                          <button onclick="answerQuiz('${item.id}', ${optIdx})" class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition ${btnClass}">
+                            ${opt}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  ${hasAnswered ? `
+                    <div class="p-3 rounded-xl text-xs leading-relaxed ${isRight ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/30' : 'bg-rose-950/60 text-rose-300 border border-rose-500/30'}">
+                      ${isRight ? '✅ ' : '❌ '} ${item.explain}
+                    </div>
+                  ` : `
+                    <div class="text-xs text-slate-500 italic">Variantlardan birini tanlang...</div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 12: SUMMARY & NEXT LESSON PREVIEW
+    // -------------------------------------------------------------------------
+    function renderSlide12() {
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">6-dars Yakuni</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">Bugun nimalarni o'rgandik?</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-5 rounded-3xl bg-slate-950 border border-cyan-500/30 space-y-2">
+              <div class="text-2xl">⚡</div>
+              <h3 class="text-lg font-extrabold text-white">1. Aktivatsiya funksiyalari</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                <strong>ReLU</strong> yashirin qatlamlarda egri chiziqlar yasaydi, <strong>Sigmoid</strong> 0..1 ehtimollik beradi, <strong>Softmax</strong> esa ko'p sinfli tanlovni 100% ga taqsimlaydi.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-slate-950 border border-amber-500/30 space-y-2">
+              <div class="text-2xl">🎯</div>
+              <h3 class="text-lg font-extrabold text-white">2. Loss funksiyalari</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                <strong>MSE</strong> sonlarni bashorat qilishda, <strong>Cross-Entropy</strong> esa sinflarga ajratishda model xatosini aniq o'lchaydi.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-slate-950 border border-violet-500/30 space-y-2">
+              <div class="text-2xl">🏗️</div>
+              <h3 class="text-lg font-extrabold text-white">3. Chuqur arxitektura</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Ko'p qatlamli tarmoqlar oddiy chiziqlardan shakllarni, shakllardan esa butun obyektlarni bosqichma-bosqich quradi.
+              </p>
+            </div>
+          </div>
+
+          <!-- Next Lesson Teaser -->
+          <div class="p-6 rounded-3xl bg-gradient-to-r from-violet-950/80 via-slate-900 to-cyan-950/60 border border-violet-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="px-3 py-1 rounded-full bg-violet-500/20 text-violet-300 text-xs font-extrabold">KEYINGI DARS ANONSI</span>
+              <h3 class="text-xl sm:text-2xl font-black text-white mt-1">
+                7-dars: Overfitting va Regularizatsiya — Model "yodlab" olganda nima bo'ladi?
+              </h3>
+              <p class="text-sm text-slate-300">
+                Nega model mashq ma'lumotlarida 100% natija ko'rsatib, yangi testda xato qiladi va buni Dropout bilan qanday tuzatamiz?
+              </p>
+            </div>
+            <button onclick="goToSlide(0)" class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-sm shrink-0 transition">
+              ↻ Boshiga qaytish
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // INTERACTIVE STATE MUTATORS
+    // =========================================================================
+    function toggleSlide2Answer() {
+      appState.slide2Revealed = !appState.slide2Revealed;
+      updateUI();
+    }
+
+    function setSlide3Mode(mode) {
+      appState.slide3Mode = mode;
+      updateUI();
+    }
+
+    function toggleSlide3Noise() {
+      appState.slide3ExtraNoise = !appState.slide3ExtraNoise;
+      drawBoundaryCanvas();
+      updateUI();
+    }
+
+    function setSlide5Fn(fn) {
+      appState.slide5Fn = fn;
+      updateUI();
+    }
+
+    function updateSlide5Z(val) {
+      appState.slide5Z = parseFloat(val);
+      const z = appState.slide5Z;
+      const isRelu = appState.slide5Fn === 'relu';
+      const output = isRelu ? Math.max(0, z) : 1 / (1 + Math.exp(-z));
+
+      const badge = document.getElementById('zValBadge');
+      const rZ = document.getElementById('readoutZ');
+      const rA = document.getElementById('readoutA');
+      if (badge) badge.textContent = z > 0 ? '+' + z.toFixed(1) : z.toFixed(1);
+      if (rZ) rZ.textContent = z.toFixed(2);
+      if (rA) rA.textContent = output.toFixed(3);
+      drawActivationCanvas();
+    }
+
+    function updateSlide6Logit(digit, val) {
+      appState.slide6Logits[digit] = parseFloat(val);
+      const label = document.getElementById(`logitVal_${digit}`);
+      if (label) label.textContent = parseFloat(val).toFixed(1);
+      updateSoftmaxBarsOnly();
+    }
+
+    function resetSlide6Logits() {
+      appState.slide6Logits = { 3: 1.2, 5: 0.4, 8: 2.8, 0: -0.5 };
+      updateUI();
+    }
+
+    function updateSoftmaxBarsOnly() {
+      const digits = [3, 5, 8, 0];
+      const logits = digits.map(d => appState.slide6Logits[d]);
+      const maxLogit = Math.max(...logits);
+      const exps = logits.map(v => Math.exp(v - maxLogit));
+      const sumExps = exps.reduce((a, b) => a + b, 0);
+      const probs = exps.map(e => (e / sumExps) * 100);
+
+      let winnerIdx = 0;
+      probs.forEach((p, idx) => {
+        if (p > probs[winnerIdx]) winnerIdx = idx;
+      });
+
+      const container = document.getElementById('softmaxBarsContainer');
+      if (!container) return;
+      container.innerHTML = digits.map((digit, i) => {
+        const pct = probs[i];
+        const isWinner = i === winnerIdx;
+        return `
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-sm font-bold">
+              <span class="flex items-center gap-2 ${isWinner ? 'text-emerald-300' : 'text-slate-300'}">
+                Raqam "${digit}"
+                ${isWinner ? '<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-black">TANLANDI</span>' : ''}
+              </span>
+              <span class="font-mono-code text-base ${isWinner ? 'text-emerald-400 font-black' : 'text-slate-400'}">
+                ${pct.toFixed(1)}%
+              </span>
+            </div>
+            <div class="w-full h-4 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+              <div class="h-full rounded-full transition-all duration-150 ${isWinner ? 'bg-gradient-to-r from-emerald-400 to-cyan-400' : 'bg-slate-600'}" style="width: ${pct.toFixed(1)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateSlide8Mse(val) {
+      appState.slide8MsePred = parseInt(val, 10);
+      const mseVal = Math.pow(appState.slide8MseActual - appState.slide8MsePred, 2);
+      const lbl = document.getElementById('msePredLabel');
+      const out = document.getElementById('mseValOutput');
+      if (lbl) lbl.textContent = `$${appState.slide8MsePred}k`;
+      if (out) out.textContent = mseVal;
+    }
+
+    function updateSlide8Ce(val) {
+      appState.slide8CeConf = parseInt(val, 10);
+      const ceVal = -Math.log(appState.slide8CeConf / 100);
+      const lbl = document.getElementById('ceConfLabel');
+      const out = document.getElementById('ceValOutput');
+      if (lbl) lbl.textContent = `${appState.slide8CeConf}%`;
+      if (out) {
+        out.textContent = ceVal.toFixed(2);
+        out.className = `font-mono-code text-xl font-black ${ceVal > 1.5 ? 'text-rose-400' : 'text-emerald-400'}`;
+      }
+    }
+
+    function setSlide9Layer(idx) {
+      appState.slide9Layer = idx;
+      updateUI();
+    }
+
+    function setSlide10Input(type) {
+      appState.slide10InputType = type;
+      updateUI();
+    }
+
+    function setSlide10Act(act) {
+      appState.slide10Act = act;
+      updateUI();
+    }
+
+    function answerQuiz(qId, idx) {
+      appState.quizAnswers[qId] = idx;
+      updateUI();
+    }
+
+    function resetQuiz() {
+      appState.quizAnswers = {};
+      updateUI();
+    }
+
+    // =========================================================================
+    // CANVAS DRAWINGS (HERO ANIMATION, DECISION BOUNDARY, ACTIVATION CURVE)
+    // =========================================================================
+    let heroAnimId = null;
+
+    function initHeroCanvas() {
+      if (heroAnimId) cancelAnimationFrame(heroAnimId);
+      const canvas = document.getElementById('heroCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * window.devicePixelRatio;
+        canvas.height = rect.height * window.devicePixelRatio;
+      }
+      resize();
+
+      const layers = [3, 4, 4, 2];
+      let t = 0;
+
+      function draw() {
+        if (!document.getElementById('heroCanvas')) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const padX = w * 0.14;
+        const padY = h * 0.16;
+        const layerX = layers.map((_, i) => padX + (i * (w - 2 * padX)) / (layers.length - 1));
+
+        const nodes = layers.map((count, lIdx) => {
+          const arr = [];
+          for (let n = 0; n < count; n++) {
+            const ny = padY + ((n + 0.5) * (h - 2 * padY)) / count;
+            arr.push({ x: layerX[lIdx], y: ny });
+          }
+          return arr;
+        });
+
+        // Draw connections with flowing pulses
+        for (let l = 0; l < nodes.length - 1; l++) {
+          for (let i = 0; i < nodes[l].length; i++) {
+            for (let j = 0; j < nodes[l + 1].length; j++) {
+              const p1 = nodes[l][i];
+              const p2 = nodes[l + 1][j];
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
+              ctx.lineWidth = 1.5 * window.devicePixelRatio;
+              ctx.beginPath();
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+
+              // Pulse dot
+              const progress = ((t * 0.015 + l * 0.3 + (i + j) * 0.13) % 1);
+              const px = p1.x + (p2.x - p1.x) * progress;
+              const py = p1.y + (p2.y - p1.y) * progress;
+              ctx.fillStyle = l === 1 ? '#a78bfa' : '#22d3ee';
+              ctx.beginPath();
+              ctx.arc(px, py, 2.5 * window.devicePixelRatio, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // Draw nodes
+        nodes.forEach((layerNodes, lIdx) => {
+          layerNodes.forEach((pt, nIdx) => {
+            const pulse = Math.sin(t * 0.05 + lIdx + nIdx) * 2;
+            const r = (9 + pulse) * window.devicePixelRatio;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = lIdx === 0 ? '#0f172a' : (lIdx === nodes.length - 1 ? '#10b981' : '#1e1b4b');
+            ctx.fill();
+            ctx.lineWidth = 2.5 * window.devicePixelRatio;
+            ctx.strokeStyle = lIdx === 0 ? '#38bdf8' : (lIdx === nodes.length - 1 ? '#34d399' : '#8b5cf6');
+            ctx.stroke();
+          });
+        });
+
+        t += 1;
+        heroAnimId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function drawBoundaryCanvas() {
+      const canvas = document.getElementById('boundaryCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const minDim = Math.min(w, h);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Background decision regions
+      if (appState.slide3Mode === 'linear') {
+        // Left half cyan tint, right half amber tint
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.12)';
+        ctx.fillRect(0, 0, cx, h);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.12)';
+        ctx.fillRect(cx, 0, cx, h);
+
+        // Straight vertical dividing line
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 3.5 * dpr;
+        ctx.setLineDash([8 * dpr, 6 * dpr]);
+        ctx.beginPath();
+        ctx.moveTo(cx, 12 * dpr);
+        ctx.lineTo(cx, h - 12 * dpr);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // Non-linear circular decision boundary
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.12)';
+        ctx.fillRect(0, 0, w, h);
+
+        const radius = minDim * 0.28;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.18)';
+        ctx.fill();
+        ctx.lineWidth = 3.5 * dpr;
+        ctx.strokeStyle = '#10b981';
+        ctx.stroke();
+      }
+
+      // Draw inner circle points (Class A - Cyan)
+      const innerCount = appState.slide3ExtraNoise ? 22 : 12;
+      for (let i = 0; i < innerCount; i++) {
+        const angle = (i / innerCount) * Math.PI * 2 + 0.3;
+        const r = minDim * (0.08 + (i % 3) * 0.045);
+        const px = cx + Math.cos(angle) * r;
+        const py = cy + Math.sin(angle) * r;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 6 * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = '#22d3ee';
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2 * dpr;
+        ctx.stroke();
+      }
+
+      // Draw outer ring points (Class B - Amber)
+      const outerCount = appState.slide3ExtraNoise ? 28 : 16;
+      for (let i = 0; i < outerCount; i++) {
+        const angle = (i / outerCount) * Math.PI * 2;
+        const r = minDim * (0.37 + (i % 2) * 0.06);
+        const px = cx + Math.cos(angle) * r;
+        const py = cy + Math.sin(angle) * r;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 6 * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2 * dpr;
+        ctx.stroke();
+      }
+    }
+
+    function drawActivationCanvas() {
+      const canvas = document.getElementById('activationCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const isRelu = appState.slide5Fn === 'relu';
+
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = 36 * dpr;
+      const plotW = w - pad * 2;
+      const plotH = h - pad * 2;
+
+      // Coordinate mapping: x in [-6, 6], y in [-1, 6] for ReLU or [-0.2, 1.2] for Sigmoid
+      const xMin = -6, xMax = 6;
+      const yMin = isRelu ? -1 : -0.2;
+      const yMax = isRelu ? 6 : 1.2;
+
+      const toPxX = x => pad + ((x - xMin) / (xMax - xMin)) * plotW;
+      const toPxY = y => pad + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+      // Grid lines
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1 * dpr;
+      for (let gx = -6; gx <= 6; gx += 2) {
+        ctx.beginPath();
+        ctx.moveTo(toPxX(gx), pad);
+        ctx.lineTo(toPxX(gx), pad + plotH);
+        ctx.stroke();
+      }
+
+      // Axes (x=0 and y=0)
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2 * dpr;
+      // Y-axis
+      ctx.beginPath();
+      ctx.moveTo(toPxX(0), pad);
+      ctx.lineTo(toPxX(0), pad + plotH);
+      ctx.stroke();
+      // X-axis
+      ctx.beginPath();
+      ctx.moveTo(pad, toPxY(0));
+      ctx.lineTo(pad + plotW, toPxY(0));
+      ctx.stroke();
+
+      // Plot function curve
+      ctx.strokeStyle = isRelu ? '#22d3ee' : '#a78bfa';
+      ctx.lineWidth = 4 * dpr;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const xVal = xMin + (px / plotW) * (xMax - xMin);
+        const yVal = isRelu ? Math.max(0, xVal) : 1 / (1 + Math.exp(-xVal));
+        const canvasX = pad + px;
+        const canvasY = toPxY(yVal);
+        if (px === 0) ctx.moveTo(canvasX, canvasY);
+        else ctx.lineTo(canvasX, canvasY);
+      }
+      ctx.stroke();
+
+      // Highlight active point z
+      const z = appState.slide5Z;
+      const a = isRelu ? Math.max(0, z) : 1 / (1 + Math.exp(-z));
+      const ptX = toPxX(z);
+      const ptY = toPxY(a);
+
+      // Dashed helper lines to axes
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 1.5 * dpr;
+      ctx.setLineDash([4 * dpr, 4 * dpr]);
+      ctx.beginPath();
+      ctx.moveTo(ptX, toPxY(0));
+      ctx.lineTo(ptX, ptY);
+      ctx.lineTo(toPxX(0), ptY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Glowing point
+      ctx.beginPath();
+      ctx.arc(ptX, ptY, 8 * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fill();
+      ctx.lineWidth = 3 * dpr;
+      ctx.strokeStyle = '#090d16';
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `${11 * dpr}px "JetBrains Mono", monospace`;
+      ctx.fillText('z = 0', toPxX(0) + 6 * dpr, toPxY(0) + 16 * dpr);
+      ctx.fillText(isRelu ? 'y = 6' : 'y = 1.0', toPxX(0) + 6 * dpr, toPxY(isRelu ? 5.6 : 1.0) - 4 * dpr);
+    }
+
+    // =========================================================================
+    // NAVIGATION & UI RENDERING CONTROLLER
+    // =========================================================================
+    function updateUI() {
+      const stage = document.getElementById('slideStage');
+      stage.innerHTML = renderSlideContent(currentSlide);
+
+      // Update Header & Footer controls
+      document.getElementById('headerSlideTitle').textContent = `${currentSlide + 1}. ${slidesMeta[currentSlide].title}`;
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${slidesMeta.length}`;
+      document.getElementById('progressBar').style.width = `${((currentSlide + 1) / slidesMeta.length) * 100}%`;
+
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === slidesMeta.length - 1;
+
+      renderDrawerList();
+
+      // Trigger slide-specific canvases after DOM insertion
+      requestAnimationFrame(() => {
+        if (currentSlide === 0) initHeroCanvas();
+        if (currentSlide === 2) drawBoundaryCanvas();
+        if (currentSlide === 4) drawActivationCanvas();
+      });
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slidesMeta.length) return;
+      currentSlide = index;
+      closeDrawer();
+      updateUI();
+    }
+
+    function nextSlide() {
+      if (currentSlide < slidesMeta.length - 1) {
+        currentSlide++;
+        updateUI();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateUI();
+      }
+    }
+
+    // Drawer Menu Logic
+    function renderDrawerList() {
+      const list = document.getElementById('drawerList');
+      list.innerHTML = slidesMeta.map((s, idx) => {
+        const active = idx === currentSlide;
+        return `
+          <button onclick="goToSlide(${idx})" class="w-full flex items-center justify-between p-3.5 rounded-2xl border text-left transition ${active ? 'bg-cyan-500/15 border-cyan-400 text-white' : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:bg-slate-800'}">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg font-mono-code text-xs font-bold flex items-center justify-center ${active ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 text-slate-400'}">
+                ${idx + 1}
+              </span>
+              <span class="font-semibold text-sm">${s.title}</span>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-bold">${s.tag}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openDrawer() {
+      const backdrop = document.getElementById('slideDrawerBackdrop');
+      const drawer = document.getElementById('slideDrawer');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('-translate-x-full');
+      });
+    }
+
+    function closeDrawer() {
+      const backdrop = document.getElementById('slideDrawerBackdrop');
+      const drawer = document.getElementById('slideDrawer');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('-translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+      }, 250);
+    }
+
+    // Event Listeners
+    document.getElementById('prevBtn').addEventListener('click', prevSlide);
+    document.getElementById('nextBtn').addEventListener('click', nextSlide);
+    document.getElementById('openMenuBtn').addEventListener('click', openDrawer);
+    document.getElementById('closeMenuBtn').addEventListener('click', closeDrawer);
+    document.getElementById('slideDrawerBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'slideDrawerBackdrop') closeDrawer();
+    });
+
+    // Keyboard Navigation
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Escape') {
+        closeDrawer();
+      }
+    });
+
+    // Window Resize redraws active canvas
+    window.addEventListener('resize', () => {
+      if (currentSlide === 0) initHeroCanvas();
+      if (currentSlide === 2) drawBoundaryCanvas();
+      if (currentSlide === 4) drawActivationCanvas();
+    });
+
+    // Initial Boot
+    window.onload = function () {
+      updateUI();
+    };
+  </script>
+</body>
+</html>

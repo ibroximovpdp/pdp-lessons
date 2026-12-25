@@ -1,0 +1,41 @@
+driver_id,driver_name,home_district,vehicle_type,gender
+D001,Nigora Saidova,Sergeli,SUV,Female
+D002,Nigora Karimova,Chilonzor,SUV,Female
+D003,Bekzod Karimov,Mirzo Ulugbek,Hatchback,Male
+D004,Sevara Rahimova,Shayxontohur,SUV,Female
+D005,Nodira Rasulova,Sergeli,SUV,Female
+D006,Jasur Rahimov,Yakkasaroy,Hatchback,Male
+D007,Malika Ismoilova,Olmazor,SUV,Female
+D008,Kamola Ismoilova,Shayxontohur,SUV,Female
+D009,Sardor Rasulov,Shayxontohur,Hatchback,Male
+D010,Madina Ismoilova,Yakkasaroy,SUV,Female
+D011,Aziz Tursunov,Uchtepa,Hatchback,Male
+D012,Sevara Usmonova,Mirzo Ulugbek,SUV,Female
+D013,Jasur Ismoilov,Yakkasaroy,Sedan,Male
+D014,Sardor Usmonov,Sergeli,SUV,Male
+D015,Madina Rahimova,Yunusobod,SUV,Female
+D016,Nodira Abdullayeva,Sergeli,Sedan,Female
+D017,Kamola Rahimova,Olmazor,SUV,Female
+D018,Nodira Ismoilova,Chilonzor,Hatchback,Female
+D019,Madina Ismoilova,Mirzo Ulugbek,Sedan,Female
+D020,Jasur Ismoilov,Yunusobod,Hatchback,Male
+D021,Sherzod Tursunov,Sergeli,Sedan,Male
+D022,Sevara Rasulova,Shayxontohur,Hatchback,Female
+D023,Kamola Saidova,Mirzo Ulugbek,SUV,Female
+D024,Bekzod Usmonov,Mirzo Ulugbek,Sedan,Male
+D025,Nigora Rahimova,Olmazor,Sedan,Female
+D026,Dilshod Ismoilov,Yakkasaroy,Sedan,Male
+D027,Madina Rasulova,Yunusobod,Sedan,Female
+D028,Bekzod Saidov,Shayxontohur,SUV,Male
+D029,Sevara Saidova,Olmazor,SUV,Female
+D030,Nigora Usmonova,Sergeli,SUV,Female
+D031,Sherzod Karimov,Shayxontohur,Hatchback,Male
+D032,Nodira Tursunova,Sergeli,SUV,Female
+D033,Bekzod Rasulov,Chilonzor,Hatchback,Male
+D034,Madina Abdullayeva,Shayxontohur,Hatchback,Female
+D035,Aziz Saidov,Sergeli,Sedan,Male
+D036,Bekzod Karimov,Sergeli,SUV,Male
+D037,Sardor Usmonov,Chilonzor,Sedan,Male
+D038,Kamola Rasulova,Chilonzor,Sedan,Female
+D039,Bekzod Tursunov,Chilonzor,Sedan,Male
+D040,Jasur Karimov,Olmazor,Hatchback,Male

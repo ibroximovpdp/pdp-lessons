@@ -1,0 +1,18 @@
+CLEANING NOTES
+I changed district and payment names like “yunus abad” and “pay me” to one spelling because they mean the same thing.
+I removed 6 repeated trip rows because they were exact copies.
+I left 2 bad dates, 4 negative distances, ratings above 5, and 2 missing completed fares blank because I could not know the right values.
+
+ANALYSIS
+Top five drivers by completed trips (ties included): D036 had 24; D017, D034, and D039 had 21 each; D018 and D023 had 20 each. D036 had the most completed trips, with 24.
+Highest total fare: D036 (Bekzod Karimov) earned 1,054,500 UZS. I added the completed-trip fares for each driver to find this.
+Monthly completed trips: September and October had the most, with 55 each. The monthly total is 550 because two completed trips have blank dates; there were 552 completed trips overall.
+
+PIVOT TABLE NOTES
+Rows lists the groups, Values shows the count or sum, and Filters selects which records to include. The trip-count PivotTables filter Status to Completed. The fare PivotTable sums completed_fare_uzs, which has a value only for completed trips, so it does not need a separate Status filter. The monthly PivotTable counts completed trips by trip_month; trips with blank dates are not counted in a month.
+
+CHART NOTES
+The first chart compares the six drivers with the most completed trips; D018 and D023 are tied for fifth. The second chart shows completed trips in each month.
+
+RECOMMENDATION
+D036 completed 24 trips, more than any other driver. The manager can ask what helped and share those useful habits with the other drivers.

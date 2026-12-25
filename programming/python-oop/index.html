@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python OOP: Noldan Doskagacha (Interaktiv Qo'llanma)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header / Navigatsiya -->
+  <header class="site-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon">
+          <span>🐍</span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Python OOP Master</span>
+          <span class="brand-subtitle">Doskada xotiradan yozish metodikasi</span>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <button class="nav-btn active" data-target="all">Hammasi</button>
+        <button class="nav-btn" data-target="sec-intro">Klass & Obyekt</button>
+        <button class="nav-btn" data-target="sec-init">__init__ & self</button>
+        <button class="nav-btn" data-target="sec-encapsulation">Inkapsulyatsiya</button>
+        <button class="nav-btn" data-target="sec-inheritance">Vorislik</button>
+        <button class="nav-btn" data-target="sec-polymorphism">Polimorfizm</button>
+        <button class="nav-btn" data-target="sec-abstraction">Abstraksiya</button>
+        <button class="nav-btn highlight-btn" data-target="sec-whiteboard">🎯 Doska Mashqi</button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="toggle-view-mode" class="mode-toggle-btn" title="Rejimni almashtirish">
+          <span class="mode-icon">📑</span>
+          <span class="mode-label">Taqdimot Rejimi</span>
+        </button>
+      </div>
+    </div>
+    <div class="reading-progress-bar" id="reading-progress"></div>
+  </header>
+
+  <!-- Taqdimot Rejimi Boshqaruvi (Slide Controls - faqat slayd rejimida ko'rinadi) -->
+  <div class="slide-nav-bar" id="slide-nav-bar" style="display: none;">
+    <button class="slide-ctrl-btn" id="prev-slide-btn">← Oldingi</button>
+    <div class="slide-indicators" id="slide-indicators"></div>
+    <span class="slide-counter" id="slide-counter">1 / 8</span>
+    <button class="slide-ctrl-btn" id="next-slide-btn">Keyingi →</button>
+    <button class="slide-exit-btn" id="exit-slide-btn" title="Chiqish">✕ Chiqish</button>
+  </div>
+
+  <main class="main-content">
+
+    <!-- HERO SECTION -->
+    <section class="hero-section presentation-step" id="sec-hero">
+      <div class="hero-badge">🎓 Doskaga (Whiteboard) 100% Tayyorgarlik</div>
+      <h1 class="hero-title">
+        Obyektga Yo'naltirilgan Dasturlash <br>
+        <span class="text-gradient">(Python OOP)</span>
+      </h1>
+      <p class="hero-description">
+        OOP — bu shunchaki quruq sintaksis emas, balki real dunyoni kodda modellashtirish falsafasi. 
+        Ushbu interaktiv qo'llanma sizga kodni yodlamasdan, har bir <code>class</code>, <code>def</code>, <code>__init__</code> va <code>self</code> kalit so'zining 
+        <strong>"NEGA?"</strong> degan mantiqiy sababini tushunishga va doskada erkin yozishga o'rgatadi.
+      </p>
+
+      <div class="whiteboard-rules-card">
+        <div class="wb-card-header">
+          <span class="wb-icon">📋</span>
+          <h3>Doskada OOP yozuvchining Oltin Qoidalari (Whiteboard Checklist)</h3>
+        </div>
+        <div class="wb-rules-grid">
+          <div class="rule-item">
+            <span class="rule-num">1</span>
+            <div><strong>Klass nomi Katta harf bilan</strong>: Masalan, <code>Car</code>, <code>BankAccount</code> (PascalCase).</div>
+          </div>
+          <div class="rule-item">
+            <span class="rule-num">2</span>
+            <div><strong>Ikki nuqtani unutmang (:)</strong>: <code>class Car:</code> va <code>def __init__(...):</code> oxirida.</div>
+          </div>
+          <div class="rule-item">
+            <span class="rule-num">3</span>
+            <div><strong>Birinchi parametr har doim <code>self</code></strong>: Klass ichidagi barcha oddiy metodlarda 1-bo'lib <code>self</code> keladi.</div>
+          </div>
+          <div class="rule-item">
+            <span class="rule-num">4</span>
+            <div><strong>Attributlarni biriktirish</strong>: Konstruktorda <code>self.model = model</code> deb o'ziga yopishtirish shart!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1-BO'LIM: KLASS VA OBYEKT -->
+    <section class="topic-section presentation-step" id="sec-intro">
+      <div class="section-tag">1-Mavzu</div>
+      <h2 class="section-heading">Klass vs Obyekt: Chizma va Haqiqiy Mashina</h2>
+      
+      <!-- Visual Analogy Card -->
+      <div class="analogy-card">
+        <div class="analogy-header">
+          <span class="analogy-icon">💡</span>
+          <span class="analogy-title">Ko'rgazmali O'xshatish: Arxitektor Chizmasi va Bino</span>
+        </div>
+        <div class="analogy-content">
+          <div class="analogy-diagram">
+            <div class="diagram-box blueprint">
+              <div class="box-badge">CHIZMA (CLASS)</div>
+              <div class="box-icon">📐</div>
+              <h4>Car Klassi</h4>
+              <p>Qog'ozdagi reja. Unda g'ildiraklar soni, rangi va motori borligi aytilgan, lekin bu mashinani minib bo'lmaydi (xotirada xali joy yo'q).</p>
+            </div>
+            <div class="diagram-arrow">
+              <span class="arrow-text">Nusxa olish<br>(Obyekt yaratish)</span>
+              <span class="arrow-symbol">➔</span>
+            </div>
+            <div class="diagram-box real-object">
+              <div class="box-badge">HAQIQIY OBYEKT (INSTANCE)</div>
+              <div class="box-icon">🚗</div>
+              <h4>Mening Nexiam</h4>
+              <p>Chizma asosida zavodda yasalgan haqiqiy jism. Rangi oq, motori bor, xotiradan (garajdan) aniq joy egallaydi!</p>
+            </div>
+          </div>
+          <div class="analogy-explanation">
+            <p><strong>Nega bu tushuncha kerak?</strong> Dasturda 100 ta mashina kerak bo'lsa, har biri uchun alohida 100 ta o'zgaruvchi ochib chiqmaysiz. Bitta umumiy qolip (<strong>Class</strong>) chizasiz va undan istalgancha haqiqiy nusxalar (<strong>Objects / Instances</strong>) yasab olasiz.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code & Explanation Grid -->
+      <div class="code-study-container">
+        <div class="code-side">
+          <div class="code-header">
+            <div class="window-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <span class="file-name">01_class_and_object.py</span>
+            <button class="copy-code-btn" data-target="code-1">Nusxa olish</button>
+          </div>
+          <pre class="code-block" id="code-1"><code><span class="line"><span class="ln">1</span><span class="k">class</span> <span class="c-cls">Car</span>:</span>
+<span class="line"><span class="ln">2</span>    <span class="c-comment"># Klass atributi (barcha mashinalar uchun umumiy)</span></span>
+<span class="line"><span class="ln">3</span>    wheels = <span class="n">4</span></span>
+<span class="line"><span class="ln">4</span></span>
+<span class="line"><span class="ln">5</span><span class="c-comment"># 1. Chizma asosida obyekt (nusxa) yaratamiz</span></span>
+<span class="line"><span class="ln">6</span>my_car = <span class="c-cls">Car</span>()</span>
+<span class="line"><span class="ln">7</span></span>
+<span class="line"><span class="ln">8</span><span class="c-comment"># 2. Obyekt xususiyatlarini konsolga chiqaramiz</span></span>
+<span class="line"><span class="ln">9</span><span class="nb">print</span>(<span class="s">"Mening mashinam g'ildiraklari:"</span>, my_car.wheels)</span>
+<span class="line"><span class="ln">10</span><span class="nb">print</span>(<span class="s">"Obyekt turi:"</span>, <span class="nb">type</span>(my_car))</span></code></pre>
+          <div class="terminal-runner">
+            <button class="run-code-btn" data-code="code-1" data-output="out-1">
+              <span class="play-icon">▶</span> Kodni Ishga Tushirish
+            </button>
+            <div class="terminal-output" id="out-1">
+              <div class="terminal-bar">
+                <span class="term-title">Terminal Natijasi</span>
+                <span class="term-status">Kutilmoqda...</span>
+              </div>
+              <div class="terminal-body">
+                <span class="prompt">$ python 01_class_and_object.py</span>
+                <div class="term-lines"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="explanation-side">
+          <h3 class="exp-title">Satrma-satr Tahlil (Doskada tushuntirish):</h3>
+          <ul class="line-breakdown">
+            <li>
+              <div class="line-tag">1-qator: <code>class Car:</code></div>
+              <p>Python'ga yangi ma'lumot turi va qolip yaratayotganimizni bildiramiz. <strong>Muhim:</strong> Klass nomi odatda bosh harf bilan boshlanadi.</p>
+            </li>
+            <li>
+              <div class="line-tag">3-qator: <code>wheels = 4</code></div>
+              <p>Bu <em>Class Attribute</em> — har qanday yangi yasalgan mashinada avtomatik ravishda 4 ta g'ildirak bo'lishini bildiradi.</p>
+            </li>
+            <li>
+              <div class="line-tag">6-qator: <code>my_car = Car()</code></div>
+              <p><strong>Eng muhim qadam (Instantiation):</strong> <code>Car()</code> qavslari chaqirilishi bilan operativ xotirada (RAM) yangi obyekt yaratiladi va uning manzili <code>my_car</code> o'zgaruvchisiga biriktiriladi.</p>
+            </li>
+            <li>
+              <div class="line-tag">9-10 qatorlar: <code>my_car.wheels</code></div>
+              <p>Nuqta (<code>.</code>) operatori — obyektning "ichiga kirish" kaliti. <code>my_car.wheels</code> orqali biz mashinamizning g'ildiraklari sonini o'qiymiz.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2-BO'LIM: __INIT__ VA SELF -->
+    <section class="topic-section presentation-step" id="sec-init">
+      <div class="section-tag">2-Mavzu</div>
+      <h2 class="section-heading">__init__ Konstruktori va 'self' siri</h2>
+
+      <!-- Visual Analogy Card -->
+      <div class="analogy-card">
+        <div class="analogy-header">
+          <span class="analogy-icon">🧬</span>
+          <span class="analogy-title">Ko'rgazmali O'xshatish: Tug'ilish guvohnomasi va "O'zim / Men"</span>
+        </div>
+        <div class="analogy-content">
+          <div class="self-visualizer">
+            <div class="self-bubble">
+              <div class="bubble-title">Nega <code>__init__</code>?</div>
+              <p>Chaqaloq tug'ilganda darhol unga ism beriladi va vazni o'lchanadi. <code>__init__</code> ham obyekt xotirada paydo bo'lgan soniyadayoq unga parametrlar (ism, rang, narx) berish uchun <strong>avtomatik</strong> ishga tushadi.</p>
+            </div>
+            <div class="self-bubble highlight-bubble">
+              <div class="bubble-title">Nega aynan <code>self</code>?</div>
+              <p>Siz o'zingiz haqingizda gapirganda: "<em>Men</em> ketyapman", "<em>Mening</em> mashinam" deysiz. Klass ham aynan qaysi obyekt haqida gap ketayotganini bilishi uchun har bir obyekt o'ziga o'zi <code>self</code> (o'zim) deb murojaat qiladi!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code & Explanation Grid -->
+      <div class="code-study-container">
+        <div class="code-side">
+          <div class="code-header">
+            <div class="window-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <span class="file-name">02_init_and_self.py</span>
+            <button class="copy-code-btn" data-target="code-2">Nusxa olish</button>
+          </div>
+          <pre class="code-block" id="code-2"><code><span class="line"><span class="ln">1</span><span class="k">class</span> <span class="c-cls">Car</span>:</span>
+<span class="line"><span class="ln">2</span>    <span class="c-comment"># Konstruktor: Obyekt yaratilganda birinchi bo'lib chaqiriladi</span></span>
+<span class="line"><span class="ln">3</span>    <span class="k">def</span> <span class="nf">__init__</span>(<span class="nb">self</span>, brand, model, color):</span>
+<span class="line"><span class="ln">4</span>        <span class="nb">self</span>.brand = brand   <span class="c-comment"># Mashinaning o'ziga brendni yopishtirish</span></span>
+<span class="line"><span class="ln">5</span>        <span class="nb">self</span>.model = model   <span class="c-comment"># Mashinaning o'ziga modelni yopishtirish</span></span>
+<span class="line"><span class="ln">6</span>        <span class="nb">self</span>.color = color   <span class="c-comment"># Mashinaning o'ziga rangini yopishtirish</span></span>
+<span class="line"><span class="ln">7</span></span>
+<span class="line"><span class="ln">8</span>    <span class="k">def</span> <span class="nf">drive</span>(<span class="nb">self</span>):</span>
+<span class="line"><span class="ln">9</span>        <span class="nb">print</span>(<span class="s">f"</span>{<span class="nb">self</span>.color} {<span class="nb">self</span>.model} <span class="s">yo'lga chiqdi! Vrum-vrum..."</span>)</span>
+<span class="line"><span class="ln">10</span></span>
+<span class="line"><span class="ln">11</span><span class="c-comment"># Ikkita mutlaqo mustaqil obyekt yasaymiz:</span></span>
+<span class="line"><span class="ln">12</span>car1 = <span class="c-cls">Car</span>(<span class="s">"Chevrolet"</span>, <span class="s">"Cobalt"</span>, <span class="s">"Oq"</span>)</span>
+<span class="line"><span class="ln">13</span>car2 = <span class="c-cls">Car</span>(<span class="s">"Tesla"</span>, <span class="s">"Model 3"</span>, <span class="s">"Qizil"</span>)</span>
+<span class="line"><span class="ln">14</span></span>
+<span class="line"><span class="ln">15</span>car1.drive()</span>
+<span class="line"><span class="ln">16</span>car2.drive()</span></code></pre>
+          <div class="terminal-runner">
+            <button class="run-code-btn" data-code="code-2" data-output="out-2">
+              <span class="play-icon">▶</span> Kodni Ishga Tushirish
+            </button>
+            <div class="terminal-output" id="out-2">
+              <div class="terminal-bar">
+                <span class="term-title">Terminal Natijasi</span>
+                <span class="term-status">Kutilmoqda...</span>
+              </div>
+              <div class="terminal-body">
+                <span class="prompt">$ python 02_init_and_self.py</span>
+                <div class="term-lines"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="explanation-side">
+          <h3 class="exp-title">Nega aynan shunday yoziladi? (Doska sirlari):</h3>
+          <ul class="line-breakdown">
+            <li>
+              <div class="line-tag">3-qator: <code>def __init__(self, brand, ...)</code></div>
+              <p><code>__init__</code> so'zi oldidan va orqasidan ikkita pastki chiziq (dunder) bilan yoziladi. Bu Python'da <em>"Sehrli metod"</em> deyiladi. Siz uni qo'lda chaqirmaysiz, Python o'zi avtomatik ishga tushiradi.</p>
+            </li>
+            <li>
+              <div class="line-tag">4-6 qatorlar: <code>self.brand = brand</code></div>
+              <p>O'ng tomondagi <code>brand</code> — tashqaridan argument sifatida kelgan oddiy o'tkinchi qiymat. Chap tomondagi <code>self.brand</code> esa ushbu obyektning xotirasida abadiy saqlanib qoladigan xususiyati (attributi)!</p>
+            </li>
+            <li>
+              <div class="line-tag">8-qator: <code>def drive(self):</code></div>
+              <p>Klass ichidagi metodlar birinchi argument sifatida <strong>har doim</strong> <code>self</code> ni qabul qilishi shart. Qachonki siz <code>car1.drive()</code> desangiz, Python buni parda ortida <code>Car.drive(car1)</code> ko'rinishida yuboradi!</p>
+            </li>
+            <li>
+              <div class="line-tag">12-13 qatorlar: <code>Car("Chevrolet", ...)</code></div>
+              <p>E'tibor bering, biz <code>self</code> uchun hech narsa bermadik! Chunki Python <code>car1</code> manzilini o'zi birinchi parametr qilib tiqib beradi.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-BO'LIM: INKAPSULYATSIYA -->
+    <section class="topic-section presentation-step" id="sec-encapsulation">
+      <div class="section-tag">3-Mavzu</div>
+      <h2 class="section-heading">Inkapsulyatsiya: Ma'lumotlarni Yashirish va Himoya</h2>
+
+      <div class="analogy-card">
+        <div class="analogy-header">
+          <span class="analogy-icon">💊</span>
+          <span class="analogy-title">Ko'rgazmali O'xshatish: Kapsula dori va Bankomat (ATM)</span>
+        </div>
+        <div class="analogy-content">
+          <div class="atm-analogy-grid">
+            <div class="atm-card dangerous">
+              <h4>❌ Inkapsulyatsiyasiz (Himoyasiz)</h4>
+              <p>Bank seyfi ochiq ko'chada turibdi. Har qanday odam kelib, <code>hisob.balans = 1000000000</code> deb xohlagancha o'zgartirib ketaveradi. Bu xavfli!</p>
+            </div>
+            <div class="atm-card safe">
+              <h4>✅ Inkapsulyatsiya bilan (Himoyalangan)</h4>
+              <p>Balans seyf ichida (<code>__balance</code>). Unga faqat bankomat menyusi (Metodlar: <code>deposit()</code>, <code>withdraw()</code>) orqali va tekshiruvlar bilan kirish mumkin.</p>
+            </div>
+          </div>
+          <div class="mod-specs">
+            <span class="spec-badge public"><code>nomi</code> - Public (Hamma uchun ochiq)</span>
+            <span class="spec-badge protected"><code>_nomi</code> - Protected (Faqat vorislar uchun ogohlantirish)</span>
+            <span class="spec-badge private"><code>__nomi</code> - Private (Qat'iy yashirin, to'g'ridan-to'g'ri kirib bo'lmaydi)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-study-container">
+        <div class="code-side">
+          <div class="code-header">
+            <div class="window-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <span class="file-name">03_encapsulation.py</span>
+            <button class="copy-code-btn" data-target="code-3">Nusxa olish</button>
+          </div>
+          <pre class="code-block" id="code-3"><code><span class="line"><span class="ln">1</span><span class="k">class</span> <span class="c-cls">BankAccount</span>:</span>
+<span class="line"><span class="ln">2</span>    <span class="k">def</span> <span class="nf">__init__</span>(<span class="nb">self</span>, owner, balance):</span>
+<span class="line"><span class="ln">3</span>        <span class="nb">self</span>.owner = owner</span>
+<span class="line"><span class="ln">4</span>        <span class="nb">self</span>.__balance = balance   <span class="c-comment"># Private atribut (2 ta pastki chiziq)</span></span>
+<span class="line"><span class="ln">5</span></span>
+<span class="line"><span class="ln">6</span>    <span class="c-comment"># Getter: Maxfiy balansni xavfsiz ko'rish</span></span>
+<span class="line"><span class="ln">7</span>    <span class="k">def</span> <span class="nf">get_balance</span>(<span class="nb">self</span>):</span>
+<span class="line"><span class="ln">8</span>        <span class="k">return</span> <span class="nb">self</span>.__balance</span>
+<span class="line"><span class="ln">9</span></span>
+<span class="line"><span class="ln">10</span>    <span class="c-comment"># Setter / Depozit: Faqat to'g'ri pul qo'shish</span></span>
+<span class="line"><span class="ln">11</span>    <span class="k">def</span> <span class="nf">deposit</span>(<span class="nb">self</span>, amount):</span>
+<span class="line"><span class="ln">12</span>        <span class="k">if</span> amount > <span class="n">0</span>:</span>
+<span class="line"><span class="ln">13</span>            <span class="nb">self</span>.__balance += amount</span>
+<span class="line"><span class="ln">14</span>            <span class="nb">print</span>(<span class="s">f"</span>{amount} <span class="s">so'm qo'shildi. Yangi balans: </span>{<span class="nb">self</span>.__balance}<span class="s">"</span>)</span>
+<span class="line"><span class="ln">15</span>        <span class="k">else</span>:</span>
+<span class="line"><span class="ln">16</span>            <span class="nb">print</span>(<span class="s">"Xato: Noldan katta summa kiriting!"</span>)</span>
+<span class="line"><span class="ln">17</span></span>
+<span class="line"><span class="ln">18</span>acc = <span class="c-cls">BankAccount</span>(<span class="s">"Ali"</span>, <span class="n">50000</span>)</span>
+<span class="line"><span class="ln">19</span><span class="nb">print</span>(<span class="s">"Balans:"</span>, acc.get_balance())</span>
+<span class="line"><span class="ln">20</span>acc.deposit(<span class="n">20000</span>)</span>
+<span class="line"><span class="ln">21</span><span class="c-comment"># Quyidagi qator xatolik beradi (atribut yashirin):</span></span>
+<span class="line"><span class="ln">22</span><span class="c-comment"># print(acc.__balance) -> AttributeError!</span></span></code></pre>
+          <div class="terminal-runner">
+            <button class="run-code-btn" data-code="code-3" data-output="out-3">
+              <span class="play-icon">▶</span> Kodni Ishga Tushirish
+            </button>
+            <div class="terminal-output" id="out-3">
+              <div class="terminal-bar">
+                <span class="term-title">Terminal Natijasi</span>
+                <span class="term-status">Kutilmoqda...</span>
+              </div>
+              <div class="terminal-body">
+                <span class="prompt">$ python 03_encapsulation.py</span>
+                <div class="term-lines"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="explanation-side">
+          <h3 class="exp-title">Mantiqiy Tushuntirish (Nima uchun?):</h3>
+          <ul class="line-breakdown">
+            <li>
+              <div class="line-tag">4-qator: <code>self.__balance</code></div>
+              <p>O'zgaruvchi oldiga ikkita pastki chiziq (<code>__</code>) qo'ysangiz, Python <em>Name Mangling</em> mexanizmini ishga tushiradi va tashqaridan to'g'ridan-to'g'ri kirishni bloklaydi.</p>
+            </li>
+            <li>
+              <div class="line-tag">7-8 qatorlar: <code>get_balance(self)</code></div>
+              <p>Bu <strong>Getter</strong> metodi. Biz tashqaridagi foydalanuvchiga balansni o'zgartirish huquqini bermasdan, faqat ko'rish (Read-Only) imkoniyatini taqdim etamiz.</p>
+            </li>
+            <li>
+              <div class="line-tag">11-16 qatorlar: <code>deposit(self, amount)</code></div>
+              <p>Bu <strong>Himoyalangan o'zgartirish</strong>. Agar foydalanuvchi manfiy son (masalan, <code>-5000</code>) kiritmoqchi bo'lsa, <code>if</code> sharti buni to'xtatadi. Shunday qilib, tizim ma'lumotlari buzilmaydi!</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-BO'LIM: VORISLIK (INHERITANCE) -->
+    <section class="topic-section presentation-step" id="sec-inheritance">
+      <div class="section-tag">4-Mavzu</div>
+      <h2 class="section-heading">Vorislik (Inheritance): Kodni Qayta Ishlatish</h2>
+
+      <div class="analogy-card">
+        <div class="analogy-header">
+          <span class="analogy-icon">🌳</span>
+          <span class="analogy-title">Ko'rgazmali O'xshatish: Ota-Ona va Farzand DNKsi</span>
+        </div>
+        <div class="analogy-content">
+          <div class="inheritance-tree">
+            <div class="tree-parent">
+              <span class="tree-label">OTA KLASS (SUPER CLASS)</span>
+              <div class="tree-box">
+                <h4>🐾 Animal (Hayvon)</h4>
+                <code>name, eat(), sleep()</code>
+              </div>
+            </div>
+            <div class="tree-branches">
+              <span class="tree-arrow">↙ Voris oladi</span>
+              <span class="tree-arrow">↘ Voris oladi</span>
+            </div>
+            <div class="tree-children">
+              <div class="tree-box child">
+                <span class="tree-label">BOLA KLASS</span>
+                <h4>🐶 Dog (Kuchuk)</h4>
+                <code>bark(), super().__init__()</code>
+              </div>
+              <div class="tree-box child">
+                <span class="tree-label">BOLA KLASS</span>
+                <h4>🐱 Cat (Mushuk)</h4>
+                <code>meow(), super().__init__()</code>
+              </div>
+            </div>
+          </div>
+          <p class="analogy-footer-note"><strong>Nega kerak?</strong> Har bir hayvon uchun <code>eat()</code> va <code>sleep()</code> kodini qaytadan yozib o'tirmaymiz. Barcha umumiy jihatlar Ota klassda bo'ladi, bolalar esa tayyor xususiyatlarni meros qilib oladi (DRY - Don't Repeat Yourself)!</p>
+        </div>
+      </div>
+
+      <div class="code-study-container">
+        <div class="code-side">
+          <div class="code-header">
+            <div class="window-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <span class="file-name">04_inheritance.py</span>
+            <button class="copy-code-btn" data-target="code-4">Nusxa olish</button>
+          </div>
+          <pre class="code-block" id="code-4"><code><span class="line"><span class="ln">1</span><span class="c-comment"># 1. Ota klass</span></span>
+<span class="line"><span class="ln">2</span><span class="k">class</span> <span class="c-cls">Animal</span>:</span>
+<span class="line"><span class="ln">3</span>    <span class="k">def</span> <span class="nf">__init__</span>(<span class="nb">self</span>, name):</span>
+<span class="line"><span class="ln">4</span>        <span class="nb">self</span>.name = name</span>
+<span class="line"><span class="ln">5</span></span>
+<span class="line"><span class="ln">6</span>    <span class="k">def</span> <span class="nf">eat</span>(<span class="nb">self</span>):</span>
+<span class="line"><span class="ln">7</span>        <span class="nb">print</span>(<span class="s">f"</span>{<span class="nb">self</span>.name} <span class="s">ovqatlanyapti..."</span>)</span>
+<span class="line"><span class="ln">8</span></span>
+<span class="line"><span class="ln">9</span><span class="c-comment"># 2. Bola klass (qavs ichida Ota klass ko'rsatiladi)</span></span>
+<span class="line"><span class="ln">10</span><span class="k">class</span> <span class="c-cls">Dog</span>(<span class="c-cls">Animal</span>):</span>
+<span class="line"><span class="ln">11</span>    <span class="k">def</span> <span class="nf">__init__</span>(<span class="nb">self</span>, name, breed):</span>
+<span class="line"><span class="ln">12</span>        <span class="c-comment"># Ota klassning __init__ ini chaqiramiz</span></span>
+<span class="line"><span class="ln">13</span>        <span class="nb">super</span>().<span class="nf">__init__</span>(name)</span>
+<span class="line"><span class="ln">14</span>        <span class="nb">self</span>.breed = breed  <span class="c-comment"># Kuchukning o'ziga xos zoti</span></span>
+<span class="line"><span class="ln">15</span></span>
+<span class="line"><span class="ln">16</span>    <span class="k">def</span> <span class="nf">bark</span>(<span class="nb">self</span>):</span>
+<span class="line"><span class="ln">17</span>        <span class="nb">print</span>(<span class="s">f"</span>{<span class="nb">self</span>.name} <span class="s">vov-vov qildi!"</span>)</span>
+<span class="line"><span class="ln">18</span></span>
+<span class="line"><span class="ln">19</span>dog = <span class="c-cls">Dog</span>(<span class="s">"Olapar"</span>, <span class="s">"Bo'ribosar"</span>)</span>
+<span class="line"><span class="ln">20</span>dog.eat()    <span class="c-comment"># Otasidan meros qolgan metod!</span></span>
+<span class="line"><span class="ln">21</span>dog.bark()   <span class="c-comment"># O'zining yangi metodi</span></span></code></pre>
+          <div class="terminal-runner">
+            <button class="run-code-btn" data-code="code-4" data-output="out-4">
+              <span class="play-icon">▶</span> Kodni Ishga Tushirish
+            </button>
+            <div class="terminal-output" id="out-4">
+              <div class="terminal-bar">
+                <span class="term-title">Terminal Natijasi</span>
+                <span class="term-status">Kutilmoqda...</span>
+              </div>
+              <div class="terminal-body">
+                <span class="prompt">$ python 04_inheritance.py</span>
+                <div class="term-lines"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="explanation-side">
+          <h3 class="exp-title">Doskada Yozish Qoidasi:</h3>
+          <ul class="line-breakdown">
+            <li>
+              <div class="line-tag">10-qator: <code>class Dog(Animal):</code></div>
+              <p>Qavs ichida ota klass yozilishi bilan <code>Dog</code> klassi <code>Animal</code> ning barcha xususiyatlarini avtomatik meros oladi.</p>
+            </li>
+            <li>
+              <div class="line-tag">13-qator: <code>super().__init__(name)</code></div>
+              <p><strong>Eng ko'p xato qilinadigan joy!</strong> <code>super()</code> so'zi "Mening Ota klassim" degan ma'noni anglatadi. U orqali otaning <code>name</code> attributini initsializatsiya qilamiz va kod takrorlanishining oldini olamiz.</p>
+            </li>
+            <li>
+              <div class="line-tag">20-qator: <code>dog.eat()</code></div>
+              <p><code>Dog</code> ichida <code>eat</code> yozilmagan bo'lsa ham, u otasi <code>Animal</code> dan buni meros qilib olgani uchun xatosiz ishlayveradi.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-BO'LIM: POLIMORFIZM -->
+    <section class="topic-section presentation-step" id="sec-polymorphism">
+      <div class="section-tag">5-Mavzu</div>
+      <h2 class="section-heading">Polimorfizm: Bir Xil Buyruq, Turli Xil Natija</h2>
+
+      <div class="analogy-card">
+        <div class="analogy-header">
+          <span class="analogy-icon">🎭</span>
+          <span class="analogy-title">Ko'rgazmali O'xshatish: Universal Pult va Ovoz Berish</span>
+        </div>
+        <div class="analogy-content">
+          <div class="poly-analogy-box">
+            <p><strong>Poli (ko'p) + Morf (shakl)</strong> = Ko'p shakllilik. Tasavvur qiling, fermadagi barcha hayvonlarga bitta umumiy buyruq berasiz: <em>"Ovoz chiqar!"</em></p>
+            <div class="poly-grid">
+              <div class="poly-item">
+                <span class="poly-icon">🐶 Kuchuk</span>
+                <span class="poly-arrow">➔ speak()</span>
+                <span class="poly-result">"Vov-vov!"</span>
+              </div>
+              <div class="poly-item">
+                <span class="poly-icon">🐱 Mushuk</span>
+                <span class="poly-arrow">➔ speak()</span>
+                <span class="poly-result">"Miyov-miyov!"</span>
+              </div>
+              <div class="poly-item">
+                <span class="poly-icon">🦆 O'rdak</span>
+                <span class="poly-arrow">➔ speak()</span>
+                <span class="poly-result">"Vaq-vaq!"</span>
+              </div>
+            </div>
+            <p class="poly-conclusion">Buyruq nomi <strong>bitta</strong> (<code>speak()</code>), lekin har bir obyekt uni o'ziga xos uslubda (Method Overriding orqali) bajaradi!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-study-container">
+        <div class="code-side">
+          <div class="code-header">
+            <div class="window-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <span class="file-name">05_polymorphism.py</span>
+            <button class="copy-code-btn" data-target="code-5">Nusxa olish</button>
+          </div>
+          <pre class="code-block" id="code-5"><code><span class="line"><span class="ln">1</span><span class="k">class</span> <span class="c-cls">Dog</span>:</span>
+<span class="line"><span class="ln">2</span>    <span class="k">def</span> <span class="nf">speak</span>(<span class="nb">self</span>):</span>
+<span class="line"><span class="ln">3</span>        <span class="k">return</span> <span class="s">"Vov-vov!"</span></span>
+<span class="line"><span class="ln">4</span></span>
+<span class="line"><span class="ln">5</span><span class="k">class</span> <span class="c-cls">Cat</span>:</span>
+<span class="line"><span class="ln">6</span>    <span class="k">def</span> <span class="nf">speak</span>(<span class="nb">self</span>):</span>
+<span class="line"><span class="ln">7</span>        <span class="k">return</span> <span class="s">"Miyov-miyov!"</span></span>
+<span class="line"><span class="ln">8</span></span>
+<span class="line"><span class="ln">9</span><span class="c-comment"># Polimorfizm kuchi: bitta siklda har xil obyektlarni boshqaramiz</span></span>
+<span class="line"><span class="ln">10</span>animals = [<span class="c-cls">Dog</span>(), <span class="c-cls">Cat</span>(), <span class="c-cls">Dog</span>()]</span>
+<span class="line"><span class="ln">11</span></span>
+<span class="line"><span class="ln">12</span><span class="k">for</span> animal <span class="k">in</span> animals:</span>
+<span class="line"><span class="ln">13</span>    <span class="nb">print</span>(animal.speak())</span></code></pre>
+          <div class="terminal-runner">
+            <button class="run-code-btn" data-code="code-5" data-output="out-5">
+              <span class="play-icon">▶</span> Kodni Ishga Tushirish
+            </button>
+            <div class="terminal-output" id="out-5">
+              <div class="terminal-bar">
+                <span class="term-title">Terminal Natijasi</span>
+                <span class="term-status">Kutilmoqda...</span>
+              </div>
+              <div class="terminal-body">
+                <span class="prompt">$ python 05_polymorphism.py</span>
+                <div class="term-lines"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="explanation-side">
+          <h3 class="exp-title">Mantiqiy Tahlil:</h3>
+          <ul class="line-breakdown">
+            <li>
+              <div class="line-tag">2 va 6-qatorlar: <code>def speak(self)</code></div>
+              <p>Ikkala klassda ham bir xil nomli metod mavjud. Har biri o'zining noyob harakatini qaytaradi.</p>
+            </li>
+            <li>
+              <div class="line-tag">10-qator: <code>animals = [Dog(), Cat(), Dog()]</code></div>
+              <p>Ro'yxat ichida turli xil klasslardan olingan obyektlar joylashgan.</p>
+            </li>
+            <li>
+              <div class="line-tag">12-13 qatorlar: <code>animal.speak()</code></div>
+              <p>Python <code>animal</code> ning qaysi klassga tegishli ekanligini o'zi tushunib, mos <code>speak()</code> metodini ishga tushiradi. Siz qo'shimcha <code>if/else</code> tekshiruvlari yozishingiz shart emas!</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6-BO'LIM: ABSTRAKSIYA -->
+    <section class="topic-section presentation-step" id="sec-abstraction">
+      <div class="section-tag">6-Mavzu</div>
+      <h2 class="section-heading">Abstraksiya: Murakkablikni Yashirish va Standart Talab Qilish</h2>
+
+      <div class="analogy-card">
+        <div class="analogy-header">
+          <span class="analogy-icon">🕹️</span>
+          <span class="analogy-title">Ko'rgazmali O'xshatish: Avtomobil Boshqaruvi va Shartnoma</span>
+        </div>
+        <div class="analogy-content">
+          <p>Haydovchi gaz pedalini bosganda, dvigatel ichida benzin qanday purkalayotgani, shamcha (svecha) qanday uchqun chiqarayotganini bilishi shart emas. Unga faqat bitta narsa kerak: <strong>pedalni bossa, mashina yurishi!</strong></p>
+          <div class="abstract-box">
+            <div class="abstract-contract">
+              <strong>Shartnoma (Abstract Base Class):</strong>
+              <p>"Agar kimdir <code>PaymentMethod</code> (To'lov tizimi) bo'lmoqchi bo'lsa, unda ALBATTA <code>pay()</code> metodi bo'lishi shart! Aks holda dastur uni yaratishga ruxsat bermaydi!"</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-study-container">
+        <div class="code-side">
+          <div class="code-header">
+            <div class="window-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <span class="file-name">06_abstraction.py</span>
+            <button class="copy-code-btn" data-target="code-6">Nusxa olish</button>
+          </div>
+          <pre class="code-block" id="code-6"><code><span class="line"><span class="ln">1</span><span class="k">from</span> abc <span class="k">import</span> ABC, abstractmethod</span>
+<span class="line"><span class="ln">2</span></span>
+<span class="line"><span class="ln">3</span><span class="c-comment"># Abstrakt klass (Shablon / Qolip)</span></span>
+<span class="line"><span class="ln">4</span><span class="k">class</span> <span class="c-cls">PaymentMethod</span>(ABC):</span>
+<span class="line"><span class="ln">5</span>    <span class="nd">@abstractmethod</span></span>
+<span class="line"><span class="ln">6</span>    <span class="k">def</span> <span class="nf">pay</span>(<span class="nb">self</span>, amount):</span>
+<span class="line"><span class="ln">7</span>        <span class="k">pass</span>  <span class="c-comment"># Tana qismi bo'sh qoldiriladi</span></span>
+<span class="line"><span class="ln">8</span></span>
+<span class="line"><span class="ln">9</span><span class="c-comment"># Haqiqiy amalga oshiruvchi klass (Click to'lovi)</span></span>
+<span class="line"><span class="ln">10</span><span class="k">class</span> <span class="c-cls">ClickPayment</span>(<span class="c-cls">PaymentMethod</span>):</span>
+<span class="line"><span class="ln">11</span>    <span class="k">def</span> <span class="nf">pay</span>(<span class="nb">self</span>, amount):</span>
+<span class="line"><span class="ln">12</span>        <span class="nb">print</span>(<span class="s">f"Click orqali </span>{amount} <span class="s">so'm to'landi!"</span>)</span>
+<span class="line"><span class="ln">13</span></span>
+<span class="line"><span class="ln">14</span><span class="c-comment"># Ishlatib ko'ramiz:</span></span>
+<span class="line"><span class="ln">15</span>payment = <span class="c-cls">ClickPayment</span>()</span>
+<span class="line"><span class="ln">16</span>payment.pay(<span class="n">150000</span>)</span></code></pre>
+          <div class="terminal-runner">
+            <button class="run-code-btn" data-code="code-6" data-output="out-6">
+              <span class="play-icon">▶</span> Kodni Ishga Tushirish
+            </button>
+            <div class="terminal-output" id="out-6">
+              <div class="terminal-bar">
+                <span class="term-title">Terminal Natijasi</span>
+                <span class="term-status">Kutilmoqda...</span>
+              </div>
+              <div class="terminal-body">
+                <span class="prompt">$ python 06_abstraction.py</span>
+                <div class="term-lines"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="explanation-side">
+          <h3 class="exp-title">Abstraksiya kalitlari:</h3>
+          <ul class="line-breakdown">
+            <li>
+              <div class="line-tag">1-qator: <code>from abc import ABC, abstractmethod</code></div>
+              <p>Python'ning o'rnatilgan <code>abc</code> (Abstract Base Classes) modulidan kerakli vositalarni import qilamiz.</p>
+            </li>
+            <li>
+              <div class="line-tag">4-5 qatorlar: <code>class PaymentMethod(ABC)</code> & <code>@abstractmethod</code></div>
+              <p>Bu metod qolip ekanligini bildiradi. Siz to'g'ridan-to'g'ri <code>PaymentMethod()</code> dan obyekt yarata olmaysiz — Python darhol xato beradi!</p>
+            </li>
+            <li>
+              <div class="line-tag">10-12 qatorlar: <code>ClickPayment</code></div>
+              <p>Bola klass Otaning barcha <code>@abstractmethod</code> metodlarini to'liq yozib chiqishga majbur. Aks holda u ham ishlamaydi. Bu jamoaviy dasturlashda standartni saqlab qoladi.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-BO'LIM: INTERAKTIV DOSKA MASHQI (WHITEBOARD PREP) -->
+    <section class="topic-section whiteboard-prep-section presentation-step" id="sec-whiteboard">
+      <div class="section-tag highlight">7-Bo'lim: Amaliyot</div>
+      <h2 class="section-heading">🎯 Doskaga Chiqish Tayyorgarligi (Whiteboard Simulator)</h2>
+      <p class="section-subtext">
+        Tasavvur qiling: siz texnik intervyudasiz yoki doska oldida turibsiz. Hech qanday IDE yoki avtoto'ldirgich yo'q. 
+        Quyidagi mashqlarni bajarib, kodingizni tekshirib ko'ring!
+      </p>
+
+      <!-- Mashq Tanlash Tablari -->
+      <div class="wb-tabs">
+        <button class="wb-tab-btn active" data-task="task1">1-Mashq: Bank Hisobi (Inkapsulyatsiya)</button>
+        <button class="wb-tab-btn" data-task="task2">2-Mashq: Hayvonlar Vorisligi (Inheritance)</button>
+        <button class="wb-tab-btn" data-task="task3">3-Mashq: Erkin Doska (Whiteboard Canvas)</button>
+      </div>
+
+      <!-- 1-MASHQ: BANK HISOBI -->
+      <div class="wb-exercise-panel active" id="task1-panel">
+        <div class="task-instructions">
+          <h4>Vazifa:</h4>
+          <p>Doskada <code>BankAccount</code> klassini yarating. Unda <code>owner</code> (ochiq) va <code>__balance</code> (yashirin) atributlari bo'lsin. Shuningdek, <code>deposit(amount)</code> metodi faqat musbat summani qo'shsin.</p>
+          <div class="hints-box">
+            <span>💡 Maslahat: Bo'shliqlarga mos Python kalit so'zlarini to'g'ri kiriting!</span>
+          </div>
+        </div>
+
+        <div class="fill-code-card">
+          <div class="fill-code-line"><span class="k">class</span> <input type="text" class="code-input" id="t1_c1" placeholder="KlassNomi" style="width: 140px;">:</div>
+          <div class="fill-code-line indent-1"><span class="k">def</span> <input type="text" class="code-input" id="t1_c2" placeholder="__metod__" style="width: 110px;">(<input type="text" class="code-input" id="t1_c3" placeholder="birinchi_parametr" style="width: 70px;">, owner, balance):</div>
+          <div class="fill-code-line indent-2"><span class="nb">self</span>.owner = owner</div>
+          <div class="fill-code-line indent-2"><span class="nb">self</span>.<input type="text" class="code-input" id="t1_c4" placeholder="__yashirin_balans" style="width: 110px;"> = balance</div>
+          <div class="fill-code-line"></div>
+          <div class="fill-code-line indent-1"><span class="k">def</span> deposit(<span class="nb">self</span>, amount):</div>
+          <div class="fill-code-line indent-2"><span class="k">if</span> amount > <span class="n">0</span>:</div>
+          <div class="fill-code-line indent-3"><span class="nb">self</span>.<input type="text" class="code-input" id="t1_c5" placeholder="__balans" style="width: 110px;"> += amount</div>
+          <div class="fill-code-line indent-3"><span class="k">return</span> <span class="nb">True</span></div>
+          <div class="fill-code-line indent-2"><span class="k">return</span> <span class="nb">False</span></div>
+
+          <div class="task-actions">
+            <button class="verify-btn" id="verify-task1-btn">✓ Kodingizni Tekshirish</button>
+            <button class="reset-btn" id="reset-task1-btn">Qaytadan boshlash</button>
+          </div>
+          <div class="task-feedback" id="feedback-task1"></div>
+        </div>
+      </div>
+
+      <!-- 2-MASHQ: HAYVONLAR VORISLIGI -->
+      <div class="wb-exercise-panel" id="task2-panel">
+        <div class="task-instructions">
+          <h4>Vazifa:</h4>
+          <p><code>Animal</code> klassidan voris oluvchi <code>Dog</code> klassini tuzing. <code>super()</code> yordamida ota klass konstruktorini chaqiring va <code>breed</code> (zoti) atributini qo'shing.</p>
+        </div>
+
+        <div class="fill-code-card">
+          <div class="fill-code-line"><span class="k">class</span> Animal:</div>
+          <div class="fill-code-line indent-1"><span class="k">def</span> __init__(<span class="nb">self</span>, name):</div>
+          <div class="fill-code-line indent-2"><span class="nb">self</span>.name = name</div>
+          <div class="fill-code-line"></div>
+          <div class="fill-code-line"><span class="k">class</span> Dog(<input type="text" class="code-input" id="t2_c1" placeholder="OtaKlass" style="width: 100px;">):</div>
+          <div class="fill-code-line indent-1"><span class="k">def</span> __init__(<span class="nb">self</span>, name, breed):</div>
+          <div class="fill-code-line indent-2"><input type="text" class="code-input" id="t2_c2" placeholder="super()" style="width: 90px;">.__init__(name)</div>
+          <div class="fill-code-line indent-2"><span class="nb">self</span>.<input type="text" class="code-input" id="t2_c3" placeholder="attribut" style="width: 80px;"> = breed</div>
+
+          <div class="task-actions">
+            <button class="verify-btn" id="verify-task2-btn">✓ Kodingizni Tekshirish</button>
+            <button class="reset-btn" id="reset-task2-btn">Qaytadan boshlash</button>
+          </div>
+          <div class="task-feedback" id="feedback-task2"></div>
+        </div>
+      </div>
+
+      <!-- 3-MASHQ: ERKIN DOSKA CANVAS -->
+      <div class="wb-exercise-panel" id="task3-panel">
+        <div class="task-instructions">
+          <h4>Xotiradan To'liq Kod Yozish Sinovi (Doska Simulyatori):</h4>
+          <p>
+            Quyidagi oq doskaga to'liq xotirangizdan foydalanib quyidagi klassni yozing:<br>
+            • Klass nomi: <code>Student</code><br>
+            • Konstruktorda <code>name</code> va <code>grades</code> (ro'yxat) qabul qilinsin.<br>
+            • <code>add_grade(grade)</code> metodi bahoni ro'yxatga qo'shsin.<br>
+            • <code>get_average()</code> metodi o'rtacha bahoni qaytarsin.
+          </p>
+        </div>
+
+        <div class="whiteboard-ide-container">
+          <div class="ide-toolbar">
+            <span class="ide-tag">Whiteboard Python Editor</span>
+            <button class="btn-sm" id="load-template-btn">Namuna ko'rish</button>
+            <button class="btn-sm" id="clear-editor-btn">Tozalash</button>
+          </div>
+          <textarea id="wb-free-editor" spellcheck="false" placeholder="# Kodingizni shu yerga xotiradan yozing:
+class Student:
+    def __init__(self, name):
+        ..."></textarea>
+          <div class="ide-bottom-bar">
+            <button class="verify-btn" id="run-wb-code-btn">▶ Kodingizni Tekshirish & Baholash</button>
+          </div>
+          <div class="wb-result-box" id="wb-editor-result"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <p>Python OOP Interaktiv O'quv Qo'llanmasi — Doskada ishonch bilan kod yozing!</p>
+      <div class="keyboard-shortcuts">
+        <span>Klaviatura: <code>←</code> Oldingi slayd | <code>→</code> Keyingi slayd</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qirollik ML Arenasi: Klassifikatsiya & Confusion Matrix</title>
+  
+  <!-- Allowlisted Tailwind CSS for Antigravity & CDN Fallback -->
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --crimson-deep: #800020;
+      --crimson-royal: #991b1b;
+      --gold-royal: #b45309;
+      --gold-bright: #d97706;
+      --gold-accent: #f59e0b;
+      --stone-dark: #1e293b;
+      --stone-gray: #475569;
+      --stone-light: #f1f5f9;
+      --parchment: #fefce8;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: #1e293b;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-royal {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', Menlo, Monaco, Consolas, monospace;
+    }
+
+    .royal-border {
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px -2px rgba(180, 83, 9, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% {
+        box-shadow: 0 0 6px rgba(217, 119, 6, 0.4);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 14px rgba(217, 119, 6, 0.85);
+        transform: scale(1.03);
+      }
+    }
+
+    .glow-gold {
+      animation: pulse-glow 2.5s infinite ease-in-out;
+    }
+
+    @keyframes march-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .knight-march {
+      animation: march-bounce 1s infinite ease-in-out;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f8fafc;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-white antialiased min-h-screen text-slate-800">
+  <div id="app" class="min-h-screen flex flex-col selection:bg-amber-100 selection:text-amber-900"></div>
+
+  <script>
+    // --- GLOSSARY DEFINITIONS (Oddiy va O'tkir O'zbekcha Tushuntirishlar) ---
+    const GLOSSARY = {
+      ucirepo: {
+        title: "ucimlrepo (Qirollik Xazinasi)",
+        badge: "Kutubxona",
+        explanation: "Python-da Kaliforniya Universiteti (UCI) ning minglab ilmiy ma'lumotlar to'plamiga to'g'ridan-to'g'ri ulovchi rasmiy paket. Uni o'rnatish: pip install ucimlrepo.",
+        analogy: "Qirol saroyidagi maxfiy qadimiy xazina xonasi. Bitta buyruq berasiz va ritsar kerakli xarita (dataset)ni darhol keltirib beradi."
+      },
+      features_x: {
+        title: "X (Features / Belgilar / Xususiyatlar)",
+        badge: "Kiruvchi Belgilar",
+        explanation: "O'rganilayotgan obyektning barcha o'lchovlari va alomatlari (masalan: qanot uzunligi, olov harorati, tishlar soni).",
+        analogy: "Ritsar dushmanga qarab baholaydigan alomatlar: bo'yi qancha? Qo'lida olov bormi? Qalqoni bormi?"
+      },
+      target_y: {
+        title: "y (Target / Maqsad / Yorliq)",
+        badge: "Natija",
+        explanation: "Model topishi kerak bo'lgan haqiqiy javob yoki sinf (masalan: 1 = Ajdaho, 0 = Tinch Jonivor).",
+        analogy: "Ustoz ritsarning to'g'ri javobi: 'Bu maxluq rostdan ham Ajdaho!' yoki 'Bu shunchaki oddiy Qush'."
+      },
+      train_test_split: {
+        title: "Train / Test Split (Kuchlarni Bo'lish)",
+        badge: "Ma'lumotlar Bo'linishi",
+        explanation: "Barcha ma'lumotlarni 2 ga bo'lish: 80% o'qitish (Train) va 20% kutilmagan imtihon (Test) uchun.",
+        analogy: "Ritsarga dars paytida 80 ta mashqni o'rgatamiz. Lekin haqiqiy sinovda unga ilgari ko'rmagan 20 ta kutilmagan jang usulini beramiz."
+      },
+      overfitting: {
+        title: "Overfitting (Qayta Moslashish / Shpargalkabozlik)",
+        badge: "Xavfli Xato",
+        explanation: "Model o'quv ma'lumotlaridagi har bir mayda shovqinni yodlab olib, haqiqiy hayotdagi yangi ma'lumotlarda dovdirab qolishi.",
+        analogy: "Talaba imtihon biletining verguligacha yodlab olgan, lekin savol ozgina o'zgarsa, 'nol' oladi."
+      },
+      fit: {
+        title: "model.fit() (Mashq Qildirish / O'qitish)",
+        badge: "Metod",
+        explanation: "Model belgilar (X_train) va to'g'ri javoblar (y_train) o'rtasidagi bog'liqlikni o'z miyasida shakllantirish jarayoni.",
+        analogy: "Ustoz ritsarning shogirdiga: 'Qara, qanoti 20 metr bo'lsa va olov purkasa — bu har doim ajdaho bo'ladi!' deb o'rgatishi."
+      },
+      predict: {
+        title: "model.predict() (Bashorat Qilish)",
+        badge: "Metod",
+        explanation: "O'qitilgan modelga yangi, noma'lum belgilarni berib, undan 'Bu kim?' deb yakuniy hukm olish.",
+        analogy: "Qorovul minoradagi ritsarning uzoqdan sharpani ko'rib: 'Bu Ajdaho kelmoqda!' deb baqirishi."
+      },
+      confusion_matrix: {
+        title: "Chalkashlik Matritsasi (Confusion Matrix)",
+        badge: "Baholash Usuli",
+        explanation: "Klassifikator qayerda to'g'ri topdi va qayerda adashganini (4 xil holatda) ko'rsatuvchi 2x2 jadval.",
+        analogy: "Qirolning ritsar xizmatini tekshiruvchi daftari: qachon ajdaho kelganda bong urdi-yu, qachon bekorga vahima ko'tardi?"
+      },
+      tp: {
+        title: "True Positive (TP - To'g'ri Xavf Topildi)",
+        badge: "Muvaffaqiyat",
+        explanation: "Haqiqatda Ajdaho keldi (1) VA Ritsar ham to'g'ri topib 'Ajdaho!' deb bong urdi (1).",
+        analogy: "Haqiqiy dushman ushlandi! Shahar o'z vaqtida himoyalandi va najot topdi."
+      },
+      tn: {
+        title: "True Negative (TN - To'g'ri Tinchlik)",
+        badge: "Tinchlik",
+        explanation: "Haqiqatda Ajdaho kelmadi (0) VA Ritsar ham tinchgina turdi, vahima ko'tarmadi (0).",
+        analogy: "Tungi osoyishtalik. Aholi tinch uxlamoqda, behuda sarosima yo'q."
+      },
+      fp: {
+        title: "False Positive (FP - 1-Tur Xato / Soxta Vahima)",
+        badge: "1-Tur Xato",
+        explanation: "Haqiqatda xavf yo'q edi (0), ammo Ritsar qo'rqib 'Ajdaho kelyapti!' deb signal chaldi (1).",
+        analogy: "Qora bulutni ajdaho deb o'ylab, butun shahar aholisini tun yarmida oyoqqa turg'azish. Noqulay, ammo hech kim halok bo'lmadi."
+      },
+      fn: {
+        title: "False Negative (FN - 2-Tur Xato / FOJIAVIY XATO)",
+        badge: "Eng Xavfli Xato",
+        explanation: "Haqiqatda dahshatli Ajdaho uchib keldi (1), ammo Ritsar uxlab qolib 'Hech narsa yo'q' dedi (0).",
+        analogy: "ENG DAHSHATLI FALOKAT! Shahar mudofaasiz qoldi va ajdaho butun qirollikni yoqib kul qildi. Tibbiyotda: og'ir kasallikni sezmay o'tkazib yuborish!"
+      },
+      accuracy: {
+        title: "Accuracy (Umumiy Aniqlik)",
+        badge: "Metrika",
+        explanation: "Barcha bashoratlar orasida to'g'ri topilganlar ulushi: (TP + TN) / Jami.",
+        analogy: "Agar 1000 ta kundan 990 tasi tinch bo'lsa, tembel ritsar doim 'Tinchlik' desa ham uning Accuracy-si 99% chiqadi, lekin u 10 ta ajdahoning barchasini o'tkazib yuboradi!"
+      },
+      precision: {
+        title: "Precision (Ishonchlilik / Ijobiy Aniqlik)",
+        badge: "Metrika",
+        explanation: "Ritsar 'Ajdaho!' deb qichqirgan holatlarning qanchasi rostdan ham to'g'ri chiqdi? Formula: TP / (TP + FP).",
+        analogy: "Ritsarning gapiga qanchalik ishonish mumkin? Agar u har bir qarg'aga 'Ajdaho!' deversa, Precision-i nolga tushadi."
+      },
+      recall: {
+        title: "Recall / Sensitivity (Sezgirlik)",
+        badge: "Muhim Metrika",
+        explanation: "Qirollikka kelgan barcha ajdaholarning necha foizini ritsar payqay oldi? Formula: TP / (TP + FN).",
+        analogy: "Uning sezgirligi qanchalik yuqori? Birorta ham o't sochuvchi maxluqni o'tkazib yubormaslik qobiliyati."
+      },
+      f1_score: {
+        title: "F1-Score (Oltin Muvozanat)",
+        badge: "Garmonik O'rtacha",
+        explanation: "Precision va Recall o'rtasidagi adolatli kelishuv. Formula: 2 * (P * R) / (P + R).",
+        analogy: "Ritsarning ham hushyor, ham yolg'onchi emasligini baholovchi eng adolatli qirollik unvoni."
+      },
+      flask_api: {
+        title: "Flask Web API",
+        badge: "Veb Xizmat",
+        explanation: "Python-da yozilgan yengil veb-server. O'qitilgan ML modelni internet orqali sayt yoki ilovaga ulaydi.",
+        analogy: "Qirol saroyining qabulxonasi. Tashqaridan savol keladi (JSON), ichkaridagi ritsar (Model) javob beradi va chopar javobni qaytaradi."
+      }
+    };
+
+    // --- SOUND EFFECTS (Web Audio API Synthesizer) ---
+    function playSound(type) {
+      if (state.soundMuted) return;
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.05);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'fanfare') {
+          const playNote = (freq, delay, dur) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, now + delay);
+            g.gain.setValueAtTime(0.12, now + delay);
+            g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+            o.start(now + delay);
+            o.stop(now + delay + dur);
+          };
+          playNote(523.25, 0.0, 0.15); // C5
+          playNote(659.25, 0.14, 0.15); // E5
+          playNote(783.99, 0.28, 0.35); // G5
+        } else if (type === 'alarm') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.3);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.31);
+        } else if (type === 'magic') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(1040, now + 0.2);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (e) {}
+    }
+
+    // --- APPLICATION STATE ---
+    const state = {
+      activeTab: 1,
+      activeExplain: null,
+      soundMuted: false,
+
+      // Module 1: UCI Dataset
+      selectedDataset: 'zoo',
+      isFetchingUCI: false,
+      fetchProgress: 0,
+      datasetLoaded: false,
+      searchQuery: '',
+
+      // Module 2: Train / Test Split
+      splitRatio: 80,
+      isSplitting: false,
+      totalKnights: 30,
+
+      // Module 3: Confusion Matrix Arena
+      matrixData: {
+        tp: 45,
+        tn: 45,
+        fp: 5,
+        fn: 5
+      },
+      is99PresetActive: false,
+
+      // Module 4: Flask & Web Game
+      selectedModel: 'Random Forest (100 Ritsar)',
+      features: {
+        wingspan: 18,
+        fireTemp: 850,
+        roarDb: 105,
+        teethCount: 48,
+        canFly: true
+      },
+      predictLoading: false,
+      predictionResult: null,
+
+      // Module 5: Quiz
+      quizAnswers: {},
+      quizSubmitted: false
+    };
+
+    // Simulated Zoo Dataset
+    const zooDataset = [
+      { id: 1, name: "Qirollik Sheri", qanot: 0, olov: 0, yirtqich: 1, tish: 1, oyoq: 4, sinf: "Sutemizuvchi", dragon: 0 },
+      { id: 2, name: "Qizil Olov Ajdahosi", qanot: 1, olov: 1, yirtqich: 1, tish: 1, oyoq: 4, sinf: "Ajdaho", dragon: 1 },
+      { id: 3, name: "Tog' Burguti", qanot: 1, olov: 0, yirtqich: 1, tish: 0, oyoq: 2, sinf: "Qush", dragon: 0 },
+      { id: 4, name: "Qorong'u G'or Vivernasi", qanot: 1, olov: 1, yirtqich: 1, tish: 1, oyoq: 2, sinf: "Ajdaho", dragon: 1 },
+      { id: 5, name: "Qirol Oti (Tulpor)", qanot: 0, olov: 0, yirtqich: 0, tish: 1, oyoq: 4, sinf: "Sutemizuvchi", dragon: 0 },
+      { id: 6, name: "Muz Ajdahosi", qanot: 1, olov: 1, yirtqich: 1, tish: 1, oyoq: 4, sinf: "Ajdaho", dragon: 1 },
+      { id: 7, name: "Botqoq Timsohi", qanot: 0, olov: 0, yirtqich: 1, tish: 1, oyoq: 4, sinf: "Sudralib yuruvchi", dragon: 0 },
+      { id: 8, name: "Zaharli Qora Ilon", qanot: 0, olov: 0, yirtqich: 1, tish: 1, oyoq: 0, sinf: "Sudralib yuruvchi", dragon: 0 },
+      { id: 9, name: "Oltin Qirg'iy", qanot: 1, olov: 0, yirtqich: 1, tish: 0, oyoq: 2, sinf: "Qush", dragon: 0 },
+      { id: 10, name: "Vulqon Bashirasi", qanot: 1, olov: 1, yirtqich: 1, tish: 1, oyoq: 4, sinf: "Ajdaho", dragon: 1 },
+    ];
+
+    // Helper: Explain Button HTML
+    function explainBtn(key, label) {
+      const info = GLOSSARY[key];
+      const text = label || (info ? info.badge : '?');
+      return `<button onclick="openExplain('${key}')" class="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-semibold rounded-md border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 hover:border-amber-400 transition-all shadow-xs cursor-pointer ml-1" title="Batafsil tushuntirish">
+        <span>${text}</span>
+        <span class="text-[10px] w-3.5 h-3.5 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold">?</span>
+      </button>`;
+    }
+
+    // Window action handlers
+    window.setTab = (tab) => {
+      playSound('click');
+      state.activeTab = tab;
+      renderApp();
+    };
+
+    window.toggleSound = () => {
+      state.soundMuted = !state.soundMuted;
+      renderApp();
+    };
+
+    window.openExplain = (key) => {
+      playSound('click');
+      state.activeExplain = key;
+      renderApp();
+    };
+
+    window.closeExplain = () => {
+      state.activeExplain = null;
+      renderApp();
+    };
+
+    // UCI Fetch Simulation
+    window.handleFetchUCI = () => {
+      playSound('magic');
+      state.isFetchingUCI = true;
+      state.fetchProgress = 15;
+      state.datasetLoaded = false;
+      renderApp();
+
+      const timer = setInterval(() => {
+        state.fetchProgress += 25;
+        if (state.fetchProgress >= 95) {
+          clearInterval(timer);
+          setTimeout(() => {
+            state.fetchProgress = 100;
+            state.isFetchingUCI = false;
+            state.datasetLoaded = true;
+            playSound('fanfare');
+            renderApp();
+          }, 350);
+        } else {
+          renderApp();
+        }
+      }, 180);
+    };
+
+    // Train/Test Split
+    window.updateSplitRatio = (val) => {
+      state.splitRatio = Number(val);
+      renderApp();
+    };
+
+    window.handleRunSplit = () => {
+      playSound('click');
+      state.isSplitting = true;
+      renderApp();
+      setTimeout(() => {
+        state.isSplitting = false;
+        playSound('fanfare');
+        renderApp();
+      }, 700);
+    };
+
+    // Confusion Matrix Updates
+    window.adjustMatrix = (key, delta) => {
+      playSound('click');
+      state.matrixData[key] = Math.max(0, state.matrixData[key] + delta);
+      state.is99PresetActive = false;
+      renderApp();
+    };
+
+    window.apply99AccuracyTrap = () => {
+      playSound('alarm');
+      state.is99PresetActive = true;
+      state.matrixData = {
+        tp: 0,
+        tn: 990,
+        fp: 0,
+        fn: 10
+      };
+      renderApp();
+    };
+
+    window.resetBalancedMatrix = () => {
+      playSound('click');
+      state.is99PresetActive = false;
+      state.matrixData = {
+        tp: 45,
+        tn: 45,
+        fp: 5,
+        fn: 5
+      };
+      renderApp();
+    };
+
+    // Flask Predict
+    window.updateFeature = (key, val) => {
+      state.features[key] = val;
+      renderApp();
+    };
+
+    window.selectModel = (name) => {
+      playSound('click');
+      state.selectedModel = name;
+      renderApp();
+    };
+
+    window.handlePredict = () => {
+      playSound('click');
+      state.predictLoading = true;
+      state.predictionResult = null;
+      renderApp();
+
+      setTimeout(() => {
+        let dragonScore = 0;
+        if (state.features.wingspan > 10) dragonScore += 25;
+        if (state.features.fireTemp > 500) dragonScore += 35;
+        if (state.features.roarDb > 85) dragonScore += 20;
+        if (state.features.teethCount > 30) dragonScore += 15;
+        if (state.features.canFly) dragonScore += 5;
+
+        const isDragon = dragonScore >= 55;
+        const confidence = Math.min(99.4, Math.max(52.0, (isDragon ? dragonScore : (100 - dragonScore)) + (Math.random() * 4 - 2)));
+
+        state.predictionResult = {
+          isDragon,
+          confidence: confidence.toFixed(1),
+          verdict: isDragon ? "🔥 DAHSHATLI AJDAHO!" : "🕊️ ZARARSIZ / TIK TOSH MAQLUQ",
+          action: isDragon ? "Shahar darvozasini darhol yoping! Kamonchilar olovli o'q uzsin!" : "Darvozani oching, shahar uchun hech qanday xavf yo'q.",
+          badgeColor: isDragon ? "bg-red-800 text-white" : "bg-emerald-700 text-white",
+          timestamp: new Date().toLocaleTimeString()
+        };
+
+        state.predictLoading = false;
+        playSound(isDragon ? 'alarm' : 'fanfare');
+        renderApp();
+      }, 750);
+    };
+
+    // Quiz
+    window.answerQuiz = (qid, key) => {
+      if (state.quizSubmitted) return;
+      playSound('click');
+      state.quizAnswers[qid] = key;
+      renderApp();
+    };
+
+    window.submitQuiz = () => {
+      playSound('fanfare');
+      state.quizSubmitted = true;
+      renderApp();
+    };
+
+    window.resetQuiz = () => {
+      state.quizAnswers = {};
+      state.quizSubmitted = false;
+      renderApp();
+    };
+
+    // --- MAIN RENDER FUNCTION ---
+    function renderApp() {
+      const container = document.getElementById('app');
+      if (!container) return;
+
+      // Confusion Matrix Math
+      const { tp, tn, fp, fn } = state.matrixData;
+      const totalSamples = tp + tn + fp + fn;
+      const accuracy = totalSamples > 0 ? ((tp + tn) / totalSamples) * 100 : 0;
+      const precision = (tp + fp) > 0 ? (tp / (tp + fp)) * 100 : 0;
+      const recall = (tp + fn) > 0 ? (tp / (tp + fn)) * 100 : 0;
+      const f1Score = (precision + recall) > 0 ? (2 * (precision * recall) / (precision + recall)) : 0;
+
+      // Train / Test Knights
+      const trainKnightsCount = Math.round((state.totalKnights * state.splitRatio) / 100);
+      const testKnightsCount = state.totalKnights - trainKnightsCount;
+
+      // Filtered Dataset Rows
+      const filteredData = zooDataset.filter(item => 
+        item.name.toLowerCase().includes(state.searchQuery.toLowerCase())
+      );
+
+      // Quiz completed check
+      const quizComplete = Object.keys(state.quizAnswers).length >= 4;
+
+      // Construct HTML
+      let html = `
+        <!-- HEADER -->
+        <header class="border-b border-slate-200 bg-white sticky top-0 z-40 shadow-xs">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-lg bg-red-900 text-amber-300 flex items-center justify-center font-royal text-2xl shadow-sm border border-amber-600">
+                ⚔️
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h1 class="font-royal text-xl sm:text-2xl font-black tracking-wide text-red-950 uppercase">
+                    Qirollik ML Arenasi
+                  </h1>
+                  <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                    O'zbekcha
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500 font-medium">
+                  Klassifikatsiya & Chalkashlik Matritsasi (Confusion Matrix) — Interaktiv Ritsarlar Qo'llanmasi
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+              <button onclick="openExplain('confusion_matrix')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors shadow-xs cursor-pointer">
+                <span>📖</span> <span>ML Lug'ati</span>
+              </button>
+              <button onclick="toggleSound()" class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 text-sm cursor-pointer" title="${state.soundMuted ? 'Ovozni yoqish' : "Ovozni o'chirish"}">
+                ${state.soundMuted ? '🔇' : '🔊'}
+              </button>
+              <div class="hidden sm:flex items-center gap-1.5 pl-2 border-l border-slate-200 text-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                <span class="font-semibold text-slate-700">Holat:</span>
+                <span class="text-emerald-700 font-bold">Faol Jang</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TABS -->
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100">
+            <nav class="flex space-x-1 sm:space-x-4 overflow-x-auto py-1.5 text-xs sm:text-sm font-semibold">
+              ${[
+                { id: 1, label: "1. Qirollik Xazinasi (UCI)", icon: "📜" },
+                { id: 2, label: "2. Kuchlarni Bo'lish (Train/Test)", icon: "⚔️" },
+                { id: 3, label: "3. Chalkashlik Matritsasi Arena", icon: "🎯" },
+                { id: 4, label: "4. Flask & Bashorat Qasri", icon: "🏰" },
+                { id: 5, label: "5. Viktorina & Unvon", icon: "🏆" }
+              ].map(tab => `
+                <button onclick="setTab(${tab.id})" class="flex items-center gap-2 py-2 px-3 sm:px-4 rounded-lg whitespace-nowrap transition-all cursor-pointer ${
+                  state.activeTab === tab.id
+                    ? "bg-red-900 text-amber-200 shadow-xs border border-red-950 font-bold"
+                    : "text-slate-600 hover:text-red-900 hover:bg-slate-100"
+                }">
+                  <span>${tab.icon}</span>
+                  <span>${tab.label}</span>
+                </button>
+              `).join('')}
+            </nav>
+          </div>
+        </header>
+
+        <!-- MAIN BODY -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+      `;
+
+      // -------------------------------------------------------------
+      // TAB 1: UCI DATASET FETCHER
+      // -------------------------------------------------------------
+      if (state.activeTab === 1) {
+        html += `
+          <div class="space-y-6">
+            <div class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 royal-border">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                      1-QADAM: MA'LUMOTLAR JAMLASH
+                    </span>
+                    ${explainBtn('ucirepo')}
+                  </div>
+                  <h2 class="text-xl sm:text-2xl font-bold font-royal text-slate-900 mt-2">
+                    UCI Dataset Fetcher (Qirollik Xazinasi)
+                  </h2>
+                  <p class="text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
+                    Har qanday Machine Learning ritsari jangga kirishishdan avval qadimiy bilimlarni o'rganishi zarur.
+                    Quyidagi tugma orqali jahonning mashhur <strong>UCI Machine Learning Repository</strong> xazinasidan ma'lumotlar to'plamini to'g'ridan-to'g'ri chaqirib olamiz!
+                  </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <select class="px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-xs">
+                    <option value="zoo">🦁 Zoo: Hayvonlar & Ajdaholar (UCI ID: 111)</option>
+                    <option value="adult">👑 Adult Census: Qirollik Boyligi (UCI ID: 2)</option>
+                    <option value="dragon">🔥 Dragon Threat: Chegara Xavfsizligi</option>
+                  </select>
+
+                  <button onclick="handleFetchUCI()" ${state.isFetchingUCI ? 'disabled' : ''} class="px-5 py-2.5 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer ${
+                    state.isFetchingUCI
+                      ? "bg-slate-300 text-slate-600 cursor-not-allowed"
+                      : "bg-red-900 hover:bg-red-950 text-amber-300 border border-amber-500 glow-gold"
+                  }">
+                    ${state.isFetchingUCI
+                      ? `<span class="animate-spin text-base">⏳</span><span>Yuklanmoqda... ${state.fetchProgress}%</span>`
+                      : `<span>📜</span><span>ucimlrepo orqali yuklash</span>`
+                    }
+                  </button>
+                </div>
+              </div>
+
+              <!-- Python Code Snippet -->
+              <div class="mt-5 p-3.5 bg-slate-900 text-slate-200 rounded-lg text-xs font-mono-code overflow-x-auto border border-slate-800">
+                <div class="flex items-center justify-between text-slate-400 border-b border-slate-800 pb-2 mb-2 font-sans text-xs">
+                  <span class="flex items-center gap-1.5 font-mono">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+                    <span class="text-slate-300 ml-2">qirollik_xazina.py</span>
+                  </span>
+                  <span class="text-[11px] text-amber-400">pip install ucimlrepo</span>
+                </div>
+                <p><span class="text-purple-400">from</span> ucimlrepo <span class="text-purple-400">import</span> fetch_ucirepo</p>
+                <p><span class="text-slate-400"># Qirollik omboridan rasmiy Zoo (Ajdaholar & Hayvonlar) to'plamini olish:</span></p>
+                <p>dataset = fetch_ucirepo(id=<span class="text-amber-300">111</span>)</p>
+                <p>X = dataset.data.features <span class="text-slate-500"># 17 ta jangovar belgi (qanot, olov, tish...)</span></p>
+                <p>y = dataset.data.targets  <span class="text-slate-500"># Haqiqiy sinflar (Ajdahomi yoki yo'q?)</span></p>
+              </div>
+
+              ${state.isFetchingUCI ? `
+                <div class="mt-4">
+                  <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                    <span>Chopar otliqlar UCI serverlaridan pergamentlarni keltirmoqda...</span>
+                    <span>${state.fetchProgress}%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                    <div class="h-full bg-gradient-to-r from-amber-600 to-red-800 transition-all duration-300" style="width: ${state.fetchProgress}%"></div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Preview Card -->
+            <div class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 royal-border">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-royal text-lg font-bold text-slate-900">
+                      Yuklangan Pergament: "Zoo & Ajdaholar Arxi"
+                    </h3>
+                    <span class="px-2 py-0.5 rounded text-xs font-bold ${
+                      state.datasetLoaded ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-slate-100 text-slate-700"
+                    }">
+                      ${state.datasetLoaded ? "Muvaffaqiyatli Yuklandi ✓" : "Demo Holat"}
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    X = [Qanot, Olov, Yirtqich, Tish, Oyoqlar soni] ${explainBtn('features_x')} | 
+                    y = [Sinf / Ajdahomi?] ${explainBtn('target_y')}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Summary Metric Cards -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-center">
+                  <span class="text-xs text-slate-500 font-medium">Jami Namunalar</span>
+                  <p class="text-xl font-bold font-royal text-slate-900">101 ta qator</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-center">
+                  <span class="text-xs text-slate-500 font-medium">Belgilar Soni (Features X)</span>
+                  <p class="text-xl font-bold font-royal text-amber-700">17 ta ustun</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-center">
+                  <span class="text-xs text-slate-500 font-medium">Maqsad Sinflari (y)</span>
+                  <p class="text-xl font-bold font-royal text-red-900">7 xil toifa</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-center">
+                  <span class="text-xs text-slate-500 font-medium">Bo'sh Qiymatlar (NaN)</span>
+                  <p class="text-xl font-bold font-royal text-emerald-700">0 (Toza ma'lumot)</p>
+                </div>
+              </div>
+
+              <!-- Table -->
+              <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider border-b border-slate-200">
+                    <tr>
+                      <th class="py-2.5 px-3"># ID</th>
+                      <th class="py-2.5 px-3">Jonivor Nomi</th>
+                      <th class="py-2.5 px-3">Qanot (X₁)</th>
+                      <th class="py-2.5 px-3">Olov Purkash (X₂)</th>
+                      <th class="py-2.5 px-3">Yirtqich (X₃)</th>
+                      <th class="py-2.5 px-3">Tishlar (X₄)</th>
+                      <th class="py-2.5 px-3">Oyoqlar</th>
+                      <th class="py-2.5 px-3">Haqiqiy Sinf (y)</th>
+                      <th class="py-2.5 px-3 text-center">Ajdahomi?</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${filteredData.map(row => `
+                      <tr class="hover:bg-amber-50/40 transition-colors">
+                        <td class="py-2 px-3 font-mono text-slate-500">${row.id}</td>
+                        <td class="py-2 px-3 font-semibold text-slate-900 flex items-center gap-1.5">
+                          <span>${row.dragon ? "🐉" : "🐾"}</span>
+                          <span>${row.name}</span>
+                        </td>
+                        <td class="py-2 px-3">${row.qanot ? "✅ Ha (1)" : "❌ Yo'q (0)"}</td>
+                        <td class="py-2 px-3">${row.olov ? "🔥 Ha (1)" : "❌ Yo'q (0)"}</td>
+                        <td class="py-2 px-3">${row.yirtqich ? "⚔️ Ha (1)" : "🕊️ Yo'q (0)"}</td>
+                        <td class="py-2 px-3">${row.tish ? "🦷 O'tkir (1)" : "❌ Yo'q (0)"}</td>
+                        <td class="py-2 px-3 font-semibold">${row.oyoq} ta</td>
+                        <td class="py-2 px-3">
+                          <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${
+                            row.dragon ? "bg-red-100 text-red-800" : "bg-slate-200 text-slate-800"
+                          }">
+                            ${row.sinf}
+                          </span>
+                        </td>
+                        <td class="py-2 px-3 text-center">
+                          <span class="px-2.5 py-0.5 rounded-full font-bold text-xs ${
+                            row.dragon
+                              ? "bg-red-900 text-amber-200 border border-red-950"
+                              : "bg-slate-100 text-slate-600 border border-slate-300"
+                          }">
+                            ${row.dragon ? "1 (HA)" : "0 (YO'Q)"}
+                          </span>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Banner Next -->
+              <div class="mt-5 p-4 bg-amber-50/60 border border-amber-200 rounded-lg flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="text-2xl">💡</span>
+                  <p class="text-xs text-amber-950 font-medium">
+                    Pergament ma'lumotlari tayyor! Endi bu ma'lumotlarni ritsarlarni mashq qildirish va imtihon qilish uchun ikkiga bo'lamiz.
+                  </p>
+                </div>
+                <button onclick="setTab(2)" class="px-4 py-2 text-xs font-bold rounded-lg bg-amber-700 hover:bg-amber-800 text-white transition-colors whitespace-nowrap cursor-pointer shadow-xs">
+                  2-Modulga O'tish →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // -------------------------------------------------------------
+      // TAB 2: TRAIN / TEST SPLIT
+      // -------------------------------------------------------------
+      else if (state.activeTab === 2) {
+        html += `
+          <div class="space-y-6">
+            <div class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 royal-border">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-900 border border-red-300">
+                      2-QADAM: KUCHLARNI BO'LISH
+                    </span>
+                    ${explainBtn('train_test_split')}
+                    ${explainBtn('overfitting')}
+                  </div>
+                  <h2 class="text-xl sm:text-2xl font-bold font-royal text-slate-900 mt-2">
+                    Train / Test Split (Kuchlarni Bo'lish)
+                  </h2>
+                  <p class="text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
+                    Nega barcha ritsarlarni bitta maydonga tiqmaymiz? Chunki ritsar darslikdagi dushmanlarni shunchaki yodlab olsa (<strong>Overfitting</strong>), haqiqiy jangga kirganda halok bo'ladi!
+                    Shu sababli <strong>${state.splitRatio}%</strong> askarlarni mashg'ulotga (<code class="text-amber-800 bg-amber-50 px-1 rounded">fit</code>), <strong>${100 - state.splitRatio}%</strong> askarlarni esa maxfiy Qirol Imtihoniga (<code class="text-red-800 bg-red-50 px-1 rounded">predict</code>) ajratamiz!
+                  </p>
+                </div>
+
+                <button onclick="handleRunSplit()" ${state.isSplitting ? 'disabled' : ''} class="px-5 py-2.5 rounded-lg text-sm font-bold bg-red-900 hover:bg-red-950 text-amber-300 border border-amber-500 shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer glow-gold">
+                  ${state.isSplitting
+                    ? `<span class="animate-spin text-base">⚔️</span><span>Askarlar saflanmoqda...</span>`
+                    : `<span>🛡️</span><span>Kuchlarni Bo'lish (train_test_split)</span>`
+                  }
+                </button>
+              </div>
+
+              <!-- Interactive Split Ratio Slider -->
+              <div class="mt-6 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Bo'linish Nisbati (Train: ${state.splitRatio}% | Test: ${100 - state.splitRatio}%)
+                  </span>
+                  <span class="text-xs text-amber-800 font-semibold bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
+                    Standart Qirollik Qoidasi: 80% Mashg'ulot (Train), 20% Sinov (Test)
+                  </span>
+                </div>
+
+                <input type="range" min="50" max="90" step="5" value="${state.splitRatio}" oninput="updateSplitRatio(this.value)" class="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-red-900" />
+
+                <div class="flex justify-between text-[11px] font-bold text-slate-400 mt-1.5 font-mono">
+                  <span>50% / 50%</span>
+                  <span>70% / 30%</span>
+                  <span class="text-red-900 font-black">★ 80% / 20% (Standart)</span>
+                  <span>90% / 10%</span>
+                </div>
+              </div>
+
+              <div class="mt-4 p-3 bg-slate-900 text-slate-200 rounded-lg text-xs font-mono-code border border-slate-800">
+                <span class="text-purple-400">from</span> sklearn.model_selection <span class="text-purple-400">import</span> train_test_split<br />
+                X_train, X_test, y_train, y_test = train_test_split(
+                  X, y, test_size=<span class="text-amber-300">${(100 - state.splitRatio) / 100}</span>, random_state=<span class="text-amber-300">42</span>
+                )
+              </div>
+            </div>
+
+            <!-- Visual Camps: Train vs Test -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              
+              <!-- TRAIN SET -->
+              <div class="bg-white border-2 border-amber-300 rounded-xl p-5 royal-border shadow-sm">
+                <div class="flex items-center justify-between pb-3 border-b border-amber-100">
+                  <div class="flex items-center gap-2">
+                    <span class="text-2xl">🏕️</span>
+                    <div>
+                      <h3 class="font-royal font-bold text-slate-900 text-base">Mashg'ulot Kampi (Train Set)</h3>
+                      <p class="text-xs text-slate-500">Ritsarlar bu yerda kechayu-kunduz o'rganadi</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-xl font-black font-royal text-amber-700">${state.splitRatio}%</span>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">${trainKnightsCount} ta Askar</p>
+                  </div>
+                </div>
+
+                <div class="mt-3 p-2 bg-amber-50/50 rounded-lg text-xs text-amber-900 font-medium flex items-center gap-2">
+                  <span>📘</span>
+                  <span>Amal: <code class="font-bold text-amber-950 font-mono">model.fit(X_train, y_train)</code></span>
+                  ${explainBtn('fit')}
+                </div>
+
+                <!-- Knights Grid -->
+                <div class="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-lg min-h-[160px] flex flex-wrap gap-2.5 items-center content-start">
+                  ${Array.from({ length: trainKnightsCount }).map((_, i) => `
+                    <div class="w-9 h-9 rounded-lg bg-white border border-amber-300 text-amber-800 flex items-center justify-center text-sm shadow-xs transition-transform ${
+                      state.isSplitting ? "scale-110 rotate-6 knight-march" : "hover:scale-110"
+                    }" title="Mashg'ulot Askar #${i + 1}">
+                      🛡️
+                    </div>
+                  `).join('')}
+                </div>
+
+                <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+                  💡 <strong>Nega bu muhim?</strong> Ritsar bu maydondagi barcha dushman turlarini sinchiklab ko'rib chiqadi va qaysi belgi xavfli ekanligini anglab oladi.
+                </p>
+              </div>
+
+              <!-- TEST SET -->
+              <div class="bg-white border-2 border-red-300 rounded-xl p-5 royal-border shadow-sm">
+                <div class="flex items-center justify-between pb-3 border-b border-red-100">
+                  <div class="flex items-center gap-2">
+                    <span class="text-2xl">🏰</span>
+                    <div>
+                      <h3 class="font-royal font-bold text-slate-900 text-base">Qirol Imtihoni Arenasi (Test Set)</h3>
+                      <p class="text-xs text-slate-500">Oldindan ko'rilmagan sirli dushmanlar maydoni</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-xl font-black font-royal text-red-900">${100 - state.splitRatio}%</span>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">${testKnightsCount} ta Askar</p>
+                  </div>
+                </div>
+
+                <div class="mt-3 p-2 bg-red-50/50 rounded-lg text-xs text-red-900 font-medium flex items-center gap-2">
+                  <span>🎯</span>
+                  <span>Amal: <code class="font-bold text-red-950 font-mono">model.predict(X_test)</code></span>
+                  ${explainBtn('predict')}
+                </div>
+
+                <!-- Knights Grid -->
+                <div class="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-lg min-h-[160px] flex flex-wrap gap-2.5 items-center content-start">
+                  ${Array.from({ length: testKnightsCount }).map((_, i) => `
+                    <div class="w-9 h-9 rounded-lg bg-red-900 text-amber-300 border border-red-950 flex items-center justify-center text-sm shadow-xs transition-transform ${
+                      state.isSplitting ? "scale-110 -rotate-6 knight-march" : "hover:scale-110"
+                    }" title="Imtihon Sinov Askar #${i + 1}">
+                      ⚔️
+                    </div>
+                  `).join('')}
+                </div>
+
+                <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+                  ⚠️ <strong>Qirol Qoidasi:</strong> Ritsarga imtihon savollarining to'g'ri javoblari (<code class="text-slate-700 bg-slate-100 px-1 rounded">y_test</code>) aslo ko'rsatilmaydi! U faqat o'z bilimi bilan bashorat qilishi shart.
+                </p>
+              </div>
+
+            </div>
+
+            <!-- Banner Next -->
+            <div class="p-4 bg-white border border-slate-200 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 royal-border">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">🎯</span>
+                <div>
+                  <h4 class="font-bold text-slate-900 text-sm">Kuchlar bo'lindi va ritsarlar imtihondan o'tdi!</h4>
+                  <p class="text-xs text-slate-500">
+                    Endi ritsarning imtihondagi natijalarini "Chalkashlik Matritsasi (Confusion Matrix)" orqali sarhisob qilamiz.
+                  </p>
+                </div>
+              </div>
+              <button onclick="setTab(3)" class="px-5 py-2 text-xs font-bold rounded-lg bg-red-900 hover:bg-red-950 text-amber-200 whitespace-nowrap cursor-pointer shadow-xs">
+                3-Modul: Chalkashlik Matritsasiga O'tish →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // -------------------------------------------------------------
+      // TAB 3: CONFUSION MATRIX
+      // -------------------------------------------------------------
+      else if (state.activeTab === 3) {
+        html += `
+          <div class="space-y-6">
+            <div class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 royal-border">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                      3-QADAM: ARENA SARHISOBLARI
+                    </span>
+                    ${explainBtn('confusion_matrix')}
+                    ${explainBtn('accuracy')}
+                  </div>
+                  <h2 class="text-xl sm:text-2xl font-bold font-royal text-slate-900 mt-2">
+                    Chalkashlik Matritsasi (Confusion Matrix Arena)
+                  </h2>
+                  <p class="text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
+                    Qirollik minorasidagi ritsar oldida ikkita vazifa bor: <strong>Ajdaho kelsa bong urish</strong> va <strong>ajdaho yo'q bo'lsa tinchlik saqlash</strong>.
+                    Klassifikator faqat to'g'ri topmaydi, u 2 xil usulda adashishi ham mumkin!
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="resetBalancedMatrix()" class="px-3 py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
+                    !state.is99PresetActive
+                      ? "bg-amber-100 text-amber-900 border-amber-400 shadow-xs"
+                      : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                  }">
+                    ⚖️ Balanslashgan Holat
+                  </button>
+
+                  <button onclick="apply99AccuracyTrap()" class="px-3.5 py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer flex items-center gap-1.5 ${
+                    state.is99PresetActive
+                      ? "bg-red-900 text-amber-300 border-red-950 shadow-md glow-gold"
+                      : "bg-red-50 text-red-900 border-red-300 hover:bg-red-100"
+                  }">
+                    <span>⚠️</span> <span>99% Accuracy Tuzog'i (Ko'rish)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Medieval Dragon Sentry Callout -->
+              <div class="mt-5 p-4 rounded-xl bg-amber-50/50 border border-amber-200 text-xs text-amber-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-3">
+                  <span class="text-2xl">🐉</span>
+                  <div>
+                    <strong className="text-sm font-royal text-slate-900">Ajdaho Posboni Masalasi:</strong>
+                    <p class="text-slate-700 mt-0.5">
+                      Agar ritsar uxlab qolib haqiqiy ajdahoni o'tkazib yuborsa (<strong>False Negative</strong>) — Qirollik yonadi!
+                      Agar qushni ajdaho deb vahima qilsa (<strong>False Positive</strong>) — saroy biroz xarajat qiladi, lekin hech kim o'lmaydi.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grid: 2x2 Matrix & Metrics -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              
+              <!-- 2x2 Matrix Grid (7 Cols) -->
+              <div class="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 royal-border shadow-sm">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                  <h3 class="font-royal font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                    <span>⚔️</span> <span>2x2 Chalkashlik Panjarasi</span>
+                  </h3>
+                  <span class="text-xs text-slate-500 font-mono">
+                    Jami Sinovlar: <strong class="text-slate-900 font-bold">${totalSamples} ta</strong>
+                  </span>
+                </div>
+
+                <div class="mt-4">
+                  <!-- Header -->
+                  <div class="grid grid-cols-12 gap-2 text-center text-xs font-bold text-slate-700 mb-2">
+                    <div class="col-span-4 text-left pl-2 text-slate-400 uppercase text-[10px]">Haqiqat \\ Bashorat</div>
+                    <div class="col-span-4 p-1.5 bg-slate-100 rounded border border-slate-200 text-slate-900">
+                      Ritsar aytdi: "Ajdaho! (1)"
+                    </div>
+                    <div class="col-span-4 p-1.5 bg-slate-100 rounded border border-slate-200 text-slate-900">
+                      Ritsar aytdi: "Tinchlik (0)"
+                    </div>
+                  </div>
+
+                  <!-- Row 1: Haqiqatda Ajdaho Keldi (1) -->
+                  <div class="grid grid-cols-12 gap-2 mb-2 items-stretch">
+                    <div class="col-span-4 p-2 bg-red-50 border border-red-200 rounded flex flex-col justify-center">
+                      <span class="font-bold text-red-950 text-xs">Haqiqat: Ajdaho Keldi (1)</span>
+                      <span class="text-[10px] text-red-700">Dushman osmonda ko'rindi</span>
+                    </div>
+
+                    <!-- CELL 1: TP -->
+                    <div class="col-span-4 p-3 bg-emerald-50 border-2 border-emerald-400 rounded-lg flex flex-col justify-between shadow-xs">
+                      <div>
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs font-black text-emerald-900 font-royal">TP (To'g'ri Xavf)</span>
+                          ${explainBtn('tp')}
+                        </div>
+                        <p class="text-[10px] text-emerald-800 mt-1">Ajdaho ushlandi! Qirollik qutqarildi!</p>
+                      </div>
+                      <div class="mt-3 flex items-center justify-between">
+                        <button onclick="adjustMatrix('tp', -5)" class="w-6 h-6 rounded bg-emerald-200 text-emerald-900 font-bold hover:bg-emerald-300 text-xs cursor-pointer">-</button>
+                        <span class="text-xl sm:text-2xl font-black font-royal text-emerald-950">${tp}</span>
+                        <button onclick="adjustMatrix('tp', 5)" class="w-6 h-6 rounded bg-emerald-200 text-emerald-900 font-bold hover:bg-emerald-300 text-xs cursor-pointer">+</button>
+                      </div>
+                    </div>
+
+                    <!-- CELL 2: FN (Critical) -->
+                    <div class="col-span-4 p-3 bg-red-100 border-2 border-red-600 rounded-lg flex flex-col justify-between shadow-sm relative overflow-hidden">
+                      <div class="absolute -top-3 -right-3 text-red-200/40 text-4xl select-none pointer-events-none">🔥</div>
+                      <div>
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs font-black text-red-950 font-royal flex items-center gap-1">
+                            <span>⚠️ FN</span>
+                            <span class="text-[9px] bg-red-800 text-white px-1 rounded uppercase">Fojia!</span>
+                          </span>
+                          ${explainBtn('fn')}
+                        </div>
+                        <p class="text-[10px] text-red-900 font-bold mt-1">Ritsar uxlab qoldi! Qirollik yondi!</p>
+                      </div>
+                      <div class="mt-3 flex items-center justify-between">
+                        <button onclick="adjustMatrix('fn', -5)" class="w-6 h-6 rounded bg-red-200 text-red-900 font-bold hover:bg-red-300 text-xs cursor-pointer">-</button>
+                        <span class="text-xl sm:text-2xl font-black font-royal text-red-950">${fn}</span>
+                        <button onclick="adjustMatrix('fn', 5)" class="w-6 h-6 rounded bg-red-200 text-red-900 font-bold hover:bg-red-300 text-xs cursor-pointer">+</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Row 2: Haqiqatda Ajdaho Yo'q (0) -->
+                  <div class="grid grid-cols-12 gap-2 items-stretch">
+                    <div class="col-span-4 p-2 bg-slate-100 border border-slate-200 rounded flex flex-col justify-center">
+                      <span class="font-bold text-slate-800 text-xs">Haqiqat: Tinch Tun (0)</span>
+                      <span class="text-[10px] text-slate-500">Hech qanday ajdaho yo'q</span>
+                    </div>
+
+                    <!-- CELL 3: FP -->
+                    <div class="col-span-4 p-3 bg-amber-50 border-2 border-amber-400 rounded-lg flex flex-col justify-between shadow-xs">
+                      <div>
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs font-black text-amber-950 font-royal">FP (Soxta Vahima)</span>
+                          ${explainBtn('fp')}
+                        </div>
+                        <p class="text-[10px] text-amber-900 mt-1">Bulutni ajdaho deb o'ylab baqirdi.</p>
+                      </div>
+                      <div class="mt-3 flex items-center justify-between">
+                        <button onclick="adjustMatrix('fp', -5)" class="w-6 h-6 rounded bg-amber-200 text-amber-900 font-bold hover:bg-amber-300 text-xs cursor-pointer">-</button>
+                        <span class="text-xl sm:text-2xl font-black font-royal text-amber-950">${fp}</span>
+                        <button onclick="adjustMatrix('fp', 5)" class="w-6 h-6 rounded bg-amber-200 text-amber-900 font-bold hover:bg-amber-300 text-xs cursor-pointer">+</button>
+                      </div>
+                    </div>
+
+                    <!-- CELL 4: TN -->
+                    <div class="col-span-4 p-3 bg-slate-50 border-2 border-slate-300 rounded-lg flex flex-col justify-between shadow-xs">
+                      <div>
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs font-black text-slate-800 font-royal">TN (To'g'ri Tinchlik)</span>
+                          ${explainBtn('tn')}
+                        </div>
+                        <p class="text-[10px] text-slate-600 mt-1">Shahar tinch uxladi, xato yo'q.</p>
+                      </div>
+                      <div class="mt-3 flex items-center justify-between">
+                        <button onclick="adjustMatrix('tn', -5)" class="w-6 h-6 rounded bg-slate-200 text-slate-800 font-bold hover:bg-slate-300 text-xs cursor-pointer">-</button>
+                        <span class="text-xl sm:text-2xl font-black font-royal text-slate-900">${tn}</span>
+                        <button onclick="adjustMatrix('tn', 5)" class="w-6 h-6 rounded bg-slate-200 text-slate-800 font-bold hover:bg-slate-300 text-xs cursor-pointer">+</button>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                  <span>💡 Qiymatlarni <strong>+ / -</strong> orqali o'zgartiring va o'ng tarafdagi ko'rsatkichlarni kuzating.</span>
+                  <span class="font-mono text-slate-400">TP + TN + FP + FN = ${totalSamples}</span>
+                </div>
+              </div>
+
+              <!-- Metrics Panel (5 Cols) -->
+              <div class="lg:col-span-5 space-y-4">
+                
+                <!-- ACCURACY -->
+                <div class="p-4 rounded-xl border ${
+                  state.is99PresetActive ? "bg-red-50/70 border-red-300 shadow-sm" : "bg-white border-slate-200 shadow-xs"
+                }">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-royal font-bold text-sm text-slate-900">1. Accuracy (Umumiy Aniqlik)</span>
+                      ${explainBtn('accuracy')}
+                    </div>
+                    <span class="text-xl font-black font-royal ${state.is99PresetActive ? "text-red-900" : "text-amber-700"}">
+                      ${accuracy.toFixed(1)}%
+                    </span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full mt-2 overflow-hidden border border-slate-200">
+                    <div class="h-full ${state.is99PresetActive ? "bg-red-700" : "bg-amber-600"}" style="width: ${Math.min(100, accuracy)}%"></div>
+                  </div>
+                  <div class="flex justify-between items-center text-[11px] text-slate-500 mt-1.5">
+                    <span class="font-mono">Formula: (TP + TN) / Jami</span>
+                    <span class="font-mono font-bold">(${tp} + ${tn}) / ${totalSamples}</span>
+                  </div>
+
+                  ${state.is99PresetActive ? `
+                    <div class="mt-3 p-2.5 bg-red-900 text-amber-100 rounded-lg text-xs leading-relaxed border border-red-950">
+                      <p class="font-bold flex items-center gap-1 text-amber-300">
+                        <span>☠️</span> <span>99% Accuracy ALDAMCHILIGI!</span>
+                      </p>
+                      <p class="mt-1 text-[11px] text-red-100">
+                        Qarang: Accuracy <strong>99.0%</strong> ko'rsatyapti! Lekin bu ritsar 10 ta ajdahoning birontasini ham payqamadi (TP = 0, FN = 10).
+                        Qirollik 10 marta yondi, ammo hisobotda 99% to'g'ri chiqmoqda! Shuning uchun faqat Accuracy-ga ishonish falokatga olib keladi!
+                      </p>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <!-- PRECISION -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-xs">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-royal font-bold text-sm text-slate-900">2. Precision (Ishonchlilik)</span>
+                      ${explainBtn('precision')}
+                    </div>
+                    <span class="text-xl font-black font-royal text-slate-900">${precision.toFixed(1)}%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full mt-2 overflow-hidden border border-slate-200">
+                    <div class="h-full bg-slate-800" style="width: ${Math.min(100, precision)}%"></div>
+                  </div>
+                  <div class="flex justify-between items-center text-[11px] text-slate-500 mt-1.5">
+                    <span class="font-mono">Formula: TP / (TP + FP)</span>
+                    <span class="text-[10px] text-slate-600">"Ajdaho!" desa, so'ziga ishonsa bo'ladimi?</span>
+                  </div>
+                </div>
+
+                <!-- RECALL -->
+                <div class="p-4 rounded-xl border ${
+                  recall < 50 ? "bg-red-50 border-red-400" : "bg-white border-slate-200"
+                } shadow-xs">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-royal font-bold text-sm text-red-950 flex items-center gap-1">
+                        <span>3. Recall (Sezgirlik)</span>
+                        ${recall < 50 ? '<span class="text-[9px] bg-red-800 text-white px-1.5 py-0.5 rounded font-bold">XAVF!</span>' : ''}
+                      </span>
+                      ${explainBtn('recall')}
+                    </div>
+                    <span class="text-xl font-black font-royal text-red-900">${recall.toFixed(1)}%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full mt-2 overflow-hidden border border-slate-200">
+                    <div class="h-full bg-red-800" style="width: ${Math.min(100, recall)}%"></div>
+                  </div>
+                  <div class="flex justify-between items-center text-[11px] text-slate-500 mt-1.5">
+                    <span class="font-mono">Formula: TP / (TP + FN)</span>
+                    <span class="text-[10px] font-bold text-red-900">Kelgan ajdaholarning nechtasini ilg'adi?</span>
+                  </div>
+                </div>
+
+                <!-- F1-SCORE -->
+                <div class="p-4 rounded-xl border border-amber-300 bg-amber-50/40 shadow-xs">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-royal font-bold text-sm text-amber-950">4. F1-Score (Oltin Muvozanat)</span>
+                      ${explainBtn('f1_score')}
+                    </div>
+                    <span class="text-xl font-black font-royal text-amber-900">${f1Score.toFixed(1)}%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-200 rounded-full mt-2 overflow-hidden">
+                    <div class="h-full bg-amber-700" style="width: ${Math.min(100, f1Score)}%"></div>
+                  </div>
+                  <div class="flex justify-between items-center text-[11px] text-slate-600 mt-1.5">
+                    <span class="font-mono">Formula: 2 * (P * R) / (P + R)</span>
+                    <span class="text-[10px] text-amber-900 font-semibold">Precision & Recall muvozanati</span>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- Banner Next -->
+            <div class="p-4 bg-white border border-slate-200 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 royal-border">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">🏰</span>
+                <div>
+                  <h4 class="font-bold text-slate-900 text-sm">Chalkashlik Matritsasini o'rgandik!</h4>
+                  <p class="text-xs text-slate-500">
+                    Endi bu modelni butun qirollik foydalanishi uchun Veb Xizmatga (Flask API) ulaymiz va real-vaqtda jonzotlarni test qilamiz.
+                  </p>
+                </div>
+              </div>
+              <button onclick="setTab(4)" class="px-5 py-2 text-xs font-bold rounded-lg bg-red-900 hover:bg-red-950 text-amber-200 whitespace-nowrap cursor-pointer shadow-xs">
+                4-Modul: Flask & Veb O'yinga O'tish →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // -------------------------------------------------------------
+      // TAB 4: FLASK & WEB GAME
+      // -------------------------------------------------------------
+      else if (state.activeTab === 4) {
+        html += `
+          <div class="space-y-6">
+            <div class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 royal-border">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                      4-QADAM: VEBGA ULASH VA O'YIN
+                    </span>
+                    ${explainBtn('flask_api')}
+                    ${explainBtn('predict')}
+                  </div>
+                  <h2 class="text-xl sm:text-2xl font-bold font-royal text-slate-900 mt-2">
+                    Flask & Bashorat Qasri (Web Game)
+                  </h2>
+                  <p class="text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
+                    Modelimiz o'qitildi va sinovdan o'tdi. Endi uni <strong>Flask Web Framework</strong> yordamida qirollik darvozasiga joylaymiz.
+                    Siz jonzotning parametrlarini kiritasiz, bizning ritsar esa darhol <strong>predict</strong> qilib, hukmni e'lon qiladi!
+                  </p>
+                </div>
+
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-700">
+                  <div class="flex items-center gap-1.5 text-emerald-700 font-bold mb-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span>Flask Server: Online (Port 5000)</span>
+                  </div>
+                  <div class="text-[11px] text-slate-500">API Endpoint: POST /api/v1/predict</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form & Output -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              
+              <!-- Input Form (7 Cols) -->
+              <div class="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 royal-border shadow-sm">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                  <h3 class="font-royal font-bold text-slate-900 text-base flex items-center gap-2">
+                    <span>🧪</span> <span>Jonzot Belgilari (Features X)</span>
+                  </h3>
+                  <span class="text-xs text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 font-medium">
+                    Qiymatlarni o'zgartiring
+                  </span>
+                </div>
+
+                <!-- Model Choice -->
+                <div class="mt-4">
+                  <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Jangchi Ritsarni Tanlang (Machine Learning Modeli):
+                  </label>
+                  <div class="grid grid-cols-3 gap-2">
+                    ${[
+                      { name: "KNN Ritsari", desc: "Eng yaqin qo'shnilariga qarab hukm chiqaradi" },
+                      { name: "Decision Tree", desc: "Shoxlangan savol-javob daraxti donishmandi" },
+                      { name: "Random Forest (100 Ritsar)", desc: "100 ta ritsarning ovoz berishi (Eng kuchli)" }
+                    ].map(m => `
+                      <button onclick="selectModel('${m.name}')" class="p-2.5 rounded-lg border text-left transition-all cursor-pointer ${
+                        state.selectedModel === m.name
+                          ? "bg-red-900 text-amber-200 border-red-950 shadow-xs font-bold"
+                          : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                      }">
+                        <div class="text-xs font-bold truncate">${m.name}</div>
+                        <div class="text-[10px] opacity-75 line-clamp-1">${m.desc}</div>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Feature Sliders -->
+                <div class="mt-5 space-y-4">
+                  <!-- Wingspan -->
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                      <span class="flex items-center gap-1.5"><span>🪽</span><span>Qanot Qulochi (Wingspan):</span></span>
+                      <span class="font-mono font-bold text-slate-900">${state.features.wingspan} metr</span>
+                    </div>
+                    <input type="range" min="1" max="30" value="${state.features.wingspan}" oninput="updateFeature('wingspan', Number(this.value))" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-red-900" />
+                    <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                      <span>1m (Qush)</span><span>15m (Gelifats)</span><span>30m (Ulkan Ajdaho)</span>
+                    </div>
+                  </div>
+
+                  <!-- Fire Temp -->
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                      <span class="flex items-center gap-1.5"><span>🔥</span><span>Olov Purkash Harorati:</span></span>
+                      <span class="font-mono font-bold text-red-700">${state.features.fireTemp} °C</span>
+                    </div>
+                    <input type="range" min="0" max="1500" step="50" value="${state.features.fireTemp}" oninput="updateFeature('fireTemp', Number(this.value))" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-red-900" />
+                    <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                      <span>0°C (Muz/Sovuq)</span><span>600°C (Cho'g')</span><span>1500°C (Temir erituvchi olov)</span>
+                    </div>
+                  </div>
+
+                  <!-- Roar dB -->
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                      <span class="flex items-center gap-1.5"><span>🔊</span><span>Bo'kirish Kuchi (Ovoz):</span></span>
+                      <span class="font-mono font-bold text-slate-900">${state.features.roarDb} dB</span>
+                    </div>
+                    <input type="range" min="20" max="140" value="${state.features.roarDb}" oninput="updateFeature('roarDb', Number(this.value))" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-red-900" />
+                  </div>
+
+                  <!-- Teeth -->
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                      <span class="flex items-center gap-1.5"><span>🦷</span><span>O'tkir Tishlar Soni:</span></span>
+                      <span class="font-mono font-bold text-slate-900">${state.features.teethCount} ta</span>
+                    </div>
+                    <input type="range" min="0" max="80" value="${state.features.teethCount}" oninput="updateFeature('teethCount', Number(this.value))" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-red-900" />
+                  </div>
+
+                  <!-- Can Fly -->
+                  <div class="flex items-center gap-2 pt-1">
+                    <input type="checkbox" id="flyCheck" ${state.features.canFly ? 'checked' : ''} onchange="updateFeature('canFly', this.checked)" class="w-4 h-4 rounded text-red-900 focus:ring-red-500 border-slate-300 cursor-pointer" />
+                    <label for="flyCheck" class="text-xs font-semibold text-slate-800 cursor-pointer">
+                      Osmonda ucha oladimi? (Uchish qobiliyati bor)
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Button -->
+                <div class="mt-6 pt-4 border-t border-slate-200">
+                  <button onclick="handlePredict()" ${state.predictLoading ? 'disabled' : ''} class="w-full py-3 rounded-lg text-sm font-bold bg-red-900 hover:bg-red-950 text-amber-300 border border-amber-500 shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer glow-gold">
+                    ${state.predictLoading
+                      ? `<span class="animate-spin text-base">⏳</span><span>Flask API-ga so'rov yuborilmoqda... (POST /predict)</span>`
+                      : `<span>🔮</span><span>Bashorat Qilish (Flask model.predict)</span>`
+                    }
+                  </button>
+                </div>
+              </div>
+
+              <!-- Output Panel (5 Cols) -->
+              <div class="lg:col-span-5 space-y-4">
+                <!-- HTTP View -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs font-mono-code text-slate-300 shadow-sm">
+                  <div class="flex items-center justify-between text-slate-400 border-b border-slate-800 pb-2 mb-2">
+                    <span class="text-emerald-400 font-bold">Flask HTTP Terminal</span>
+                    <span class="text-[10px] text-slate-500">JSON Payload</span>
+                  </div>
+                  <p class="text-slate-400">
+                    <span class="text-amber-400 font-bold">POST</span> /api/v1/predict HTTP/1.1
+                  </p>
+                  <pre class="text-slate-300 mt-1 bg-slate-950/60 p-2 rounded text-[11px] overflow-x-auto">{
+  "model": "${state.selectedModel}",
+  "wingspan_m": ${state.features.wingspan},
+  "fire_temp_c": ${state.features.fireTemp},
+  "roar_db": ${state.features.roarDb},
+  "teeth": ${state.features.teethCount},
+  "can_fly": ${state.features.canFly}
+}</pre>
+                </div>
+
+                <!-- Verdict -->
+                <div class="bg-white border-2 border-amber-400 rounded-xl p-5 royal-border shadow-sm text-center">
+                  <div class="w-16 h-16 mx-auto rounded-full bg-red-900 text-amber-300 border-2 border-amber-500 flex items-center justify-center text-3xl shadow-sm mb-3">
+                    ${state.predictionResult ? (state.predictionResult.isDragon ? "🐉" : "🕊️") : "⚔️"}
+                  </div>
+
+                  <h4 class="font-royal text-base font-bold text-slate-900">
+                    Ritsarning Rasmiy Hukmi
+                  </h4>
+
+                  ${state.predictionResult ? `
+                    <div class="mt-3 space-y-3">
+                      <div class="p-2.5 rounded-lg font-bold text-sm ${state.predictionResult.badgeColor}">
+                        ${state.predictionResult.verdict}
+                      </div>
+
+                      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-left">
+                        <div class="flex justify-between text-xs font-semibold text-slate-700">
+                          <span>Model Ishonchi (Confidence):</span>
+                          <span class="font-mono font-bold text-amber-800">${state.predictionResult.confidence}%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 rounded-full mt-1.5 overflow-hidden">
+                          <div class="h-full bg-gradient-to-r from-amber-600 to-red-800" style="width: ${state.predictionResult.confidence}%"></div>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2 font-medium">
+                          🛡️ <strong>Qirolga buyruq:</strong> ${state.predictionResult.action}
+                        </p>
+                      </div>
+
+                      <p class="text-[11px] text-slate-400 font-mono">
+                        So'rov bajarildi: ${state.predictionResult.timestamp} (HTTP 200 OK)
+                      </p>
+                    </div>
+                  ` : `
+                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                      Chap tarafdagi parametrlarni moslang va <strong>"Bashorat Qilish"</strong> tugmasini bosing.
+                      Ritsarimiz o'rganilgan Machine Learning qoidalariga binoan hukm chiqaradi!
+                    </p>
+                  `}
+                </div>
+              </div>
+
+            </div>
+          </div>
+        `;
+      }
+
+      // -------------------------------------------------------------
+      // TAB 5: VIKTORINA & UNVON
+      // -------------------------------------------------------------
+      else if (state.activeTab === 5) {
+        const questions = [
+          {
+            id: 'q1',
+            question: "1. Qirollik minorasida turgan posbon ritsar haqiqiy kelayotgan olovli ajdahoni uxlab qolib o'tkazib yuborsa — bu qanday xato?",
+            options: [
+              { key: 'A', text: "True Positive (TP)" },
+              { key: 'B', text: "False Positive (FP - 1-tur xato)" },
+              { key: 'C', text: "False Negative (FN - 2-tur fojiali xato)", correct: true },
+              { key: 'D', text: "True Negative (TN)" }
+            ]
+          },
+          {
+            id: 'q2',
+            question: "2. Nega faqat Accuracy (Umumiy aniqlik) ga ishonish xavfli bo'lishi mumkin?",
+            options: [
+              { key: 'A', text: "Chunki Accuracy hisoblash juda qiyin" },
+              { key: 'B', text: "Chunki ma'lumotlar teng bo'lmasa (masalan: 990 ta tinch kun, 10 ta ajdaho), doim 'yo'q' degan model ham 99% accuracy oladi, ammo xavfni sezmaydi", correct: true },
+              { key: 'C', text: "Chunki kompyuterlar Accuracy-ni tushunmaydi" }
+            ]
+          },
+          {
+            id: 'q3',
+            question: "3. Train (Mashg'ulot) va Test (Imtihon) ma'lumotlarini nega albatta ajratishimiz kerak?",
+            options: [
+              { key: 'A', text: "Model shunchaki javoblarni yodlab olmasligi (Overfitting) va haqiqiy kuchi sinalishi uchun", correct: true },
+              { key: 'B', text: "Kompyuter xotirasini tejash uchun" },
+              { key: 'C', text: "Python kutubxonasi shuni talab qiladi xolos" }
+            ]
+          },
+          {
+            id: 'q4',
+            question: "4. Flask karkasi (framework) Machine Learning loyihasida nima vazifani bajaradi?",
+            options: [
+              { key: 'A', text: "Klassifikator modelni internet orqali veb-sayt yoki ilovaga xizmat ko'rsatish (API)ga ulaydi", correct: true },
+              { key: 'B', text: "Matematik formulalarni soddalashtiradi" },
+              { key: 'C', text: "Ritsarlarni rasmini chizadi" }
+            ]
+          }
+        ];
+
+        html += `
+          <div class="max-w-3xl mx-auto space-y-6">
+            <div class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 royal-border text-center">
+              <div class="w-14 h-14 mx-auto rounded-full bg-red-900 text-amber-300 border-2 border-amber-500 flex items-center justify-center text-2xl shadow-sm mb-3">
+                👑
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold font-royal text-slate-900">
+                Qirolning ML Sinovi & Ritsarlik Unvoni
+              </h2>
+              <p class="text-sm text-slate-600 mt-1">
+                Barcha 4 ta modulni o'rgandingiz! Quyidagi 4 ta tezkor savolga javob bering va Qirollik Bosh ML Ritsari unvoniga ega bo'ling.
+              </p>
+            </div>
+
+            <div class="space-y-4">
+              ${questions.map(q => `
+                <div class="bg-white border border-slate-200 rounded-xl p-5 royal-border">
+                  <p class="font-semibold text-sm text-slate-900 mb-3 leading-relaxed">
+                    ${q.question}
+                  </p>
+                  <div class="space-y-2">
+                    ${q.options.map(opt => {
+                      const isSelected = state.quizAnswers[q.id] === opt.key;
+                      let btnStyle = "bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100";
+                      if (isSelected) {
+                        btnStyle = "bg-amber-100 border-amber-400 text-amber-950 font-bold";
+                      }
+                      if (state.quizSubmitted) {
+                        if (opt.correct) {
+                          btnStyle = "bg-emerald-100 border-emerald-500 text-emerald-950 font-bold";
+                        } else if (isSelected && !opt.correct) {
+                          btnStyle = "bg-red-100 border-red-500 text-red-950";
+                        }
+                      }
+                      return `
+                        <button onclick="answerQuiz('${q.id}', '${opt.key}')" ${state.quizSubmitted ? 'disabled' : ''} class="w-full text-left p-3 rounded-lg border text-xs sm:text-sm transition-all flex items-center justify-between cursor-pointer ${btnStyle}">
+                          <div class="flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[10px] font-bold">
+                              ${opt.key}
+                            </span>
+                            <span>${opt.text}</span>
+                          </div>
+                          ${state.quizSubmitted && opt.correct ? '<span class="text-emerald-700 font-bold">✓ To\'g\'ri</span>' : ''}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `).join('')}
+
+              <div class="text-center pt-2">
+                ${!state.quizSubmitted ? `
+                  <button onclick="submitQuiz()" ${!quizComplete ? 'disabled' : ''} class="px-8 py-3 rounded-xl font-bold text-sm shadow-md transition-all cursor-pointer ${
+                    !quizComplete
+                      ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+                      : "bg-red-900 hover:bg-red-950 text-amber-300 border border-amber-500 glow-gold"
+                  }">
+                    Qirolga Javoblarni Topshirish (Hukmni Ko'rish)
+                  </button>
+                ` : `
+                  <div class="p-6 bg-amber-50 border-2 border-amber-400 rounded-xl text-center space-y-2">
+                    <span class="text-4xl">🎖️</span>
+                    <h3 class="font-royal text-xl font-bold text-slate-900">
+                      TABRIKLAYMIZ! SIZ — QIROLLIKNING GROSSMEYSTER ML RITSARISIZ!
+                    </h3>
+                    <p class="text-xs text-slate-700 max-w-xl mx-auto">
+                      Siz UCI datasetlarini yuklash, Train/Test ajratish, 2x2 Chalkashlik Matritsasi va Flask veb arxitekturasini to'liq egalladingiz!
+                    </p>
+                    <button onclick="resetQuiz()" class="mt-3 px-4 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white hover:bg-slate-900 cursor-pointer">
+                      Qayta Topshirish
+                    </button>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      html += `
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="border-t border-slate-200 bg-slate-50 py-4 mt-12 text-center text-xs text-slate-500">
+          <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span class="flex items-center gap-1 font-royal font-bold text-slate-700">
+              <span>⚔️</span> Qirollik ML Arenasi • Antigravity 2.0
+            </span>
+            <span>Sof Oq & Qadimiy Ritsarlar Mavzusi • Machine Learning & Confusion Matrix O'quv Qo'llanmasi</span>
+          </div>
+        </footer>
+      `;
+
+      // -------------------------------------------------------------
+      // EXPLANATION MODAL (IF ACTIVE)
+      // -------------------------------------------------------------
+      if (state.activeExplain && GLOSSARY[state.activeExplain]) {
+        const item = GLOSSARY[state.activeExplain];
+        html += `
+          <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-xs" onclick="closeExplain()">
+            <div class="bg-white border-2 border-amber-400 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative text-left" onclick="event.stopPropagation()">
+              <button onclick="closeExplain()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center text-sm cursor-pointer">
+                ✕
+              </button>
+
+              <div class="flex items-center gap-2 mb-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">
+                  ${item.badge}
+                </span>
+                <span class="text-xs text-slate-400 font-medium">Batafsil Tushuntirish</span>
+              </div>
+
+              <h3 class="text-xl font-bold font-royal text-red-950 flex items-center gap-2">
+                <span>📜</span> <span>${item.title}</span>
+              </h3>
+
+              <div class="mt-4 space-y-3 text-sm text-slate-700 leading-relaxed">
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                  <strong class="text-xs font-bold text-slate-900 uppercase tracking-wide block mb-1">
+                    Ilmiy Ma'nosi:
+                  </strong>
+                  <p>${item.explanation}</p>
+                </div>
+
+                <div class="p-3.5 bg-amber-50/80 rounded-lg border border-amber-200 text-amber-950">
+                  <strong class="text-xs font-bold text-amber-900 uppercase tracking-wide flex items-center gap-1.5 mb-1">
+                    <span>💡</span> <span>Hayotiy & Ritsarlar Misoli:</span>
+                  </strong>
+                  <p class="text-xs leading-relaxed italic">
+                    "${item.analogy}"
+                  </p>
+                </div>
+              </div>
+
+              <div class="mt-6 pt-3 border-t border-slate-100 flex justify-end">
+                <button onclick="closeExplain()" class="px-5 py-2 text-xs font-bold rounded-lg bg-red-900 hover:bg-red-950 text-amber-200 cursor-pointer shadow-xs">
+                  Tushundim ✓
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    // Initial render
+    window.addEventListener('DOMContentLoaded', renderApp);
+    renderApp();
+  </script>
+</body>
+</html>

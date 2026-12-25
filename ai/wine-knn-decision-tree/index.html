@@ -1,0 +1,2478 @@
+<!DOCTYPE html>
+<html lang="uz" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mashinali O'rganish: Wine Dataset, KNN & Decision Tree | Interaktiv Taqdimot</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#F8FAFC',
+              card: '#FFFFFF',
+              cardBorder: '#E2E8F0',
+              blue: '#0284C7',
+              indigo: '#4F46E5',
+              purple: '#7C3AED',
+              green: '#059669',
+              rose: '#E11D48',
+              amber: '#D97706'
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 4s ease-in-out infinite'
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' }
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React 18, ReactDOM & Babel for in-browser JSX compilation -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    
+    * {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', monospace !important;
+    }
+    
+    /* Modern Light Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    .light-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    .light-card-hover {
+      transition: all 0.25s ease;
+    }
+    .light-card-hover:hover {
+      border-color: #38BDF8;
+      box-shadow: 0 12px 30px -5px rgba(2, 132, 199, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284C7 0%, #2563EB 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px -2px rgba(2, 132, 199, 0.35);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0369A1 0%, #1D4ED8 100%);
+      box-shadow: 0 6px 20px -2px rgba(2, 132, 199, 0.5);
+      transform: translateY(-1px);
+    }
+
+    /* Range slider custom thumb */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: #E2E8F0;
+      border-radius: 9999px;
+      height: 7px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #0284C7;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+      transition: all 0.15s ease;
+      border: 2px solid #FFFFFF;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      background: #0369A1;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 min-h-screen overflow-x-hidden selection:bg-blue-100 selection:text-blue-900">
+  <div id="root"></div>
+
+  <!-- Confetti canvas overlay -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+    // ==========================================
+    // WEB AUDIO SOUND GENERATOR (Zero external audio files)
+    // ==========================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+      }
+      toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+      play(type) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          if (type === 'click') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600, t);
+            osc.frequency.exponentialRampToValueAtTime(800, t + 0.05);
+            gain.gain.setValueAtTime(0.08, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+            osc.start(t);
+            osc.stop(t + 0.05);
+          } else if (type === 'step') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(440, t);
+            osc.frequency.exponentialRampToValueAtTime(660, t + 0.08);
+            gain.gain.setValueAtTime(0.06, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+            osc.start(t);
+            osc.stop(t + 0.08);
+          } else if (type === 'classify') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(350, t);
+            osc.frequency.exponentialRampToValueAtTime(900, t + 0.15);
+            gain.gain.setValueAtTime(0.12, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+            osc.start(t);
+            osc.stop(t + 0.15);
+          } else if (type === 'laser') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(880, t);
+            osc.frequency.exponentialRampToValueAtTime(220, t + 0.12);
+            gain.gain.setValueAtTime(0.07, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+            osc.start(t);
+            osc.stop(t + 0.12);
+          } else if (type === 'success') {
+            [523.25, 659.25, 783.99].forEach((freq, idx) => {
+              const o = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              o.connect(g);
+              g.connect(this.ctx.destination);
+              o.type = 'sine';
+              o.frequency.setValueAtTime(freq, t + idx * 0.08);
+              g.gain.setValueAtTime(0.09, t + idx * 0.08);
+              g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.08 + 0.2);
+              o.start(t + idx * 0.08);
+              o.stop(t + idx * 0.08 + 0.2);
+            });
+          } else if (type === 'node') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, t);
+            gain.gain.setValueAtTime(0.09, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+            osc.start(t);
+            osc.stop(t + 0.1);
+          }
+        } catch (e) {
+          console.warn('Audio playback error:', e);
+        }
+      }
+    }
+    const sound = new SoundEngine();
+
+    // ==========================================
+    // CONFETTI CELEBRATION
+    // ==========================================
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      const colors = ['#0284C7', '#7C3AED', '#059669', '#E11D48', '#D97706', '#2563EB'];
+      for (let i = 0; i < 90; i++) {
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 0.7) * 14,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10,
+          alpha: 1
+        });
+      }
+
+      sound.play('success');
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let activeCount = 0;
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.vx *= 0.98;
+          p.rotation += p.vRot;
+          p.alpha -= 0.012;
+
+          if (p.alpha > 0) {
+            activeCount++;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rotation * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+            ctx.restore();
+          }
+        });
+
+        frame++;
+        if (activeCount > 0 && frame < 120) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animate();
+    }
+
+    // ==========================================
+    // REALISTIC WINE DATASET SUBSET (45 Samples)
+    // target 0: Barolo (Class 1) - Green
+    // target 1: Grignolino (Class 2) - Purple
+    // target 2: Barbera (Class 3) - Rose/Red
+    // ==========================================
+    const WINE_DATASET = [
+      // Class 0: Barolo (Yuqori Alkogol, Yuqori Prolin, O'rtacha Rang)
+      { id: 1, alcohol: 14.23, malic: 1.71, color: 5.64, proline: 1065, flav: 3.06, target: 0, name: "Barolo #1" },
+      { id: 2, alcohol: 13.20, malic: 1.78, color: 4.38, proline: 1050, flav: 2.76, target: 0, name: "Barolo #2" },
+      { id: 3, alcohol: 13.16, malic: 2.36, color: 5.68, proline: 1185, flav: 3.24, target: 0, name: "Barolo #3" },
+      { id: 4, alcohol: 14.37, malic: 1.95, color: 7.80, proline: 1480, flav: 3.49, target: 0, name: "Barolo #4" },
+      { id: 5, alcohol: 13.24, malic: 2.59, color: 4.32, proline: 735,  flav: 2.69, target: 0, name: "Barolo #5" },
+      { id: 6, alcohol: 14.20, malic: 1.76, color: 6.75, proline: 1450, flav: 3.39, target: 0, name: "Barolo #6" },
+      { id: 7, alcohol: 14.39, malic: 1.87, color: 5.25, proline: 1290, flav: 2.52, target: 0, name: "Barolo #7" },
+      { id: 8, alcohol: 14.06, malic: 2.15, color: 5.05, proline: 1295, flav: 2.51, target: 0, name: "Barolo #8" },
+      { id: 9, alcohol: 13.83, malic: 1.57, color: 5.50, proline: 1285, flav: 2.98, target: 0, name: "Barolo #9" },
+      { id: 10, alcohol: 13.86, malic: 1.35, color: 7.38, proline: 1045, flav: 3.15, target: 0, name: "Barolo #10" },
+      { id: 11, alcohol: 14.10, malic: 2.16, color: 6.20, proline: 1280, flav: 3.00, target: 0, name: "Barolo #11" },
+      { id: 12, alcohol: 13.75, malic: 1.73, color: 5.40, proline: 1320, flav: 3.00, target: 0, name: "Barolo #12" },
+      { id: 13, alcohol: 14.75, malic: 1.73, color: 5.40, proline: 1510, flav: 3.10, target: 0, name: "Barolo #13" },
+      { id: 14, alcohol: 14.38, malic: 1.87, color: 7.50, proline: 1547, flav: 3.17, target: 0, name: "Barolo #14" },
+      { id: 15, alcohol: 13.63, malic: 1.81, color: 7.30, proline: 1120, flav: 2.91, target: 0, name: "Barolo #15" },
+
+      // Class 1: Grignolino (Kam Alkogol, Kam Prolin, Och Rang)
+      { id: 16, alcohol: 12.37, malic: 0.94, color: 2.12, proline: 520,  flav: 2.45, target: 1, name: "Grignolino #1" },
+      { id: 17, alcohol: 12.33, malic: 1.10, color: 3.27, proline: 680,  flav: 2.27, target: 1, name: "Grignolino #2" },
+      { id: 18, alcohol: 12.64, malic: 1.36, color: 2.44, proline: 495,  flav: 2.17, target: 1, name: "Grignolino #3" },
+      { id: 19, alcohol: 11.56, malic: 2.05, color: 3.17, proline: 562,  flav: 2.79, target: 1, name: "Grignolino #4" },
+      { id: 20, alcohol: 11.45, malic: 2.40, color: 3.25, proline: 450,  flav: 2.29, target: 1, name: "Grignolino #5" },
+      { id: 21, alcohol: 11.84, malic: 2.89, color: 2.80, proline: 550,  flav: 2.25, target: 1, name: "Grignolino #6" },
+      { id: 22, alcohol: 12.08, malic: 2.08, color: 2.90, proline: 630,  flav: 2.13, target: 1, name: "Grignolino #7" },
+      { id: 23, alcohol: 12.08, malic: 1.13, color: 2.65, proline: 510,  flav: 1.79, target: 1, name: "Grignolino #8" },
+      { id: 24, alcohol: 12.00, malic: 1.51, color: 2.00, proline: 463,  flav: 1.39, target: 1, name: "Grignolino #9" },
+      { id: 25, alcohol: 12.72, malic: 1.81, color: 3.40, proline: 725,  flav: 1.76, target: 1, name: "Grignolino #10" },
+      { id: 26, alcohol: 12.29, malic: 1.61, color: 2.60, proline: 495,  flav: 2.09, target: 1, name: "Grignolino #11" },
+      { id: 27, alcohol: 11.82, malic: 1.72, color: 2.06, proline: 512,  flav: 2.14, target: 1, name: "Grignolino #12" },
+      { id: 28, alcohol: 12.51, malic: 1.24, color: 2.94, proline: 678,  flav: 2.26, target: 1, name: "Grignolino #13" },
+      { id: 29, alcohol: 11.87, malic: 2.39, color: 2.80, proline: 425,  flav: 2.43, target: 1, name: "Grignolino #14" },
+      { id: 30, alcohol: 12.25, malic: 1.73, color: 2.85, proline: 635,  flav: 2.26, target: 1, name: "Grignolino #15" },
+
+      // Class 2: Barbera (Yuqori Olma kislotasi, Juda To'q Rang, Kam Flavanoid)
+      { id: 31, alcohol: 12.86, malic: 3.56, color: 9.38, proline: 630,  flav: 0.66, target: 2, name: "Barbera #1" },
+      { id: 32, alcohol: 12.88, malic: 2.99, color: 5.40, proline: 660,  flav: 0.65, target: 2, name: "Barbera #2" },
+      { id: 33, alcohol: 12.81, malic: 2.31, color: 5.70, proline: 560,  flav: 0.70, target: 2, name: "Barbera #3" },
+      { id: 34, alcohol: 12.70, malic: 3.87, color: 9.90, proline: 690,  flav: 0.61, target: 2, name: "Barbera #4" },
+      { id: 35, alcohol: 12.51, malic: 2.42, color: 6.75, proline: 680,  flav: 0.58, target: 2, name: "Barbera #5" },
+      { id: 36, alcohol: 13.17, malic: 2.59, color: 9.70, proline: 840,  flav: 0.68, target: 2, name: "Barbera #6" },
+      { id: 37, alcohol: 13.50, malic: 3.12, color: 8.68, proline: 675,  flav: 1.57, target: 2, name: "Barbera #7" },
+      { id: 38, alcohol: 12.77, malic: 3.49, color: 9.90, proline: 720,  flav: 0.86, target: 2, name: "Barbera #8" },
+      { id: 39, alcohol: 13.11, malic: 1.01, color: 7.10, proline: 870,  flav: 1.09, target: 2, name: "Barbera #9" },
+      { id: 40, alcohol: 13.36, malic: 2.56, color: 5.64, proline: 880,  flav: 0.80, target: 2, name: "Barbera #10" },
+      { id: 41, alcohol: 13.52, malic: 3.17, color: 7.80, proline: 845,  flav: 0.75, target: 2, name: "Barbera #11" },
+      { id: 42, alcohol: 13.62, malic: 4.95, color: 8.60, proline: 680,  flav: 0.80, target: 2, name: "Barbera #12" },
+      { id: 43, alcohol: 12.25, malic: 3.88, color: 10.68, proline: 720, flav: 0.78, target: 2, name: "Barbera #13" },
+      { id: 44, alcohol: 13.16, malic: 3.57, color: 9.00, proline: 780,  flav: 0.68, target: 2, name: "Barbera #14" },
+      { id: 45, alcohol: 13.40, malic: 3.91, color: 7.30, proline: 695,  flav: 0.75, target: 2, name: "Barbera #15" }
+    ];
+
+    const CLASS_INFO = [
+      {
+        id: 0,
+        name: "Barolo (Klass 1)",
+        uzbekName: "Barolo sharobi",
+        color: "#059669", // Emerald
+        badgeBg: "bg-emerald-50 border-emerald-300 text-emerald-800",
+        pillBg: "bg-emerald-600",
+        description: "Italiyaning 'Sharoblar qiroli'. Juda to'yingan, spirti va prolini baland bo'lgan qizil sharob turi.",
+        taste: "Kuchli, boy, quruq",
+        keyFeatures: "Alkogol > 13.5%, Prolin > 1000 mg/l"
+      },
+      {
+        id: 1,
+        name: "Grignolino (Klass 2)",
+        uzbekName: "Grignolino sharobi",
+        color: "#7C3AED", // Purple
+        badgeBg: "bg-purple-50 border-purple-300 text-purple-800",
+        pillBg: "bg-purple-600",
+        description: "Piyemont viloyatining nozik, yengil va tetiklantiruvchi sharobi. Alkogoli past, rangi ochroq.",
+        taste: "Yengil, nordon, mevali",
+        keyFeatures: "Alkogol < 12.8%, Rang < 4.0"
+      },
+      {
+        id: 2,
+        name: "Barbera (Klass 3)",
+        uzbekName: "Barbera sharobi",
+        color: "#E11D48", // Rose
+        badgeBg: "bg-rose-50 border-rose-300 text-rose-800",
+        pillBg: "bg-rose-600",
+        description: "To'q yoqut rangli, olma kislotasi juda yuqori bo'lgan klassik italyan sharobi.",
+        taste: "Juda nordon, chuqur, to'q",
+        keyFeatures: "Olma kislotasi > 3.0, Rang > 6.0"
+      }
+    ];
+
+    // ==========================================
+    // EXPLANATIONS / ANALOGIES DICTIONARY
+    // ==========================================
+    const EXPLANATIONS = {
+      wine_dataset: {
+        title: "Wine Dataset (Sharoblar to'plami)",
+        analogy: "Tasavvur qiling, tajribali somelye (sharob mutaxassisi) 178 ta sharobni laboratoriyada tahlil qilib, ularning kimyoviy tarkibini daftarga yozib chiqqan. ML algoritmi bu daftarni o'rganib oladi va keyingi safar yangi sharob kelsa, bir tomchi tatib ko'rmasdan qaysi nav ekanini aniqlaydi!",
+        tech: "UCI Machine Learning Repository'ning klassik benchmark dataseti. 178 ta namuna, 13 ta uzluksiz raqamli belgi (features) va 3 ta sinfdan (Classes) iborat.",
+        tip: "Kichik bo'lsa-da, sinflar bir-biridan yaxshi ajralgani sababli tasniflash (classification) algoritmlarini o'rganish uchun dunyodagi eng yaxshi dataset hisoblanadi."
+      },
+      alcohol: {
+        title: "Alkogol miqdori (Alcohol %)",
+        analogy: "Choydagi shakar kabi: uzumdagi shakar achiganda alkogolga aylanadi. Quyoshli issiq yillarda pishgan uzumdan spirti baland Barolo sharobi olinadi. AI uchun bu birinchi navbatda 'og'ir' va 'yengil' sharoblarni ajratuvchi filtrdir.",
+        tech: "Hajm bo'yicha foiz (vol %). Wine datasetida 11.03% dan 14.83% gacha o'zgaradi.",
+        tip: "Barolo sharoblarida odatda alkogol 13.5% dan yuqori bo'ladi, Grignolinoda esa 12% atrofida."
+      },
+      malic_acid: {
+        title: "Olma kislotasi (Malic Acid)",
+        analogy: "Xuddi nordon yashil olmani tishlab olganingizdagi sezgi! Agar sharobda olma kislotasi ko'p bo'lsa, u tilda o'tkir nordonlik qoldiradi. Barbera uzumida bu kislota tabiiy ravishda nihoyatda yuqori.",
+        tech: "Litriga gramm hisobida (g/l). Wine datasetida 0.74 dan 5.80 g/l gacha diapazonga ega.",
+        tip: "Barbera (Klass 3) navini boshqa ikkitasidan ajratishda olma kislotasi hal qiluvchi xususiyatdir."
+      },
+      color_intensity: {
+        title: "Rang intensivligi (Color Intensity)",
+        analogy: "Sharob quyilgan shisha qadah ortiga barmoqlaringizni qo'ysangiz, och rangli Grignolinoda barmoqlaringiz ko'rinadi, lekin to'q Barbera ortidan hech narsa ko'rinmaydi! AI optik sensor orqali buni darhol payqaydi.",
+        tech: "Yorug'likning 420nm va 520nm to'lqin uzunligidagi yutilish miqdori (absorbance). Diapazon: 1.28 dan 13.0 gacha.",
+        tip: "KNN va Decision Tree algoritmlari rang intensivligini eng kuchli ajratuvchi omillardan biri sifatida ishlatadi."
+      },
+      proline: {
+        title: "Prolin aminokislotasi (Proline)",
+        analogy: "Bu sharobning 'genetik barmoq izi'! Uzum novdasida uzoq vaqt pishib, barcha minerallarni o'ziga tortgandagina prolin moddasi ko'p to'planadi. Qalbaki sharoblarni aniqlashda ham prolin tekshiriladi.",
+        tech: "Litriga milligramm hisobida (mg/l). Wine datasetida 278 dan 1680 mg/l gacha.",
+        tip: "Prolin 1000 mg/l dan yuqori bo'lsa, deyarli 99% ehtimol bilan bu Barolo (Klass 1) sharobidir."
+      },
+      knn: {
+        title: "K-Nearest Neighbors (Eng yaqin qo'shnilar)",
+        analogy: "O'zbek xalq maqoli bor: 'Menga do'stingni ayt, men senga kimligingni aytaman!' Agar yangi noma'lum sharob atrofiga qarasak va uning eng yaqin 5 ta qo'shnisidan 4 tasi Barolo bo'lsa, demak bu yangi sharob ham Barolo bo'ladi!",
+        tech: "Parametrik bo'lmagan, 'dangasa' (lazy learning) nazorat ostidagi tasniflash algoritmi. Model o'qitish davrida hech qanday umumiy qoida yaratmaydi, shunchaki xotirada saqlaydi.",
+        tip: "K toq son qilib tanlanadi (1, 3, 5, 7...) toki ovozlar teng bo'lib qolmasin."
+      },
+      euclidean: {
+        title: "Evklid Masofasi (Euclidean Distance)",
+        analogy: "Ikki nuqta orasiga to'g'ri chizg'ich qo'yib o'lchash kabi. Masalan, Toshkentdan Samarqandgacha bo'lgan 'qush parvozi' to'g'ri chiziq masofasi.",
+        tech: "Formula: d(p, q) = √((x₂ - x₁)² + (y₂ - y₁)²). Ko'p o'lchamli fazoda har bir belgi bitta koordinata o'qi hisoblanadi.",
+        tip: "KNN hisob-kitoblarida ma'lumotlarni oldindan normalizatsiya (0 dan 1 gacha keltirish) qilish shart, aks holda katta sonlar (masalan, Prolin: 1200) kichik sonlarni (Alkogol: 13) yutib yuboradi."
+      },
+      decision_tree: {
+        title: "Decision Tree (Qaror Daraxti)",
+        analogy: "Xuddi '20 ta savol' o'yini yoki shifokor qabuliga o'xshaydi: 'Isitma bormi? -> Ha -> Tomoq og'riyaptimi? -> Yo'q -> Shamollash'. Har bir qadamda faqat bitta 'Ha' yoki 'Yo'q' savoli beriladi va to'g'ri xulosaga kelinadi.",
+        tech: "Shoxlanuvchi iyerarxik model. Har bir ichki tugun (node) bitta belgi bo'yicha tekshiruv o'tkazadi, shoxlar (branches) savol javobini ifodalaydi, barglar (leaves) esa yakuniy sinfni beradi.",
+        tip: "Decision Tree 'White-Box' (Ochiq quti) modeldir, ya'ni uning har bir qarorini inson ko'zi bilan osongina o'qib, tekshirib olish mumkin."
+      },
+      gini: {
+        title: "Gini Nopokligi (Gini Impurity)",
+        analogy: "Tasavvur qiling, savatda 10 ta olma va 10 ta nok bor. Savat juda 'aralash' (nopok). Agar biz faqat olmalarni bitta savatga, noklarni ikkinchi savatga ajratsak, har bir savat 'toza' (Gini = 0) bo'lib qoladi. Qaror daraxti savollarni aynan savatlar iloji boricha toza bo'lishi uchun tanlaydi!",
+        tech: "Formula: Gini = 1 - Σ(p_i)². Agar guruhdagi barcha namunalar bitta sinfga tegishli bo'lsa, Gini = 0. Agar teng aralashgan bo'lsa, maksimal bo'ladi.",
+        tip: "Algoritm har bir bo'linishda Gini ko'rsatkichini maksimal darajada kamaytiradigan chegarani (threshold) qidiradi."
+      },
+      max_depth: {
+        title: "max_depth (Maksimal chuqurlik va Overfitting)",
+        analogy: "Talaba imtihonga tayyorlanayotganda qoidalarning mohiyatini tushunmasdan, test savollarini javob varianti bilan yodlab olsa nima bo'ladi? Yangi savol tushsa, yiqiladi! Daraxt ham haddan tashqari chuqur (max_depth > 10) bo'lsa, har bir g'alati nuqtaga moslashib, yodlab oladi (Overfitting).",
+        tech: "Daraxtning ildizidan (root) eng uzoq bargigacha (leaf) bo'lgan maksimal qadamlar soni. Daraxtni cheklash (pruning) modelning umumlashtirish qobiliyatini saqlab qoladi.",
+        tip: "Wine datasetida max_depth=3 bo'lishi 96-98% aniqlik berish uchun mutlaqo yetarli."
+      },
+      lazy_vs_eager: {
+        title: "Dangasa (Lazy) va Hushyor (Eager) o'rganuvchilar",
+        analogy: "KNN - dars paytida hech narsa yozmasdan, faqat imtihon paytida butun kutubxonani varaqlaydigan talabaga o'xshaydi (o'qitish tez, javob berish sekin). Decision Tree esa semestr davomida konspekt yozib, qisqa shpargalka qilib oladigan talaba (o'qitish vaqt oladi, lekin imtihonda 1 soniyada javob beradi)!",
+        tech: "KNN lazy learner: training = O(1), prediction = O(N*d). Decision Tree eager learner: training = O(N*d*logN), prediction = O(depth).",
+        tip: "Agar real vaqt rejimida sekundiga millionlab so'rovlarga javob berish kerak bo'lsa, Decision Tree KNN dan yuzlab marta ustundir."
+      }
+    };
+
+    // ==========================================
+    // MAIN APP COMPONENT (LIGHT / WHITE THEME)
+    // ==========================================
+    function App() {
+      const [currentSlide, setCurrentSlide] = useState(0);
+      const [soundActive, setSoundActive] = useState(true);
+      const [activeModal, setActiveModal] = useState(null);
+
+      const slides = [
+        { id: 'dataset', title: "Wine Dataset", subtitle: "Sharoblar tahlili", badge: "01-Qadam" },
+        { id: 'knn', title: "K-Nearest Neighbors", subtitle: "Eng yaqin qo'shnilar", badge: "02-Qadam" },
+        { id: 'tree', title: "Decision Tree", subtitle: "Qaror daraxti", badge: "03-Qadam" },
+        { id: 'compare', title: "Solishtirish", subtitle: "KNN vs Decision Tree", badge: "04-Qadam" },
+      ];
+
+      const nextSlide = () => {
+        if (currentSlide < slides.length - 1) {
+          sound.play('step');
+          setCurrentSlide(prev => prev + 1);
+        } else {
+          launchConfetti();
+        }
+      };
+
+      const prevSlide = () => {
+        if (currentSlide > 0) {
+          sound.play('step');
+          setCurrentSlide(prev => prev - 1);
+        }
+      };
+
+      const toggleSound = () => {
+        const next = sound.toggle();
+        setSoundActive(next);
+      };
+
+      // Keyboard navigation
+      useEffect(() => {
+        const handleKeyDown = (e) => {
+          if (e.key === 'ArrowRight') nextSlide();
+          if (e.key === 'ArrowLeft') prevSlide();
+          if (e.key === 'Escape') setActiveModal(null);
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+      }, [currentSlide]);
+
+      const openExplanation = (key) => {
+        sound.play('click');
+        if (EXPLANATIONS[key]) {
+          setActiveModal(EXPLANATIONS[key]);
+        }
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-800 relative pb-16">
+          {/* Subtle light background ambient gradients */}
+          <div className="fixed top-0 left-1/4 w-96 h-96 bg-blue-100/50 rounded-full blur-[100px] pointer-events-none"></div>
+          <div className="fixed bottom-10 right-1/4 w-96 h-96 bg-purple-100/50 rounded-full blur-[100px] pointer-events-none"></div>
+
+          {/* Top Navbar */}
+          <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 lg:px-8 py-3.5 shadow-sm">
+            <div className="max-w-7xl mx-auto flex items-center justify-between">
+              {/* Logo / Brand */}
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20">
+                  <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <div>
+                  <div className="text-sm font-bold tracking-tight text-slate-900 flex items-center gap-2">
+                    <span>AI & Mashinali O'rganish</span>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-medium">
+                      O'zbek tilida
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 hidden sm:block">Wine Dataset • KNN • Qaror Daraxti</p>
+                </div>
+              </div>
+
+              {/* Progress Steps / Dots */}
+              <div className="flex items-center space-x-1 sm:space-x-2">
+                {slides.map((s, idx) => {
+                  const isActive = idx === currentSlide;
+                  const isPassed = idx < currentSlide;
+                  return (
+                    <button
+                      key={s.id}
+                      onClick={() => {
+                        sound.play('click');
+                        setCurrentSlide(idx);
+                      }}
+                      className={`group relative flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                        isActive
+                          ? 'bg-blue-50 text-blue-700 border border-blue-200 shadow-sm'
+                          : isPassed
+                          ? 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
+                          : 'text-slate-400 hover:text-slate-600'
+                      }`}
+                    >
+                      <span className={`w-2 h-2 rounded-full mr-2 transition-all ${
+                        isActive
+                          ? 'bg-blue-600 ring-4 ring-blue-100 scale-110'
+                          : isPassed
+                          ? 'bg-emerald-500'
+                          : 'bg-slate-300'
+                      }`} />
+                      <span className="hidden md:inline">{s.title}</span>
+                      <span className="md:hidden">{idx + 1}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Action Controls */}
+              <div className="flex items-center space-x-2">
+                <button
+                  onClick={toggleSound}
+                  title="Ovozni yoqish / o'chirish"
+                  className={`p-2 rounded-lg border text-xs font-mono transition-colors flex items-center gap-1.5 ${
+                    soundActive
+                      ? 'border-blue-200 bg-blue-50 text-blue-700'
+                      : 'border-slate-200 bg-slate-50 text-slate-400'
+                  }`}
+                >
+                  {soundActive ? (
+                    <>
+                      <svg className="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                      </svg>
+                      <span className="hidden sm:inline font-semibold">Ovoz ON</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg className="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                      </svg>
+                      <span className="hidden sm:inline">Ovoz OFF</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Glowing Linear Progress Bar */}
+            <div className="w-full bg-slate-200 h-1.5 mt-3 relative overflow-hidden rounded-full">
+              <div
+                className="h-full bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 transition-all duration-500 rounded-full"
+                style={{ width: `${((currentSlide + 1) / slides.length) * 100}%` }}
+              />
+            </div>
+          </header>
+
+          {/* Main Content Area */}
+          <main className="max-w-7xl mx-auto px-4 lg:px-8 pt-6 flex-1 w-full">
+            {currentSlide === 0 && <SlideWineDataset onExplain={openExplanation} />}
+            {currentSlide === 1 && <SlideKNN onExplain={openExplanation} />}
+            {currentSlide === 2 && <SlideDecisionTree onExplain={openExplanation} />}
+            {currentSlide === 3 && <SlideComparison onExplain={openExplanation} />}
+          </main>
+
+          {/* Bottom Floating Navigation Toolbar */}
+          <footer className="fixed bottom-4 inset-x-0 z-30 pointer-events-none">
+            <div className="max-w-7xl mx-auto px-4 flex items-center justify-between">
+              <div className="hidden lg:flex items-center space-x-2 bg-white/95 backdrop-blur-md border border-slate-200 shadow-md rounded-xl px-3 py-2 text-xs text-slate-500 pointer-events-auto">
+                <span className="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-bold border border-slate-200">←</span>
+                <span>Oldingi</span>
+                <span className="text-slate-300">|</span>
+                <span className="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-bold border border-slate-200">→</span>
+                <span>Keyingi</span>
+              </div>
+
+              <div className="flex items-center space-x-3 ml-auto pointer-events-auto bg-white/95 backdrop-blur-lg p-1.5 rounded-2xl border border-slate-200 shadow-xl">
+                <button
+                  onClick={prevSlide}
+                  disabled={currentSlide === 0}
+                  className={`flex items-center space-x-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all ${
+                    currentSlide === 0
+                      ? 'opacity-40 cursor-not-allowed text-slate-400 bg-slate-100'
+                      : 'text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200'
+                  }`}
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                  <span>Oldingisi</span>
+                </button>
+
+                <button
+                  onClick={nextSlide}
+                  className="flex items-center space-x-2 px-6 py-2.5 rounded-xl font-bold text-sm btn-primary"
+                >
+                  <span>{currentSlide === slides.length - 1 ? "Yakunlash & Qayta Ko'rish" : "Keyingisi"}</span>
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </footer>
+
+          {/* Modal / Sleek Tooltip with Uzbek Analogies */}
+          {activeModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fadeIn">
+              <div className="bg-white max-w-lg w-full rounded-2xl p-6 border border-slate-200 shadow-2xl relative animate-scaleUp">
+                {/* Close Button */}
+                <button
+                  onClick={() => {
+                    sound.play('click');
+                    setActiveModal(null);
+                  }}
+                  className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors"
+                >
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+
+                <div className="flex items-center space-x-3 mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 font-bold text-lg">
+                    💡
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-blue-600 font-bold">Oddiy tilda tushuntirish</span>
+                    <h3 className="text-lg font-extrabold text-slate-900">{activeModal.title}</h3>
+                  </div>
+                </div>
+
+                {/* Uzbek Real-World Analogy */}
+                <div className="bg-amber-50/80 rounded-xl p-4 border border-amber-200/80 mb-4">
+                  <div className="text-xs font-bold text-amber-800 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                    <span>🌟</span>
+                    <span>Hayotiy O'xshatish (Analogiya):</span>
+                  </div>
+                  <p className="text-sm text-amber-950 leading-relaxed italic">
+                    "{activeModal.analogy}"
+                  </p>
+                </div>
+
+                {/* Technical definition */}
+                <div className="space-y-1.5 mb-4">
+                  <div className="text-xs font-bold text-slate-600 uppercase tracking-wider">
+                    Texnik ta'rif:
+                  </div>
+                  <p className="text-xs text-slate-700 leading-relaxed font-mono bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    {activeModal.tech}
+                  </p>
+                </div>
+
+                {/* Pro Tip */}
+                <div className="flex items-start space-x-2 text-xs text-blue-900 bg-blue-50/80 border border-blue-200 p-3 rounded-xl mb-5">
+                  <span className="text-blue-700 font-bold">Maslahat:</span>
+                  <span>{activeModal.tip}</span>
+                </div>
+
+                <button
+                  onClick={() => {
+                    sound.play('click');
+                    setActiveModal(null);
+                  }}
+                  className="w-full py-2.5 btn-primary font-bold text-sm rounded-xl"
+                >
+                  Tushundim, davom etamiz!
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ==========================================
+    // SLIDE 1: WINE DATASET (LIGHT THEME)
+    // ==========================================
+    function SlideWineDataset({ onExplain }) {
+      const [activeTab, setActiveTab] = useState('visual');
+      const [selectedClass, setSelectedClass] = useState('all');
+      const [inspectedSample, setInspectedSample] = useState(WINE_DATASET[0]);
+
+      const filteredSamples = useMemo(() => {
+        if (selectedClass === 'all') return WINE_DATASET.slice(0, 12);
+        return WINE_DATASET.filter(s => s.target === Number(selectedClass)).slice(0, 12);
+      }, [selectedClass]);
+
+      return (
+        <div className="space-y-6 animate-fadeIn pb-12">
+          {/* Header */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold mb-2">
+                <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
+                <span>01-QADAM: MA'LUMOTLAR BAZASI</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Wine Dataset: Sharoblar Tahlili va Kimyoviy Belgilar
+              </h1>
+              <p className="text-sm text-slate-600 mt-1">
+                Sun'iy intellekt Italiyaning 3 xil uzum navidan olingan sharoblarni kimyoviy xususiyatlariga qarab qanday ajratadi?
+              </p>
+            </div>
+
+            {/* Code / Visual Switcher */}
+            <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-sm self-start md:self-auto">
+              <button
+                onClick={() => {
+                  sound.play('click');
+                  setActiveTab('visual');
+                }}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  activeTab === 'visual'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                📊 Vizual Tushuntirish
+              </button>
+              <button
+                onClick={() => {
+                  sound.play('click');
+                  setActiveTab('code');
+                }}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  activeTab === 'code'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                🐍 Python Kod (Scikit-Learn)
+              </button>
+            </div>
+          </div>
+
+          {activeTab === 'visual' ? (
+            <>
+              {/* Introduction Banner with "Bu nima?" */}
+              <div className="light-card rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-gradient-to-r from-blue-50/50 via-white to-white">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl">🍇</span>
+                    <h3 className="text-base font-bold text-slate-900">Wine Dataset nima va u qayerdan kelgan?</h3>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed max-w-3xl">
+                    Italiyaning bitta viloyatida 3 xil uzum navidan tayyorlangan <strong>178 ta sharob namunasi</strong>.
+                    Laboratoriyada har bir namunaning <strong>13 ta kimyoviy xususiyati</strong> (alkogol, kislotalar, rang, minerallar) aniqlangan.
+                  </p>
+                </div>
+                <button
+                  onClick={() => onExplain('wine_dataset')}
+                  className="px-4 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold hover:bg-blue-100 transition-all flex items-center gap-1.5 shrink-0 shadow-sm"
+                >
+                  <span className="text-sm">💡</span>
+                  <span>Bu nima? (Analogiya)</span>
+                </button>
+              </div>
+
+              {/* 3 Classes Showcase */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {CLASS_INFO.map(cls => (
+                  <div
+                    key={cls.id}
+                    className="light-card light-card-hover rounded-2xl p-5 relative overflow-hidden"
+                    style={{ borderTop: `4px solid ${cls.color}` }}
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <span className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${cls.badgeBg}`}>
+                        {cls.name}
+                      </span>
+                      <span className="text-2xl">{cls.id === 0 ? "🍷" : cls.id === 1 ? "🍇" : "🍾"}</span>
+                    </div>
+                    <h4 className="text-base font-bold text-slate-900 mb-1.5">{cls.uzbekName}</h4>
+                    <p className="text-xs text-slate-600 leading-relaxed mb-3">{cls.description}</p>
+                    <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                      <span>Asosiy belgi:</span>
+                      <span className="text-slate-800 font-bold">{cls.keyFeatures}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Feature Cards with Glowing "Bu nima?" Buttons */}
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <span>🔬</span>
+                    <span>Asosiy Kimyoviy Belgilar (Features)</span>
+                  </h3>
+                  <span className="text-xs text-slate-500">Tushuntirish olish uchun tugmalarni bosing</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {/* Card 1: Alcohol */}
+                  <div className="light-card rounded-2xl p-4 hover:border-blue-300 transition-all flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-blue-700 font-mono text-xs font-bold">1. Alkogol (%)</span>
+                        <span className="text-xs text-slate-500 font-mono">11.0% - 14.8%</span>
+                      </div>
+                      <p className="text-xs text-slate-600 mb-3">
+                        Sharobning kuchi va achish darajasi. Barolo sharobida eng yuqori.
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => onExplain('alcohol')}
+                      className="w-full py-1.5 px-3 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold border border-blue-200 transition-all flex items-center justify-center gap-1.5"
+                    >
+                      <span>💡 Bu nima?</span>
+                    </button>
+                  </div>
+
+                  {/* Card 2: Malic Acid */}
+                  <div className="light-card rounded-2xl p-4 hover:border-purple-300 transition-all flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-purple-700 font-mono text-xs font-bold">2. Olma Kislotasi</span>
+                        <span className="text-xs text-slate-500 font-mono">0.7 - 5.8 g/l</span>
+                      </div>
+                      <p className="text-xs text-slate-600 mb-3">
+                        Tildagi nordonlik ta'mi. Barbera sharobida eng yuqori ko'rsatkich.
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => onExplain('malic_acid')}
+                      className="w-full py-1.5 px-3 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-bold border border-purple-200 transition-all flex items-center justify-center gap-1.5"
+                    >
+                      <span>💡 Bu nima?</span>
+                    </button>
+                  </div>
+
+                  {/* Card 3: Color Intensity */}
+                  <div className="light-card rounded-2xl p-4 hover:border-rose-300 transition-all flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-rose-700 font-mono text-xs font-bold">3. Rang Intensivligi</span>
+                        <span className="text-xs text-slate-500 font-mono">1.3 - 13.0</span>
+                      </div>
+                      <p className="text-xs text-slate-600 mb-3">
+                        Sharobning to'qlik darajasi. Optik sensor orqali o'lchanadi.
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => onExplain('color_intensity')}
+                      className="w-full py-1.5 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold border border-rose-200 transition-all flex items-center justify-center gap-1.5"
+                    >
+                      <span>💡 Bu nima?</span>
+                    </button>
+                  </div>
+
+                  {/* Card 4: Proline */}
+                  <div className="light-card rounded-2xl p-4 hover:border-emerald-300 transition-all flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-emerald-700 font-mono text-xs font-bold">4. Prolin Aminokislotasi</span>
+                        <span className="text-xs text-slate-500 font-mono">278 - 1680 mg</span>
+                      </div>
+                      <p className="text-xs text-slate-600 mb-3">
+                        Uzum pishib yetilganda hosil bo'ladigan oqsil. Genetik barmoq izi.
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => onExplain('proline')}
+                      className="w-full py-1.5 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold border border-emerald-200 transition-all flex items-center justify-center gap-1.5"
+                    >
+                      <span>💡 Bu nima?</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Interactive Dataset Sample Inspector */}
+              <div className="light-card rounded-2xl p-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                      <span>📋</span>
+                      <span>Haqiqiy Namunalarni Ko'zdan Kechirish</span>
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Jadvaldagi istalgan qatorni tanlang va uning kimyoviy profilini ko'ring
+                    </p>
+                  </div>
+
+                  {/* Filter Pills */}
+                  <div className="flex items-center space-x-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+                    <button
+                      onClick={() => setSelectedClass('all')}
+                      className={`px-3 py-1 rounded-lg font-bold transition-all ${
+                        selectedClass === 'all' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Barchasi (45)
+                    </button>
+                    <button
+                      onClick={() => setSelectedClass('0')}
+                      className={`px-3 py-1 rounded-lg font-bold transition-all ${
+                        selectedClass === '0' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Klass 1
+                    </button>
+                    <button
+                      onClick={() => setSelectedClass('1')}
+                      className={`px-3 py-1 rounded-lg font-bold transition-all ${
+                        selectedClass === '1' ? 'bg-white text-purple-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Klass 2
+                    </button>
+                    <button
+                      onClick={() => setSelectedClass('2')}
+                      className={`px-3 py-1 rounded-lg font-bold transition-all ${
+                        selectedClass === '2' ? 'bg-white text-rose-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Klass 3
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  {/* Table */}
+                  <div className="lg:col-span-2 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 text-slate-600 uppercase font-mono text-[10px] border-b border-slate-200">
+                        <tr>
+                          <th className="p-3">Namuna</th>
+                          <th className="p-3">Alkogol</th>
+                          <th className="p-3">Olma Kislota</th>
+                          <th className="p-3">Rang</th>
+                          <th className="p-3">Prolin</th>
+                          <th className="p-3">Nav (Target)</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 font-mono">
+                        {filteredSamples.map(sample => {
+                          const isSelected = inspectedSample.id === sample.id;
+                          const cls = CLASS_INFO[sample.target];
+                          return (
+                            <tr
+                              key={sample.id}
+                              onClick={() => {
+                                sound.play('click');
+                                setInspectedSample(sample);
+                              }}
+                              className={`cursor-pointer transition-colors ${
+                                isSelected
+                                  ? 'bg-blue-50 border-l-4 border-blue-600'
+                                  : 'hover:bg-slate-50'
+                              }`}
+                            >
+                              <td className="p-3 font-semibold text-slate-900">{sample.name}</td>
+                              <td className="p-3 text-blue-700 font-bold">{sample.alcohol}%</td>
+                              <td className="p-3 text-purple-700 font-bold">{sample.malic} g/l</td>
+                              <td className="p-3 text-rose-700 font-bold">{sample.color}</td>
+                              <td className="p-3 text-emerald-700 font-bold">{sample.proline} mg</td>
+                              <td className="p-3">
+                                <span className={`px-2 py-0.5 rounded text-[10px] border ${cls.badgeBg} font-bold`}>
+                                  {cls.uzbekName}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Inspected Sample Passport */}
+                  <div className="light-card rounded-xl p-4 border border-blue-200 flex flex-col justify-between bg-blue-50/20">
+                    <div>
+                      <div className="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
+                        <span className="text-xs font-mono text-blue-700 uppercase tracking-wider font-bold">Tanlangan Namuna</span>
+                        <span className="text-xs font-mono text-slate-500">ID: #{inspectedSample.id}</span>
+                      </div>
+                      <h4 className="text-base font-extrabold text-slate-900 mb-1">{inspectedSample.name}</h4>
+                      <p className="text-xs text-slate-600 mb-4">
+                        Tegishli navi: <strong className="text-blue-800">{CLASS_INFO[inspectedSample.target].uzbekName}</strong>
+                      </p>
+
+                      {/* Bar metrics */}
+                      <div className="space-y-3 text-xs font-mono">
+                        <div>
+                          <div className="flex justify-between text-slate-600 mb-1">
+                            <span>Alkogol darajasi:</span>
+                            <span className="text-blue-700 font-bold">{inspectedSample.alcohol}%</span>
+                          </div>
+                          <div className="w-full bg-slate-200 rounded-full h-2">
+                            <div
+                              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                              style={{ width: `${((inspectedSample.alcohol - 10) / 5) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="flex justify-between text-slate-600 mb-1">
+                            <span>Olma kislotasi:</span>
+                            <span className="text-purple-700 font-bold">{inspectedSample.malic} g/l</span>
+                          </div>
+                          <div className="w-full bg-slate-200 rounded-full h-2">
+                            <div
+                              className="bg-purple-600 h-2 rounded-full transition-all duration-300"
+                              style={{ width: `${(inspectedSample.malic / 6) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="flex justify-between text-slate-600 mb-1">
+                            <span>Rang intensivligi:</span>
+                            <span className="text-rose-700 font-bold">{inspectedSample.color}</span>
+                          </div>
+                          <div className="w-full bg-slate-200 rounded-full h-2">
+                            <div
+                              className="bg-rose-600 h-2 rounded-full transition-all duration-300"
+                              style={{ width: `${(inspectedSample.color / 12) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="flex justify-between text-slate-600 mb-1">
+                            <span>Prolin aminokislotasi:</span>
+                            <span className="text-emerald-700 font-bold">{inspectedSample.proline} mg</span>
+                          </div>
+                          <div className="w-full bg-slate-200 rounded-full h-2">
+                            <div
+                              className="bg-emerald-600 h-2 rounded-full transition-all duration-300"
+                              style={{ width: `${(inspectedSample.proline / 1600) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-slate-200 text-[11px] text-slate-500 italic">
+                      ML modellari mana shu raqamlarni bir-biriga solishtirib xulosa chiqaradi.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            /* Python Code Tab */
+            <div className="light-card rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+                <div className="flex items-center space-x-2">
+                  <span className="w-3 h-3 rounded-full bg-rose-500"></span>
+                  <span className="w-3 h-3 rounded-full bg-amber-500"></span>
+                  <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
+                  <span className="ml-2 font-mono text-xs text-slate-600 font-bold">dataset_load.py</span>
+                </div>
+                <span className="text-xs text-slate-500">Scikit-Learn orqali Wine datasetini yuklash</span>
+              </div>
+
+              <pre className="text-xs sm:text-sm font-mono text-cyan-300 bg-slate-900 p-5 rounded-xl border border-slate-800 overflow-x-auto leading-relaxed shadow-inner">
+{`from sklearn.datasets import load_wine
+import pandas as pd
+
+# 1. Datasetni yuklash
+wine = load_wine()
+
+# 2. DataFrame ko'rinishiga keltirish
+df = pd.DataFrame(data=wine.data, columns=wine.feature_names)
+df['sharob_navi'] = wine.target
+
+# 3. Asosiy statistikalarni ko'rish
+print(f"Jami namunalar: {df.shape[0]} ta")
+print(f"Kimyoviy belgilar: {df.shape[1] - 1} ta")
+print("Sinflar ro'yxati:", wine.target_names)
+# Natija: ['class_0' (Barolo), 'class_1' (Grignolino), 'class_2' (Barbera)]
+
+# 4. Birinchi 5 ta namunani ko'rish
+print(df[['alcohol', 'malic_acid', 'color_intensity', 'proline', 'sharob_navi']].head())`}
+              </pre>
+
+              <div className="bg-blue-50 p-4 rounded-xl border border-blue-200 text-xs text-slate-700 space-y-1">
+                <p className="font-bold text-blue-900">💡 Muhim tushuncha:</p>
+                <p>
+                  Scikit-learn kutubxonasida bu dataset avvaldan tayyor qilib qo'yilgan. Siz hech qanday CSV fayl qidirib o'tirmasdan, bir qator kod bilan haqiqiy kimyoviy ma'lumotlarni yuklab olasiz.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ==========================================
+    // SLIDE 2: KNN PLAYGROUND (LIGHT THEME)
+    // ==========================================
+    function SlideKNN({ onExplain }) {
+      const [kValue, setKValue] = useState(5);
+      const [metric, setMetric] = useState('euclidean');
+      const [activeTab, setActiveTab] = useState('visual');
+      
+      const [testPoint, setTestPoint] = useState({ alcohol: 13.0, color: 4.8 });
+
+      const width = 640;
+      const height = 380;
+      const padding = 50;
+
+      const xScale = useCallback((alc) => {
+        return padding + ((alc - 11) / (15 - 11)) * (width - 2 * padding);
+      }, [width, padding]);
+
+      const xInverse = useCallback((pixelX) => {
+        return 11 + ((pixelX - padding) / (width - 2 * padding)) * 4;
+      }, [width, padding]);
+
+      const yScale = useCallback((col) => {
+        return height - padding - ((col - 1) / (12 - 1)) * (height - 2 * padding);
+      }, [height, padding]);
+
+      const yInverse = useCallback((pixelY) => {
+        return 1 + ((height - padding - pixelY) / (height - 2 * padding)) * 11;
+      }, [height, padding]);
+
+      const neighborsWithDistance = useMemo(() => {
+        return WINE_DATASET.map(pt => {
+          let dist = 0;
+          if (metric === 'euclidean') {
+            const dx = (pt.alcohol - testPoint.alcohol);
+            const dy = (pt.color - testPoint.color) * 0.5;
+            dist = Math.sqrt(dx * dx + dy * dy);
+          } else {
+            const dx = Math.abs(pt.alcohol - testPoint.alcohol);
+            const dy = Math.abs(pt.color - testPoint.color) * 0.5;
+            dist = dx + dy;
+          }
+          return { ...pt, distance: dist };
+        }).sort((a, b) => a.distance - b.distance);
+      }, [testPoint, metric]);
+
+      const nearestK = useMemo(() => {
+        return neighborsWithDistance.slice(0, kValue);
+      }, [neighborsWithDistance, kValue]);
+
+      const votes = useMemo(() => {
+        const counts = { 0: 0, 1: 0, 2: 0 };
+        nearestK.forEach(pt => {
+          counts[pt.target]++;
+        });
+        const winner = Object.keys(counts).reduce((a, b) => counts[a] >= counts[b] ? a : b);
+        const maxVotes = counts[winner];
+        const confidence = Math.round((maxVotes / kValue) * 100);
+        return { counts, winner: Number(winner), confidence };
+      }, [nearestK, kValue]);
+
+      const maxNeighborRadius = useMemo(() => {
+        if (!nearestK.length) return 0;
+        const furthest = nearestK[nearestK.length - 1];
+        const dx = xScale(furthest.alcohol) - xScale(testPoint.alcohol);
+        const dy = yScale(furthest.color) - yScale(testPoint.color);
+        return Math.sqrt(dx * dx + dy * dy);
+      }, [nearestK, testPoint, xScale, yScale]);
+
+      const handleSvgClick = (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const clientX = e.clientX - rect.left;
+        const clientY = e.clientY - rect.top;
+
+        const scaleX = width / rect.width;
+        const scaleY = height / rect.height;
+        const svgX = clientX * scaleX;
+        const svgY = clientY * scaleY;
+
+        const newAlc = Math.min(14.8, Math.max(11.2, xInverse(svgX)));
+        const newCol = Math.min(11.5, Math.max(1.5, yInverse(svgY)));
+        sound.play('click');
+        setTestPoint({ alcohol: Number(newAlc.toFixed(2)), color: Number(newCol.toFixed(2)) });
+      };
+
+      const setPreset = (targetClass) => {
+        sound.play('classify');
+        if (targetClass === 0) setTestPoint({ alcohol: 14.1, color: 6.2 });
+        else if (targetClass === 1) setTestPoint({ alcohol: 12.1, color: 2.7 });
+        else if (targetClass === 2) setTestPoint({ alcohol: 13.1, color: 8.8 });
+        else setTestPoint({ alcohol: 12.8, color: 4.5 });
+      };
+
+      return (
+        <div className="space-y-6 animate-fadeIn pb-12">
+          {/* Header */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold mb-2">
+                <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
+                <span>02-QADAM: INTERAKTIV MAYDON</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                K-Nearest Neighbors (KNN) - Eng Yaqin Qo'shnilar
+              </h1>
+              <p className="text-sm text-slate-600 mt-1">
+                Yangi noma'lum sharob namunasi eng yaqin 'K' ta qo'shnisi ovoziga qarab tasniflanadi
+              </p>
+            </div>
+
+            {/* Code / Visual Switcher */}
+            <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-sm self-start md:self-auto">
+              <button
+                onClick={() => {
+                  sound.play('click');
+                  setActiveTab('visual');
+                }}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  activeTab === 'visual'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                🎯 Vizual Playground
+              </button>
+              <button
+                onClick={() => {
+                  sound.play('click');
+                  setActiveTab('code');
+                }}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  activeTab === 'code'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                🐍 Python Kod
+              </button>
+            </div>
+          </div>
+
+          {activeTab === 'visual' ? (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* Left / Center: Interactive 2D Graph */}
+              <div className="lg:col-span-8 space-y-4">
+                <div className="light-card rounded-2xl p-5 relative">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                    <div className="flex items-center space-x-3">
+                      <span className="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <span>📍</span>
+                        <span>2D Xususiyatlar Fazosi</span>
+                      </span>
+                      <span className="text-xs text-slate-500 hidden sm:inline">
+                        (Grafik ustiga bosing yoki nuqtani ko'chiring)
+                      </span>
+                    </div>
+
+                    {/* Presets */}
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <span className="text-slate-500 text-[11px] mr-1">Namuna:</span>
+                      <button
+                        onClick={() => setPreset(0)}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-mono text-[11px] font-bold"
+                      >
+                        Barolo
+                      </button>
+                      <button
+                        onClick={() => setPreset(1)}
+                        className="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 font-mono text-[11px] font-bold"
+                      >
+                        Grignolino
+                      </button>
+                      <button
+                        onClick={() => setPreset(2)}
+                        className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 font-mono text-[11px] font-bold"
+                      >
+                        Barbera
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* SVG Plot Area (Light Theme) */}
+                  <div className="relative bg-[#F8FAFC] rounded-xl border border-slate-200 overflow-hidden cursor-crosshair shadow-inner">
+                    <svg
+                      viewBox={`0 0 ${width} ${height}`}
+                      onClick={handleSvgClick}
+                      className="w-full h-auto select-none"
+                    >
+                      {/* Grid Lines */}
+                      {[11.5, 12.0, 12.5, 13.0, 13.5, 14.0, 14.5].map(xVal => (
+                        <line
+                          key={`gx-${xVal}`}
+                          x1={xScale(xVal)}
+                          y1={padding}
+                          x2={xScale(xVal)}
+                          y2={height - padding}
+                          stroke="#E2E8F0"
+                          strokeDasharray="3 3"
+                        />
+                      ))}
+                      {[2, 4, 6, 8, 10].map(yVal => (
+                        <line
+                          key={`gy-${yVal}`}
+                          x1={padding}
+                          y1={yScale(yVal)}
+                          x2={width - padding}
+                          y2={yScale(yVal)}
+                          stroke="#E2E8F0"
+                          strokeDasharray="3 3"
+                        />
+                      ))}
+
+                      {/* Axes */}
+                      <line
+                        x1={padding}
+                        y1={height - padding}
+                        x2={width - padding}
+                        y2={height - padding}
+                        stroke="#64748B"
+                        strokeWidth="2"
+                      />
+                      <line
+                        x1={padding}
+                        y1={padding}
+                        x2={padding}
+                        y2={height - padding}
+                        stroke="#64748B"
+                        strokeWidth="2"
+                      />
+
+                      {/* Axis Labels */}
+                      <text
+                        x={width / 2}
+                        y={height - 14}
+                        fill="#475569"
+                        fontSize="11"
+                        fontWeight="bold"
+                        textAnchor="middle"
+                        fontFamily="monospace"
+                      >
+                        X-O'Q: ALKOGOL MIQDORI (%) →
+                      </text>
+                      <text
+                        x={16}
+                        y={height / 2}
+                        fill="#475569"
+                        fontSize="11"
+                        fontWeight="bold"
+                        textAnchor="middle"
+                        fontFamily="monospace"
+                        transform={`rotate(-90 16 ${height / 2})`}
+                      >
+                        Y-O'Q: RANG INTENSIVLIGI →
+                      </text>
+
+                      {/* Neighbor Circle Bubble */}
+                      <circle
+                        cx={xScale(testPoint.alcohol)}
+                        cy={yScale(testPoint.color)}
+                        r={Math.max(10, maxNeighborRadius)}
+                        fill="rgba(2, 132, 199, 0.08)"
+                        stroke="#0284C7"
+                        strokeWidth="1.5"
+                        strokeDasharray="5 3"
+                      />
+
+                      {/* Connecting Distance Lines to K Neighbors */}
+                      {nearestK.map(pt => (
+                        <line
+                          key={`line-${pt.id}`}
+                          x1={xScale(testPoint.alcohol)}
+                          y1={yScale(testPoint.color)}
+                          x2={xScale(pt.alcohol)}
+                          y2={yScale(pt.color)}
+                          stroke="#0284C7"
+                          strokeWidth="2"
+                          strokeDasharray="4 3"
+                          opacity="0.85"
+                        />
+                      ))}
+
+                      {/* Training Data Points */}
+                      {WINE_DATASET.map(pt => {
+                        const isK = nearestK.some(n => n.id === pt.id);
+                        const cls = CLASS_INFO[pt.target];
+                        const cx = xScale(pt.alcohol);
+                        const cy = yScale(pt.color);
+                        return (
+                          <g key={`pt-${pt.id}`} className="transition-all duration-200">
+                            {isK && (
+                              <circle
+                                cx={cx}
+                                cy={cy}
+                                r="12"
+                                fill={cls.color}
+                                opacity="0.25"
+                                className="animate-ping"
+                              />
+                            )}
+                            <circle
+                              cx={cx}
+                              cy={cy}
+                              r={isK ? 7.5 : 5.5}
+                              fill={cls.color}
+                              stroke="#FFFFFF"
+                              strokeWidth="2"
+                              className="cursor-pointer hover:r-8 transition-all shadow-sm"
+                            />
+                          </g>
+                        );
+                      })}
+
+                      {/* Mystery Test Point (?) */}
+                      <g
+                        transform={`translate(${xScale(testPoint.alcohol)}, ${yScale(testPoint.color)})`}
+                        className="cursor-grab active:cursor-grabbing"
+                      >
+                        <circle
+                          r="18"
+                          fill="rgba(2, 132, 199, 0.2)"
+                          className="animate-ping"
+                        />
+                        <circle
+                          r="13"
+                          fill="#0284C7"
+                          stroke="#FFFFFF"
+                          strokeWidth="2.5"
+                          filter="drop-shadow(0 4px 6px rgba(0,0,0,0.15))"
+                        />
+                        <text
+                          y="4"
+                          textAnchor="middle"
+                          fill="#FFFFFF"
+                          fontWeight="bold"
+                          fontSize="13"
+                        >
+                          ?
+                        </text>
+                      </g>
+                    </svg>
+                  </div>
+
+                  {/* Legend below graph */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+                    <div className="flex items-center space-x-4">
+                      <div className="flex items-center space-x-1.5">
+                        <span className="w-3 h-3 rounded-full bg-emerald-600"></span>
+                        <span className="text-slate-700 font-medium">Klass 1 (Barolo)</span>
+                      </div>
+                      <div className="flex items-center space-x-1.5">
+                        <span className="w-3 h-3 rounded-full bg-purple-600"></span>
+                        <span className="text-slate-700 font-medium">Klass 2 (Grignolino)</span>
+                      </div>
+                      <div className="flex items-center space-x-1.5">
+                        <span className="w-3 h-3 rounded-full bg-rose-600"></span>
+                        <span className="text-slate-700 font-medium">Klass 3 (Barbera)</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center space-x-1.5 font-mono text-[11px] text-blue-700 font-bold bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-200">
+                      <span>Nuqta: ({testPoint.alcohol}%, {testPoint.color})</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Explanation Buttons Strip */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => onExplain('knn')}
+                    className="px-3.5 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold hover:bg-blue-100 transition-all flex items-center gap-1.5 shadow-sm"
+                  >
+                    <span>💡 KNN Nima?</span>
+                  </button>
+                  <button
+                    onClick={() => onExplain('euclidean')}
+                    className="px-3.5 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-700 text-xs font-bold hover:bg-purple-100 transition-all flex items-center gap-1.5 shadow-sm"
+                  >
+                    <span>💡 Evklid Masofasi qanday hisoblanadi?</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Right: Controls & Voting Verdict */}
+              <div className="lg:col-span-4 space-y-4">
+                {/* Control Box */}
+                <div className="light-card rounded-2xl p-5 space-y-5">
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-100">
+                    <span>⚙️</span>
+                    <span>Algoritm Sozlamalari</span>
+                  </h3>
+
+                  {/* K Slider */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-700 font-bold">K qiymati (Qo'shnilar soni):</span>
+                      <span className="px-2.5 py-0.5 rounded-md bg-blue-600 text-white font-bold font-mono text-xs">
+                        K = {kValue}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min="1"
+                      max="11"
+                      step="2"
+                      value={kValue}
+                      onChange={(e) => {
+                        sound.play('click');
+                        setKValue(Number(e.target.value));
+                      }}
+                      className="w-full"
+                    />
+                    <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                      <span>K=1 (Kam)</span>
+                      <span>K=5 (Tavsiya)</span>
+                      <span>K=11 (Ko'p)</span>
+                    </div>
+                  </div>
+
+                  {/* Distance Metric */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs text-slate-700 font-bold">Masofa Metrikasi:</label>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <button
+                        onClick={() => {
+                          sound.play('click');
+                          setMetric('euclidean');
+                        }}
+                        className={`py-2 px-2.5 rounded-xl border text-center transition-all ${
+                          metric === 'euclidean'
+                            ? 'bg-blue-50 border-blue-600 text-blue-700 font-bold shadow-sm'
+                            : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        Evklid (L2)
+                      </button>
+                      <button
+                        onClick={() => {
+                          sound.play('click');
+                          setMetric('manhattan');
+                        }}
+                        className={`py-2 px-2.5 rounded-xl border text-center transition-all ${
+                          metric === 'manhattan'
+                            ? 'bg-blue-50 border-blue-600 text-blue-700 font-bold shadow-sm'
+                            : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        Manxetten (L1)
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live Classification Result Card */}
+                <div
+                  className="light-card rounded-2xl p-5 border-2 transition-all"
+                  style={{ borderColor: CLASS_INFO[votes.winner].color }}
+                >
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                    <span className="text-xs font-mono uppercase tracking-wider text-slate-500 font-bold">
+                      Ovoz berish natijasi
+                    </span>
+                    <span className="text-xs px-2.5 py-0.5 rounded-full font-mono font-bold bg-blue-50 border border-blue-200 text-blue-700">
+                      Aniqlik: {votes.confidence}%
+                    </span>
+                  </div>
+
+                  {/* Winner Display */}
+                  <div className="mb-4">
+                    <span className="text-xs text-slate-500 font-medium">AI Xulosasi (Klassifikatsiya):</span>
+                    <h4
+                      className="text-xl font-extrabold tracking-tight mt-0.5 flex items-center gap-2"
+                      style={{ color: CLASS_INFO[votes.winner].color }}
+                    >
+                      <span>{votes.winner === 0 ? "🍷" : votes.winner === 1 ? "🍇" : "🍾"}</span>
+                      <span>{CLASS_INFO[votes.winner].uzbekName}</span>
+                    </h4>
+                    <p className="text-xs text-slate-600 mt-1">
+                      {kValue} ta eng yaqin qo'shnining <strong>{votes.counts[votes.winner]} tasi</strong> ushbu navga tegishli.
+                    </p>
+                  </div>
+
+                  {/* Vote Breakdown Bars */}
+                  <div className="space-y-2 text-xs font-mono">
+                    {/* Class 0 */}
+                    <div>
+                      <div className="flex justify-between text-slate-700 mb-0.5">
+                        <span>Klass 1 (Barolo):</span>
+                        <span className="font-bold text-emerald-700">{votes.counts[0]} ta</span>
+                      </div>
+                      <div className="w-full bg-slate-100 rounded-full h-2">
+                        <div
+                          className="bg-emerald-600 h-2 rounded-full transition-all duration-300"
+                          style={{ width: `${(votes.counts[0] / kValue) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Class 1 */}
+                    <div>
+                      <div className="flex justify-between text-slate-700 mb-0.5">
+                        <span>Klass 2 (Grignolino):</span>
+                        <span className="font-bold text-purple-700">{votes.counts[1]} ta</span>
+                      </div>
+                      <div className="w-full bg-slate-100 rounded-full h-2">
+                        <div
+                          className="bg-purple-600 h-2 rounded-full transition-all duration-300"
+                          style={{ width: `${(votes.counts[1] / kValue) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Class 2 */}
+                    <div>
+                      <div className="flex justify-between text-slate-700 mb-0.5">
+                        <span>Klass 3 (Barbera):</span>
+                        <span className="font-bold text-rose-700">{votes.counts[2]} ta</span>
+                      </div>
+                      <div className="w-full bg-slate-100 rounded-full h-2">
+                        <div
+                          className="bg-rose-600 h-2 rounded-full transition-all duration-300"
+                          style={{ width: `${(votes.counts[2] / kValue) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Nearest K Table */}
+                <div className="light-card rounded-2xl p-4">
+                  <h4 className="text-xs font-bold text-slate-900 mb-2 flex items-center justify-between">
+                    <span>Eng yaqin {kValue} ta qo'shni:</span>
+                    <span className="font-mono text-slate-500 text-[10px]">Masofa (d)</span>
+                  </h4>
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                    {nearestK.map((n, idx) => {
+                      const cls = CLASS_INFO[n.target];
+                      return (
+                        <div
+                          key={n.id}
+                          className="flex items-center justify-between p-1.5 rounded-lg bg-slate-50 text-xs font-mono border border-slate-100"
+                        >
+                          <div className="flex items-center space-x-2">
+                            <span className="text-slate-500 text-[10px]">#{idx + 1}</span>
+                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cls.color }} />
+                            <span className="text-slate-800 font-medium">{n.name}</span>
+                          </div>
+                          <span className="text-blue-700 font-bold">{n.distance.toFixed(2)}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Python Code Tab */
+            <div className="light-card rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+                <div className="flex items-center space-x-2">
+                  <span className="w-3 h-3 rounded-full bg-rose-500"></span>
+                  <span className="w-3 h-3 rounded-full bg-amber-500"></span>
+                  <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
+                  <span className="ml-2 font-mono text-xs text-slate-600 font-bold">knn_classifier.py</span>
+                </div>
+                <span className="text-xs text-slate-500">KNN yordamida sharob navini aniqlash</span>
+              </div>
+
+              <pre className="text-xs sm:text-sm font-mono text-cyan-300 bg-slate-900 p-5 rounded-xl border border-slate-800 overflow-x-auto leading-relaxed shadow-inner">
+{`from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score
+
+# 1. Datasetni yuklash
+wine = load_wine()
+X = wine.data[:, [0, 9]]  # Faqat Alkogol va Rang intensivligi (2D)
+y = wine.target
+
+# 2. Train va Test guruhlariga ajratish (80% / 20%)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# 3. Normalizatsiya (StandardScaler) - masofa to'g'ri hisoblanishi uchun
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# 4. KNN modelini K=5 bilan yaratish va o'qitish
+knn = KNeighborsClassifier(n_neighbors=5, metric='euclidean')
+knn.fit(X_train_scaled, y_train)
+
+# 5. Sinov namunasini bashorat qilish
+yangi_sharob = [[13.0, 4.8]] # [Alkogol=13.0%, Rang=4.8]
+yangi_scaled = scaler.transform(yangi_sharob)
+bashorat = knn.predict(yangi_scaled)
+
+print(f"Bashorat qilingan sharob navi: {wine.target_names[bashorat[0]]}")
+print(f"Model aniqligi (Test Accuracy): {accuracy_score(y_test, knn.predict(X_test_scaled)):.2f}")`}
+              </pre>
+
+              <div className="bg-blue-50 p-4 rounded-xl border border-blue-200 text-xs text-slate-700 space-y-1">
+                <p className="font-bold text-blue-900">💡 KNN qanday ishlaydi?</p>
+                <p>
+                  KNN modelida murakkab formulalar yo'q. U shunchaki yangi nuqta kelganda barcha nuqtalargacha bo'lgan masofani hisoblaydi va eng ko'p ovoz olgan sinfni tanlaydi.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ==========================================
+    // SLIDE 3: DECISION TREE (LIGHT THEME)
+    // ==========================================
+    function SlideDecisionTree({ onExplain }) {
+      const [maxDepth, setMaxDepth] = useState(2);
+      const [activeTab, setActiveTab] = useState('visual');
+
+      const [testWine, setTestWine] = useState({
+        flavanoids: 2.1,
+        proline: 950,
+        alcohol: 13.5
+      });
+
+      const [evaluationPath, setEvaluationPath] = useState(null);
+      const [isEvaluating, setIsEvaluating] = useState(false);
+
+      const runTreeEvaluation = () => {
+        sound.play('laser');
+        setIsEvaluating(true);
+
+        setTimeout(() => {
+          const step1 = testWine.flavanoids <= 1.58 ? 'left' : 'right';
+          let finalClass = 0;
+          let steps = [];
+
+          steps.push({
+            nodeId: 'root',
+            question: "Flavanoidlar <= 1.58 mi?",
+            actual: `Sizda: ${testWine.flavanoids}`,
+            result: step1 === 'left' ? "HA (Chapga)" : "YO'Q (O'ngga)",
+            direction: step1
+          });
+
+          if (step1 === 'left') {
+            finalClass = 2;
+          } else {
+            if (maxDepth >= 2) {
+              const step2 = testWine.proline <= 755 ? 'left' : 'right';
+              steps.push({
+                nodeId: 'node_proline',
+                question: "Prolin <= 755 mg mi?",
+                actual: `Sizda: ${testWine.proline} mg`,
+                result: step2 === 'left' ? "HA (Chapga)" : "YO'Q (O'ngga)",
+                direction: step2
+              });
+
+              if (step2 === 'left') {
+                if (maxDepth >= 3) {
+                  const step3 = testWine.alcohol <= 12.8 ? 'left' : 'right';
+                  steps.push({
+                    nodeId: 'node_alcohol',
+                    question: "Alkogol <= 12.8% mi?",
+                    actual: `Sizda: ${testWine.alcohol}%`,
+                    result: step3 === 'left' ? "HA (Grignolino)" : "YO'Q (Aralash)",
+                    direction: step3
+                  });
+                  finalClass = 1;
+                } else {
+                  finalClass = 1;
+                }
+              } else {
+                finalClass = 0;
+              }
+            } else {
+              finalClass = 0;
+            }
+          }
+
+          sound.play('node');
+          setEvaluationPath({ finalClass, steps });
+          setIsEvaluating(false);
+        }, 400);
+      };
+
+      return (
+        <div className="space-y-6 animate-fadeIn pb-12">
+          {/* Header */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold mb-2">
+                <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
+                <span>03-QADAM: SHOHLANGAN MANTIQIY DARAХT</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Decision Tree (Qaror Daraxti) Algoritmi
+              </h1>
+              <p className="text-sm text-slate-600 mt-1">
+                Ketma-ket 'Ha' yoki 'Yo'q' savollari berish orqali sharob navini shaffof va tushunarli tarzda aniqlash
+              </p>
+            </div>
+
+            {/* Code / Visual Switcher */}
+            <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-sm self-start md:self-auto">
+              <button
+                onClick={() => {
+                  sound.play('click');
+                  setActiveTab('visual');
+                }}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  activeTab === 'visual'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                🌳 Vizual Daraxt
+              </button>
+              <button
+                onClick={() => {
+                  sound.play('click');
+                  setActiveTab('code');
+                }}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  activeTab === 'code'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                🐍 Python Kod
+              </button>
+            </div>
+          </div>
+
+          {activeTab === 'visual' ? (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* Left / Center: Interactive Tree Visualizer */}
+              <div className="lg:col-span-8 space-y-4">
+                <div className="light-card rounded-2xl p-5">
+                  {/* Slider Header */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                        <span>🌲</span>
+                        <span>Mantiqiy Qoidalar Shoxlanishi</span>
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        Chuqurlik oshgani sari daraxt nozikroq qoidalar tuzadi
+                      </p>
+                    </div>
+
+                    <div className="flex items-center space-x-3 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                      <span className="text-xs text-slate-700 font-bold font-mono">max_depth:</span>
+                      <input
+                        type="range"
+                        min="1"
+                        max="3"
+                        step="1"
+                        value={maxDepth}
+                        onChange={(e) => {
+                          sound.play('click');
+                          setMaxDepth(Number(e.target.value));
+                        }}
+                        className="w-24"
+                      />
+                      <span className="px-2.5 py-0.5 rounded bg-purple-600 text-white font-bold font-mono text-xs">
+                        {maxDepth}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Flowchart Diagram (Dynamic responsive CSS tree - Light Theme) */}
+                  <div className="bg-[#F8FAFC] rounded-xl p-5 border border-slate-200 overflow-x-auto min-h-[360px] flex flex-col items-center justify-center shadow-inner">
+                    {/* Root Node (Depth 0) */}
+                    <div className="flex flex-col items-center">
+                      <div className="bg-white p-3.5 rounded-xl border-2 border-blue-500 shadow-md text-center max-w-xs transition-all hover:scale-105">
+                        <span className="text-[10px] font-mono text-blue-700 font-bold uppercase tracking-wider block mb-0.5">
+                          Ildiz Tugun (Root)
+                        </span>
+                        <div className="text-xs font-extrabold text-slate-900 mb-1">
+                          Flavanoidlar &le; 1.58 mi?
+                        </div>
+                        <div className="flex justify-center gap-2 text-[10px] font-mono text-slate-500">
+                          <span>Namunalar: 178</span>
+                          <span>•</span>
+                          <span className="text-amber-700 font-bold">Gini = 0.65</span>
+                        </div>
+                      </div>
+
+                      {/* Branches down */}
+                      <div className="w-full max-w-md flex justify-between items-center text-[11px] font-mono font-bold mt-2 px-10">
+                        <span className="text-emerald-700 flex items-center gap-1">
+                          <span>↙</span> Ha (&le; 1.58)
+                        </span>
+                        <span className="text-purple-700 flex items-center gap-1">
+                          Yo'q (&gt; 1.58) <span>↘</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Depth 1 Layer */}
+                    <div className="w-full max-w-xl flex justify-between items-start mt-4 px-2 sm:px-6">
+                      {/* Left Leaf (Barbera) */}
+                      <div className="bg-white p-3 rounded-xl border-2 border-rose-500 text-center w-44 shadow-md">
+                        <span className="text-[10px] font-mono text-rose-700 font-bold uppercase tracking-wider block mb-0.5">
+                          Yakuniy Barg (Leaf)
+                        </span>
+                        <div className="text-xs font-extrabold text-slate-900">
+                          🍾 Klass 3 (Barbera)
+                        </div>
+                        <div className="text-[10px] font-mono text-slate-500 mt-1 font-semibold">
+                          Tozalik: 98% (Gini = 0.08)
+                        </div>
+                      </div>
+
+                      {/* Right Subtree Node or Leaf */}
+                      {maxDepth >= 2 ? (
+                        <div className="flex flex-col items-center">
+                          <div className="bg-white p-3 rounded-xl border-2 border-purple-500 text-center w-52 shadow-md">
+                            <span className="text-[10px] font-mono text-purple-700 font-bold uppercase tracking-wider block mb-0.5">
+                              Ichki Tugun (Depth 1)
+                            </span>
+                            <div className="text-xs font-extrabold text-slate-900">
+                              Prolin &le; 755 mg mi?
+                            </div>
+                            <div className="text-[10px] font-mono text-slate-500 mt-0.5">
+                              Gini = 0.44 | Namunalar: 130
+                            </div>
+                          </div>
+
+                          {/* Branches to Depth 2 */}
+                          <div className="w-full flex justify-between items-center text-[10px] font-mono font-bold mt-2 px-4">
+                            <span className="text-emerald-700">↙ Ha</span>
+                            <span className="text-purple-700">Yo'q ↘</span>
+                          </div>
+
+                          {/* Depth 2 Leaves / Nodes */}
+                          <div className="flex justify-between items-start gap-3 mt-2 w-full">
+                            {/* Class 2 (Grignolino) */}
+                            <div className="bg-white p-2.5 rounded-lg border border-purple-300 text-center flex-1 shadow-sm">
+                              <span className="text-[9px] font-mono text-purple-700 font-bold block">Barg</span>
+                              <div className="text-[11px] font-extrabold text-slate-900">
+                                🍇 Klass 2
+                              </div>
+                              <span className="text-[9px] text-slate-500 font-mono">(Grignolino)</span>
+                            </div>
+
+                            {/* Class 1 (Barolo) */}
+                            <div className="bg-white p-2.5 rounded-lg border border-emerald-300 text-center flex-1 shadow-sm">
+                              <span className="text-[9px] font-mono text-emerald-700 font-bold block">Barg</span>
+                              <div className="text-[11px] font-extrabold text-slate-900">
+                                🍷 Klass 1
+                              </div>
+                              <span className="text-[9px] text-slate-500 font-mono">(Barolo)</span>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="bg-white p-3 rounded-xl border border-slate-300 text-center w-44 shadow-sm">
+                          <span className="text-[10px] font-mono text-slate-500 block">Daraxt to'xtadi</span>
+                          <div className="text-xs font-bold text-slate-700">
+                            🍷 Klass 1 / 2 Aralash
+                          </div>
+                          <span className="text-[10px] text-slate-400">max_depth ni oshiring</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Flowchart Explanation Strip */}
+                  <div className="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100">
+                    <button
+                      onClick={() => onExplain('decision_tree')}
+                      className="px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold hover:bg-blue-100 transition-all flex items-center gap-1.5 shadow-sm"
+                    >
+                      <span>💡 Qaror daraxti qanday o'ylaydi?</span>
+                    </button>
+                    <button
+                      onClick={() => onExplain('gini')}
+                      className="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100 transition-all flex items-center gap-1.5 shadow-sm"
+                    >
+                      <span>💡 Gini Nopokligi nima?</span>
+                    </button>
+                    <button
+                      onClick={() => onExplain('max_depth')}
+                      className="px-3 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-700 text-xs font-bold hover:bg-purple-100 transition-all flex items-center gap-1.5 shadow-sm"
+                    >
+                      <span>💡 max_depth va Yodlab olish (Overfitting)</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Interactive Wine Test Simulator */}
+              <div className="lg:col-span-4 space-y-4">
+                <div className="light-card rounded-2xl p-5 space-y-4">
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 pb-2 border-b border-slate-100">
+                    <span>🧪</span>
+                    <span>Sharobni Daraxtdan O'tkazish</span>
+                  </h3>
+
+                  <p className="text-xs text-slate-600">
+                    Sharob ko'rsatkichlarini o'zgartiring va daraxt qanday qaror qabul qilishini ko'ring
+                  </p>
+
+                  {/* Feature Sliders */}
+                  <div className="space-y-3 font-mono text-xs">
+                    <div>
+                      <div className="flex justify-between text-slate-700 mb-1">
+                        <span>Flavanoidlar:</span>
+                        <span className="text-blue-700 font-bold">{testWine.flavanoids}</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0.4"
+                        max="4.0"
+                        step="0.1"
+                        value={testWine.flavanoids}
+                        onChange={(e) => {
+                          setTestWine({ ...testWine, flavanoids: Number(e.target.value) });
+                        }}
+                        className="w-full"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-slate-700 mb-1">
+                        <span>Prolin:</span>
+                        <span className="text-emerald-700 font-bold">{testWine.proline} mg</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="300"
+                        max="1500"
+                        step="50"
+                        value={testWine.proline}
+                        onChange={(e) => {
+                          setTestWine({ ...testWine, proline: Number(e.target.value) });
+                        }}
+                        className="w-full"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-slate-700 mb-1">
+                        <span>Alkogol:</span>
+                        <span className="text-purple-700 font-bold">{testWine.alcohol}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="11.0"
+                        max="14.8"
+                        step="0.1"
+                        value={testWine.alcohol}
+                        onChange={(e) => {
+                          setTestWine({ ...testWine, alcohol: Number(e.target.value) });
+                        }}
+                        className="w-full"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={runTreeEvaluation}
+                    disabled={isEvaluating}
+                    className="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-xs tracking-wide transition-all shadow-md flex items-center justify-center gap-2"
+                  >
+                    <span>⚡</span>
+                    <span>{isEvaluating ? "Daraxt tahlil qilmoqda..." : "Daraxtdan O'tkazish (Tekshirish)"}</span>
+                  </button>
+                </div>
+
+                {/* Evaluation Logic Step-by-Step Box */}
+                {evaluationPath && (
+                  <div
+                    className="light-card rounded-2xl p-5 border-2 animate-fadeIn"
+                    style={{ borderColor: CLASS_INFO[evaluationPath.finalClass].color }}
+                  >
+                    <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
+                      <span className="text-xs font-mono uppercase tracking-wider text-slate-500 font-bold">
+                        Qaror Traektoriyasi
+                      </span>
+                      <span
+                        className="text-xs font-bold font-mono px-2.5 py-0.5 rounded border"
+                        style={{
+                          backgroundColor: `${CLASS_INFO[evaluationPath.finalClass].color}15`,
+                          borderColor: CLASS_INFO[evaluationPath.finalClass].color,
+                          color: CLASS_INFO[evaluationPath.finalClass].color
+                        }}
+                      >
+                        {CLASS_INFO[evaluationPath.finalClass].uzbekName}
+                      </span>
+                    </div>
+
+                    <div className="space-y-2 text-xs">
+                      {evaluationPath.steps.map((st, idx) => (
+                        <div key={idx} className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 space-y-1">
+                          <div className="flex justify-between font-mono text-[11px]">
+                            <span className="text-slate-500 font-bold">{idx + 1}-Savol:</span>
+                            <span className="text-blue-700 font-bold">{st.result}</span>
+                          </div>
+                          <p className="text-slate-800 font-semibold">{st.question}</p>
+                          <p className="text-slate-500 text-[10px] font-mono">{st.actual}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-700">
+                      🎯 <strong>Mantiq:</strong> Decision Tree inson shifokoriga o'xshab aniq qoidalar zanjiri bilan xulosa beradi!
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            /* Python Code Tab */
+            <div className="light-card rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+                <div className="flex items-center space-x-2">
+                  <span className="w-3 h-3 rounded-full bg-rose-500"></span>
+                  <span className="w-3 h-3 rounded-full bg-amber-500"></span>
+                  <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
+                  <span className="ml-2 font-mono text-xs text-slate-600 font-bold">decision_tree_wine.py</span>
+                </div>
+                <span className="text-xs text-slate-500">Qaror daraxtini qurish va qoidalarni chiqarish</span>
+              </div>
+
+              <pre className="text-xs sm:text-sm font-mono text-cyan-300 bg-slate-900 p-5 rounded-xl border border-slate-800 overflow-x-auto leading-relaxed shadow-inner">
+{`from sklearn.datasets import load_wine
+from sklearn.tree import DecisionTreeClassifier, export_text
+from sklearn.model_selection import train_test_split
+
+# 1. Wine ma'lumotlarini tayyorlash
+wine = load_wine()
+X_train, X_test, y_train, y_test = train_test_split(wine.data, wine.target, test_size=0.2, random_state=42)
+
+# 2. Qaror daraxti modelini yaratish (max_depth=3)
+daraxt = DecisionTreeClassifier(max_depth=3, criterion='gini', random_state=42)
+daraxt.fit(X_train, y_train)
+
+# 3. Daraxt tuzgan barcha 'Ha/Yo'q' qoidalarini matn ko'rinishida chiqarish
+qoidalar = export_text(daraxt, feature_names=wine.feature_names)
+print("=== DARAХT TUZGAN QOIDALAR ===")
+print(qoidalar)
+
+# 4. Yangi sharobni tekshirish
+yangi_namuna = [X_test[0]]
+bashorat = daraxt.predict(yangi_namuna)
+print(f"Xulosa: {wine.target_names[bashorat[0]]}")`}
+              </pre>
+
+              <div className="bg-blue-50 p-4 rounded-xl border border-blue-200 text-xs text-slate-700 space-y-1">
+                <p className="font-bold text-blue-900">💡 Nega Decision Tree qulay?</p>
+                <p>
+                  <code>export_text</code> orqali siz model qanday fikrlaganini bevosita 'if ... else' kodiga aylantirib olishingiz mumkin. Bu biznes va tibbiyotda eng qadrlanadigan xususiyatdir.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ==========================================
+    // SLIDE 4: COMPARISON (KNN vs DECISION TREE) (LIGHT THEME)
+    // ==========================================
+    function SlideComparison({ onExplain }) {
+      const [isSimulating, setIsSimulating] = useState(false);
+      const [simulationDone, setSimulationDone] = useState(false);
+      const [simStep, setSimStep] = useState(0);
+
+      const runDuelSimulation = () => {
+        sound.play('laser');
+        setIsSimulating(true);
+        setSimulationDone(false);
+        setSimStep(0);
+
+        const timer1 = setTimeout(() => {
+          setSimStep(1);
+          sound.play('click');
+        }, 600);
+
+        const timer2 = setTimeout(() => {
+          setSimStep(2);
+          sound.play('node');
+        }, 1200);
+
+        const timer3 = setTimeout(() => {
+          setSimStep(3);
+          sound.play('success');
+          setIsSimulating(false);
+          setSimulationDone(true);
+          launchConfetti();
+        }, 1800);
+      };
+
+      return (
+        <div className="space-y-6 animate-fadeIn pb-12">
+          {/* Header */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold mb-2">
+                <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
+                <span>04-QADAM: ALGORITMLAR DUELI</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Solishtirish: KNN va Decision Tree Falsafasi
+              </h1>
+              <p className="text-sm text-slate-600 mt-1">
+                Bir xil Wine dataseti ustida ikkita mutlaqo boshqacha fikrlaydigan AI algoritmi
+              </p>
+            </div>
+
+            <button
+              onClick={runDuelSimulation}
+              disabled={isSimulating}
+              className="px-5 py-2.5 rounded-xl btn-primary font-bold text-xs tracking-wide shadow-md transition-all flex items-center gap-2 self-start md:self-auto"
+            >
+              <span>⚔️</span>
+              <span>{isSimulating ? "Duel o'tkazilmoqda..." : "Jonli Duel Simulyatsiyasi"}</span>
+            </button>
+          </div>
+
+          {/* Split-Screen Arena */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Left Screen: KNN */}
+            <div className="light-card rounded-2xl p-5 border-2 border-blue-200 relative overflow-hidden flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                  <div className="flex items-center space-x-2">
+                    <span className="text-2xl">🎯</span>
+                    <h3 className="text-base font-bold text-blue-700">K-Nearest Neighbors (KNN)</h3>
+                  </div>
+                  <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-700">
+                    Masofa & Xotira
+                  </span>
+                </div>
+
+                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4 space-y-1">
+                  <div className="text-xs text-slate-700 font-bold">Fikrlash uslubi:</div>
+                  <p className="text-xs text-slate-600 leading-relaxed italic">
+                    "Men hech qanday umumiy qoida yodlamayman. Barcha 178 ta sharobni xotiramda saqlab turaman. Yangi sharob kelganda, unga eng yaqin 5 ta sharobni qidirib topaman."
+                  </p>
+                </div>
+
+                {/* Animated Visual Box */}
+                <div className="bg-white p-4 rounded-xl border border-slate-200 text-xs space-y-2.5 shadow-sm">
+                  <div className="flex justify-between text-slate-600 font-mono">
+                    <span>O'qitish vaqti (Training):</span>
+                    <span className="text-emerald-700 font-bold">0.00 ms (Deyarli nol)</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600 font-mono">
+                    <span>Bashorat vaqti (Prediction):</span>
+                    <span className="text-amber-700 font-bold">14.8 ms (Sekinroq)</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600 font-mono">
+                    <span>Hisoblash hajmi:</span>
+                    <span className="text-blue-700 font-bold">178 ta masofani o'lchash</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600 font-mono">
+                    <span>Xotira sarfi:</span>
+                    <span className="text-rose-700 font-bold">Yuqori (Dataset to'liq saqlanadi)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-500 font-medium">Xarakteri:</span>
+                <span className="font-bold text-blue-800">"Dangasa o'rganuvchi" (Lazy Learner)</span>
+              </div>
+            </div>
+
+            {/* Right Screen: Decision Tree */}
+            <div className="light-card rounded-2xl p-5 border-2 border-purple-200 relative overflow-hidden flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                  <div className="flex items-center space-x-2">
+                    <span className="text-2xl">🌳</span>
+                    <h3 className="text-base font-bold text-purple-700">Decision Tree (Qaror Daraxti)</h3>
+                  </div>
+                  <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-purple-50 border border-purple-200 text-purple-700">
+                    Qoidalar & Mantiq
+                  </span>
+                </div>
+
+                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4 space-y-1">
+                  <div className="text-xs text-slate-700 font-bold">Fikrlash uslubi:</div>
+                  <p className="text-xs text-slate-600 leading-relaxed italic">
+                    "Men ma'lumotlarni oldindan o'rganib, ixcham 'Agar... Unda...' qoidalarini tuzib olaman. Yangi sharob kelganda faqat 2-3 ta savol beraman va darhol javob qaytaraman."
+                  </p>
+                </div>
+
+                {/* Animated Visual Box */}
+                <div className="bg-white p-4 rounded-xl border border-slate-200 text-xs space-y-2.5 shadow-sm">
+                  <div className="flex justify-between text-slate-600 font-mono">
+                    <span>O'qitish vaqti (Training):</span>
+                    <span className="text-amber-700 font-bold">12.4 ms (Daraxt quradi)</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600 font-mono">
+                    <span>Bashorat vaqti (Prediction):</span>
+                    <span className="text-emerald-700 font-bold">0.15 ms (Juda tez!)</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600 font-mono">
+                    <span>Hisoblash hajmi:</span>
+                    <span className="text-purple-700 font-bold">Faqat 2-3 ta if/else tekshiruvi</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600 font-mono">
+                    <span>Xotira sarfi:</span>
+                    <span className="text-emerald-700 font-bold">Minimal (Faqat qoidalar saqlanadi)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-500 font-medium">Xarakteri:</span>
+                <span className="font-bold text-purple-800">"Hushyor o'rganuvchi" (Eager Learner)</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Duel Progress Simulation Status */}
+          {isSimulating && (
+            <div className="bg-blue-50 border-2 border-blue-400 rounded-2xl p-4 text-center animate-pulse">
+              <span className="text-xs font-mono text-blue-700 font-bold block mb-1">
+                DUEL BOSQICHI #{simStep + 1}
+              </span>
+              <p className="text-sm font-bold text-slate-900">
+                {simStep === 0 && "1. Test sharoblari yuborildi... KNN barcha 178 ta nuqtaga masofalarni o'lchamoqda..."}
+                {simStep === 1 && "2. Decision Tree qoidalar zanjiri orqali 0.2 millisekundda xulosaga keldi!"}
+                {simStep === 2 && "3. Ikkala algoritm natijalari tekshirilmoqda va aniqlik taqqoslanmoqda..."}
+              </p>
+            </div>
+          )}
+
+          {/* Comprehensive Comparison Matrix Table */}
+          <div className="light-card rounded-2xl p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <span>📊</span>
+                <span>Batafsil Solishtirish Matritsasi</span>
+              </h3>
+              <button
+                onClick={() => onExplain('lazy_vs_eager')}
+                className="px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold hover:bg-blue-100 transition-all flex items-center gap-1.5 shadow-sm"
+              >
+                <span>💡 Dangasa vs Hushyor o'rganuvchi</span>
+              </button>
+            </div>
+
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-left text-xs font-mono">
+                <thead className="bg-slate-50 text-slate-700 uppercase text-[10px] border-b border-slate-200 font-bold">
+                  <tr>
+                    <th className="p-3.5">Mezon (Kriteriya)</th>
+                    <th className="p-3.5 text-blue-700">K-Nearest Neighbors (KNN)</th>
+                    <th className="p-3.5 text-purple-700">Decision Tree (Qaror Daraxti)</th>
+                    <th className="p-3.5 text-amber-700">G'olib / Xulosa</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-3.5 font-sans font-bold text-slate-900">O'qitish tezligi (Train)</td>
+                    <td className="p-3.5 text-emerald-700 font-bold">Bir lahzada (0 soniya)</td>
+                    <td className="p-3.5 text-slate-600">O'rtacha (qoidalar qidiradi)</td>
+                    <td className="p-3.5 text-emerald-700 font-bold">KNN yutadi</td>
+                  </tr>
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-3.5 font-sans font-bold text-slate-900">Bashorat tezligi (Predict)</td>
+                    <td className="p-3.5 text-rose-700 font-bold">Sekin (hamma bilan o'lchaydi)</td>
+                    <td className="p-3.5 text-emerald-700 font-bold">Nihoyatda tez (1 millisekund)</td>
+                    <td className="p-3.5 text-purple-700 font-bold">Decision Tree yutadi</td>
+                  </tr>
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-3.5 font-sans font-bold text-slate-900">Inson tushunishi (Interpretability)</td>
+                    <td className="p-3.5 text-slate-500">Qiyin (fazodagi masofalar)</td>
+                    <td className="p-3.5 text-emerald-700 font-bold">Juda oson ("Agar... Unda...")</td>
+                    <td className="p-3.5 text-purple-700 font-bold">Decision Tree (White-box)</td>
+                  </tr>
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-3.5 font-sans font-bold text-slate-900">Yangi ma'lumot qo'shish</td>
+                    <td className="p-3.5 text-emerald-700 font-bold">Juda oson (bazaga yozib qo'yiladi)</td>
+                    <td className="p-3.5 text-slate-500">Daraxtni qayta o'qitish kerak</td>
+                    <td className="p-3.5 text-blue-700 font-bold">KNN ustun</td>
+                  </tr>
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-3.5 font-sans font-bold text-slate-900">Katta datasetlarda ishlash</td>
+                    <td className="p-3.5 text-rose-700 font-bold">Qotib qoladi (millionlab masofa)</td>
+                    <td className="p-3.5 text-emerald-700 font-bold">A'lo darajada yengil</td>
+                    <td className="p-3.5 text-purple-700 font-bold">Decision Tree ustun</td>
+                  </tr>
+                  <tr className="hover:bg-slate-50">
+                    <td className="p-3.5 font-sans font-bold text-slate-900">Eng katta zaiflik</td>
+                    <td className="p-3.5 text-rose-800">Shovqinli ma'lumotlar & sekinlik</td>
+                    <td className="p-3.5 text-rose-800">Yodlab olish (Overfitting) xavfi</td>
+                    <td className="p-3.5 text-slate-500">Ikkisi ham ehtiyotkorlik talab qiladi</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Simple Conclusion Box in Uzbek (Light Theme) */}
+          <div className="light-card rounded-2xl p-6 border-2 border-emerald-300 bg-gradient-to-r from-emerald-50/60 via-teal-50/30 to-white">
+            <div className="flex items-start space-x-4">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-2xl shrink-0">
+                💡
+              </div>
+              <div className="space-y-2">
+                <h4 className="text-base font-extrabold text-slate-900">
+                  Yakuniy Xulosa va Amaliy Maslahat:
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-700 pt-1">
+                  <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                    <strong className="text-blue-700 block mb-1 text-sm">🎯 Qachon KNN ishlatish kerak?</strong>
+                    Agar ma'lumotlar to'plami kichik bo'lsa (bir necha ming qator) va qaror qanday qabul qilinganini tushuntirish shart bo'lmasa (masalan: foydalanuvchiga o'xshash musiqa yoki filmlarni tavsiya qilishda).
+                  </div>
+                  <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                    <strong className="text-purple-700 block mb-1 text-sm">🌳 Qachon Decision Tree ishlatish kerak?</strong>
+                    Agar har bir qaror nima sababdan qabul qilinganini inson ko'zi bilan tekshirish shart bo'lsa (masalan: bankda kredit ajratish, tibbiyotda kasallik tashxisi yoki biznes strategiyasi).
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Mount React App
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

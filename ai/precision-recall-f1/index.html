@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ML Metrikalari: Precision, Recall & F1 Score | Interaktiv Qo'llanma</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel Standalone for JSX compilation in browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans / Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            primary: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+            precision: {
+              light: '#eff6ff',
+              border: '#93c5fd',
+              main: '#2563eb',
+              text: '#1e40af',
+            },
+            recall: {
+              light: '#ecfdf5',
+              border: '#6ee7b7',
+              main: '#059669',
+              text: '#065f46',
+            },
+            f1: {
+              light: '#f5f3ff',
+              border: '#c4b5fd',
+              main: '#7c3aed',
+              text: '#5b21b6',
+            },
+            accuracy: {
+              light: '#fffbeb',
+              border: '#fde68a',
+              main: '#d97706',
+              text: '#92400e',
+            }
+          },
+          boxShadow: {
+            'glow-blue': '0 0 25px -5px rgba(37, 99, 235, 0.25)',
+            'glow-emerald': '0 0 25px -5px rgba(5, 150, 105, 0.25)',
+            'glow-purple': '0 0 25px -5px rgba(124, 58, 237, 0.25)',
+            'soft': '0 10px 30px -5px rgba(0, 0, 0, 0.04), 0 4px 10px -2px rgba(0, 0, 0, 0.02)',
+          },
+          keyframes: {
+            pulseSubtle: {
+              '0%, 100%': { transform: 'scale(1)' },
+              '50%': { transform: 'scale(1.03)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            }
+          },
+          animation: {
+            'pulse-subtle': 'pulseSubtle 3s ease-in-out infinite',
+            'float': 'float 4s ease-in-out infinite',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    /* Smooth transitions for interactive numbers */
+    .metric-value {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom range slider styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      height: 8px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #2563eb;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+      transition: all 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f8fafc;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-800 antialiased min-h-screen selection:bg-blue-100 selection:text-blue-900">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // SVG Icons Components
+    const Icons = {
+      Check: () => (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+        </svg>
+      ),
+      Info: () => (
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      ),
+      Help: () => (
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      ),
+      Stethoscope: () => (
+        <svg className="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+        </svg>
+      ),
+      Mail: () => (
+        <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+      ),
+      Scale: () => (
+        <svg className="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+        </svg>
+      ),
+      Sparkles: () => (
+        <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+        </svg>
+      ),
+      Target: () => (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4a6 6 0 110 12 6 6 0 010-12zm0 3a3 3 0 100 6 3 3 0 000-6z" />
+        </svg>
+      ),
+      Refresh: () => (
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      ),
+      ChevronRight: () => (
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+        </svg>
+      )
+    };
+
+    // Dictionary of detailed Uzbek explanations & analogies
+    const EXPLANATIONS = {
+      tp: {
+        title: "True Positive (TP) — Haqiqiy Ijobiy",
+        badge: "To'g'ri Topildi (Positive)",
+        color: "emerald",
+        summary: "Ob'ekt haqiqatdan ham 'bor/ijobiy' edi va model uni to'g'ri topdi.",
+        analogy: "🩺 Tibbiy misol: Bemor saraton bilan kasallangan edi. Model ham tahlil qilib: 'Sizda kasallik bor' deb to'g'ri tashxis qo'ydi. Natija: Bemor o'z vaqtida davolanishni boshlaydi!",
+        takeaway: "Model maqsadli ob'ektni muvaffaqiyatli aniqladi. Bu eng yaxshi holatlardan biri."
+      },
+      tn: {
+        title: "True Negative (TN) — Haqiqiy Salbiy",
+        badge: "To'g'ri Inkor Qilindi (Negative)",
+        color: "slate",
+        summary: "Ob'ekt yo'q edi (salbiy) va model ham 'yo'q' deb to'g'ri javob berdi.",
+        analogy: "🩺 Tibbiy misol: Odam mutlaqo sog'lom edi. Model testdan so'ng: 'Siz sog'lomsiz, xavotir olmang' dedi. Odam xotirjam uyiga qaytdi.",
+        takeaway: "Sog'lom odamni ovora qilmasdan, to'g'ri tinchlantirish."
+      },
+      fp: {
+        title: "False Positive (FP) — Soxta Ijobiy (1-tur xatoligi)",
+        badge: "Yolg'on Xavf / Ortiqcha Sarosima",
+        color: "amber",
+        summary: "Ob'ekt aslida yo'q (salbiy) edi, lekin model adashib 'Bor!' deb qichqirdi.",
+        analogy: "🚨 Xavfsizlik signali misoli: Hech qanday o'g'ri yo'q, shunchaki xonada mushuk o'tib ketdi. Lekin signalizatsiya vahima bilan qattiq jiringlab yubordi. Yoki sog'lom odamga adashib 'Siz saratonsiz' deyildi (odam bekorga tushkunlikka tushdi va qayta tekshiruvga pul sarfladi).",
+        takeaway: "FP ko'p bo'lsa: Ishonch yo'qoladi, sarosima va ortiqcha xarajat paydo bo'ladi."
+      },
+      fn: {
+        title: "False Negative (FN) — Soxta Salbiy (2-tur xatoligi)",
+        badge: "Fojiali O'tkazib Yuborish!",
+        color: "rose",
+        summary: "Ob'ekt aslida BOR edi, lekin model uni payqamay 'Hech narsa yo'q, hammasi joyida' dedi.",
+        analogy: "☠️ Tibbiyotdagi fojia: Bemor saratonning boshlang'ich bosqichida edi. Lekin model adashib: 'Siz mutlaqo sog'lomsiz' deb uyiga javob berdi. Bemor davolanmadi va kasallik rivojlanib ketdi!",
+        takeaway: "Tibbiyot, yong'in va aeroport xavfsizligida FN eng xavfli xato hisoblanadi!"
+      },
+      precision: {
+        title: "Precision (Aniqlik / To'g'ri nishon olish)",
+        badge: "Modelning so'ziga ishonch darajasi",
+        formula: "TP / (TP + FP)",
+        color: "blue",
+        summary: "Model 'BU NISHON!' deb baqirganlarning necha foizi haqiqatdan ham nishon bo'lib chiqdi?",
+        analogy: "⚖️ Sudya misoli: Sudya 10 kishini 'Jinoyatchi!' deb qamoqqa hukm qildi. Agar ulardan 9 tasi rostdan ham jinoyatchi, 1 tasi begunoh bo'lsa, Precision = 90%. Precision yuqori bo'lsa, begunoh odamlar nohaq jazolanmaydi.",
+        keyQuestion: "Savol: 'Model pozitiv deb topgan natijalarga qanchalik ishonsa bo'ladi?'"
+      },
+      recall: {
+        title: "Recall (Qamrov / Sezgirlik / To'liq topish)",
+        badge: "Birortasini ham o'tkazib yubormaslik",
+        formula: "TP / (TP + FN)",
+        color: "emerald",
+        summary: "Dunyodagi barcha haqiqiy ijobiy holatlarning qancha qismini model ushlay oldi?",
+        analogy: "🎣 Baliqchi to'ri misoli: Ko'lda 100 ta baliq bor. Siz to'r tashladingiz va 95 ta baliqni tutib oldingiz. Recall = 95%! Siz deyarli barcha baliqlarni qamrab oldingiz. Tibbiyotda kasallarni bittasini ham qoldirmay topish muhim.",
+        keyQuestion: "Savol: 'Haqiqatdan kasal bo'lganlarning nechtasini ushlab qola oldik?'"
+      },
+      f1: {
+        title: "F1 Score (Garmonik Muvozanat)",
+        badge: "Precision va Recall o'rtasidagi oltin muvozanat",
+        formula: "2 * (Precision * Recall) / (Precision + Recall)",
+        color: "purple",
+        summary: "Precision va Recall o'rtasidagi muvozanatni ifodalovchi yagona adolatli ko'rsatkich.",
+        analogy: "⚖️ Nega oddiy o'rtacha (arifmetik) emas? Tasavvur qiling: bokschi faqat zarba berishni biladi (100%), lekin himoyasi 0%. Agar oddiy o'rtacha olsak: (100 + 0)/2 = 50% (Go'yoki yarim kuchli). Lekin ringda birinchi zarbadayoq qulaydi! Garmonik F1 Score esa ikkalasi ham yuqori bo'lishini talab qiladi (natija: 0%).",
+        keyQuestion: "Agar bitta metrika 0 bo'lsa, F1 ham qat'iy ravishda 0 ga teng bo'ladi!"
+      },
+      tradeoff: {
+        title: "Precision va Recall o'rtasidagi Trade-off (Zidlashuv)",
+        badge: "Birini oshirsangiz, ikkinchisi pasayadi!",
+        color: "amber",
+        summary: "Modelning qaror chiqarish chegarasini (Threshold) o'zgartirganda bu ikki metrika bir-biriga qarama-qarshi harakat qiladi.",
+        analogy: "👮 Aeroport metall qidiruvchisi misoli: Agar sezgirlikni (Recall) 100% ga ko'tarsangiz, hattoki cho'ntakdagi tanga yoki kamar temiriga ham baqiraveradi (Recall 100%, lekin Precision juda past, soxta signallar ko'p). Agar sezgirlikni pasaytirib, faqat katta qurolga chalinadigan qilsangiz, Precision baland bo'ladi, lekin pichoq o'tib ketishi mumkin (Recall tushadi).",
+        keyQuestion: "Vazifaga qarab tanlanadi: Tibbiyotda Recall ustuvor, Spam filtrda esa Precision ustuvor!"
+      }
+    };
+
+    // Main App Component
+    function App() {
+      // Confusion matrix counts
+      const [tp, setTp] = useState(85);
+      const [fp, setFp] = useState(15);
+      const [fn, setFn] = useState(10);
+      const [tn, setTn] = useState(890);
+
+      // Active modal state
+      const [activeModal, setActiveModal] = useState(null);
+      
+      // Active highlighted formula
+      const [highlightedFormula, setHighlightedFormula] = useState(null);
+
+      // Preset scenarios
+      const applyPreset = (type) => {
+        if (type === 'medical') {
+          // Medical cancer diagnosis: FN is dangerous, model tries to catch all, high recall
+          setTp(95);
+          setFp(40);
+          setFn(5);
+          setTn(860);
+        } else if (type === 'spam') {
+          // Spam filter: FP is dangerous (important work email marked as spam), high precision
+          setTp(80);
+          setFp(2);
+          setFn(25);
+          setTn(893);
+        } else if (type === 'balanced') {
+          // Balanced good model
+          setTp(90);
+          setFp(10);
+          setFn(10);
+          setTn(890);
+        } else if (type === 'accuracy-trap') {
+          // The notorious accuracy paradox! Predicts everyone is healthy
+          setTp(0);
+          setFp(0);
+          setFn(20);
+          setTn(980);
+        }
+      };
+
+      // Math calculations
+      const total = useMemo(() => tp + fp + fn + tn, [tp, fp, fn, tn]);
+      
+      const precision = useMemo(() => {
+        const denom = tp + fp;
+        return denom === 0 ? 0 : (tp / denom);
+      }, [tp, fp]);
+
+      const recall = useMemo(() => {
+        const denom = tp + fn;
+        return denom === 0 ? 0 : (tp / denom);
+      }, [tp, fn]);
+
+      const f1 = useMemo(() => {
+        const sum = precision + recall;
+        return sum === 0 ? 0 : (2 * (precision * recall)) / sum;
+      }, [precision, recall]);
+
+      const accuracy = useMemo(() => {
+        return total === 0 ? 0 : (tp + tn) / total;
+      }, [tp, tn, total]);
+
+      // Percentage helpers
+      const toPercent = (val) => (val * 100).toFixed(1);
+
+      return (
+        <div className="min-h-screen bg-white text-slate-800 pb-24">
+          
+          {/* Top Sticky Announcement / Header */}
+          <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                  <Icons.Target />
+                </div>
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <span className="font-extrabold text-xl tracking-tight text-slate-900">ML Metrikalari</span>
+                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 font-semibold border border-blue-100">Interaktiv Darslik</span>
+                  </div>
+                  <p className="text-xs text-slate-500 hidden sm:block">Precision, Recall va F1 Score'ni hayotiy tushunish</p>
+                </div>
+              </div>
+
+              {/* Quick links */}
+              <nav className="flex items-center space-x-2 text-sm font-medium">
+                <a href="#nima-uchun" className="px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-slate-50 transition-colors">
+                  1. Muammo
+                </a>
+                <a href="#matritsa" className="px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-slate-50 transition-colors">
+                  2. Matritsa
+                </a>
+                <a href="#formulalar" className="px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-slate-50 transition-colors">
+                  3. Formulalar
+                </a>
+                <button 
+                  onClick={() => setActiveModal(EXPLANATIONS.tradeoff)}
+                  className="hidden md:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold transition"
+                >
+                  <Icons.Scale />
+                  <span>Trade-off</span>
+                </button>
+              </nav>
+            </div>
+          </header>
+
+          {/* Hero Section */}
+          <section className="pt-12 pb-14 px-4 sm:px-6 max-w-5xl mx-auto text-center">
+            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold mb-6">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+              <span>100% Oddiy O'zbek tilida tushuntirilgan</span>
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.15] mb-6">
+              Machine Learning modellarini <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600">
+                qanday to'g'ri baholash kerak?
+              </span>
+            </h1>
+
+            <p className="text-lg sm:text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed font-normal">
+              Nega <strong className="font-semibold text-slate-900">Accuracy (Aniqlik)</strong> ko'pincha yolg'on gapiradi? 
+              Qachon <strong className="text-blue-600 font-semibold">Precision</strong>, qachon esa <strong className="text-emerald-600 font-semibold">Recall</strong> eng muhim mezon bo'ladi? Keling, interaktiv ravishda hisoblab ko'ramiz.
+            </p>
+          </section>
+
+          {/* MODULE 1: NIMA UCHUN KERAK? (ACCURACY PARADOKSI VA HAYOTIY ANALOGIYA) */}
+          <section id="nima-uchun" className="max-w-5xl mx-auto px-4 sm:px-6 mb-20 scroll-mt-24">
+            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-soft p-6 sm:p-10 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-80 h-80 bg-blue-50/50 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+
+              <div className="flex items-center justify-between flex-wrap gap-4 mb-8">
+                <div>
+                  <span className="text-xs font-bold tracking-wider uppercase text-blue-600 bg-blue-50 px-3 py-1 rounded-md">1-Modul: Muammoning tub mohiyati</span>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Nima uchun oddiy "Accuracy" yetarli emas?</h2>
+                </div>
+                <button
+                  onClick={() => applyPreset('accuracy-trap')}
+                  className="inline-flex items-center space-x-2 text-xs font-semibold px-4 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition shadow-sm"
+                >
+                  <Icons.Sparkles />
+                  <span>"Accuracy Yolg'oni" stsenariysini yuklash</span>
+                </button>
+              </div>
+
+              {/* The Visual Analogy Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch mb-8">
+                {/* Real-world Story Box */}
+                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
+                  <div>
+                    <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center font-bold text-lg mb-4">
+                      🏥
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-900 mb-2">1000 nafar bemor va xavfli kasallik</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                      Tasavvur qiling, 1000 nafar odam shifoxonaga keldi. Ulardan faqat <span className="font-bold text-red-600">10 tasida</span> xavfli o'sma bor, qolgan <span className="font-bold text-emerald-600">990 tasi</span> butunlay sog'lom.
+                    </p>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      Agar "dangasa" sun'iy intellekt modeli barcha 1000 kishiga qarab hech qanday tahlilsiz: <strong className="text-slate-900">"Siz mutlaqo sog'lomsiz!"</strong> deb javob bersa nima bo'ladi?
+                    </p>
+                  </div>
+                  
+                  <div className="mt-6 p-4 rounded-xl bg-white border border-slate-200">
+                    <div className="flex justify-between items-center mb-1">
+                      <span className="text-xs text-slate-500 font-medium">Modelning Accuracy ko'rsatkichi:</span>
+                      <span className="text-lg font-extrabold text-amber-600">99.0%</span>
+                    </div>
+                    <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                      <div className="bg-amber-500 h-full rounded-full" style={{ width: '99%' }}></div>
+                    </div>
+                    <p className="text-xs text-red-600 font-semibold mt-2">
+                      ⚠️ Fojia: 10 nafar og'ir bemorning birortasi ham topilmadi! Ular uyiga ketib vafot etishi mumkin.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Why Precision & Recall Save the Day */}
+                <div className="p-6 rounded-2xl bg-gradient-to-br from-blue-50/60 to-emerald-50/40 border border-blue-100 flex flex-col justify-between">
+                  <div>
+                    <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-lg mb-4">
+                      🎯
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-900 mb-2">Yechim: Chuqur metrikalar</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                      Shuning uchun balanslashmagan (imbalanced) ma'lumotlarda bizga 3 ta haqiqatgo'y ko'rsatkich kerak bo'ladi:
+                    </p>
+                    
+                    <ul className="space-y-3 text-sm">
+                      <li className="flex items-start space-x-2">
+                        <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex-shrink-0 flex items-center justify-center font-bold text-xs mt-0.5">1</span>
+                        <span><strong className="text-blue-700">Precision:</strong> "Model 'kasal' deb e'lon qilganlarning rostdan nechtasi kasal?" (Ortiqcha sarosimani o'lchaydi).</span>
+                      </li>
+                      <li className="flex items-start space-x-2">
+                        <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex-shrink-0 flex items-center justify-center font-bold text-xs mt-0.5">2</span>
+                        <span><strong className="text-emerald-700">Recall:</strong> "Barcha haqiqiy kasallarning nechtasini ushlay oldik?" (O'tkazib yubormaslikni o'lchaydi).</span>
+                      </li>
+                      <li className="flex items-start space-x-2">
+                        <span className="w-5 h-5 rounded-full bg-purple-100 text-purple-600 flex-shrink-0 flex items-center justify-center font-bold text-xs mt-0.5">3</span>
+                        <span><strong className="text-purple-700">F1 Score:</strong> Precision va Recall orasidagi eng adolatli garmonik o'rtacha.</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-blue-100/80 flex items-center justify-between text-xs text-slate-500">
+                    <span>💡 Yuqoridagi dangasa modelda:</span>
+                    <span className="font-bold text-red-600 bg-red-50 px-2 py-1 rounded">Recall = 0.0% (Darhol fosh bo'ldi!)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* MODULE 2: INTERAKTIV CHALKASHLIK MATRITSASI (CONFUSION MATRIX) */}
+          <section id="matritsa" className="max-w-5xl mx-auto px-4 sm:px-6 mb-20 scroll-mt-24">
+            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-soft p-6 sm:p-10">
+              
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                <div>
+                  <span className="text-xs font-bold tracking-wider uppercase text-emerald-600 bg-emerald-50 px-3 py-1 rounded-md">2-Modul: Asosiy poydevor</span>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Chalkashlik Matritsasi (Confusion Matrix)</h2>
+                  <p className="text-sm text-slate-500 mt-1">
+                    Sonlarni o'zgartiring yoki tayyor hayotiy vaziyatlarni sinab ko'ring.
+                  </p>
+                </div>
+
+                {/* Quick Presets */}
+                <div className="flex items-center flex-wrap gap-2">
+                  <button 
+                    onClick={() => applyPreset('medical')}
+                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition"
+                  >
+                    <Icons.Stethoscope />
+                    <span>Tibbiyot (Recall muhim)</span>
+                  </button>
+                  <button 
+                    onClick={() => applyPreset('spam')}
+                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 transition"
+                  >
+                    <Icons.Mail />
+                    <span>Spam Filter (Precision muhim)</span>
+                  </button>
+                  <button 
+                    onClick={() => applyPreset('balanced')}
+                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 transition"
+                  >
+                    <Icons.Scale />
+                    <span>Balansli Model</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* 2x2 Confusion Matrix Layout */}
+              <div className="max-w-3xl mx-auto mb-10">
+                
+                {/* Header Labels */}
+                <div className="grid grid-cols-12 gap-3 mb-2 text-center text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <div className="col-span-3"></div>
+                  <div className="col-span-9 grid grid-cols-2 gap-3 bg-slate-50 py-2 rounded-xl border border-slate-100">
+                    <span className="text-blue-600">Model: "Ijobiy / Kasal" (+1)</span>
+                    <span className="text-slate-600">Model: "Salbiy / Sog'lom" (-1)</span>
+                  </div>
+                </div>
+
+                {/* Actual Positive Row */}
+                <div className="grid grid-cols-12 gap-3 mb-3 items-stretch">
+                  <div className="col-span-3 flex flex-col justify-center items-center bg-slate-50 rounded-2xl p-3 border border-slate-100 text-center">
+                    <span className="text-xs font-extrabold uppercase text-slate-800 leading-tight">Aslida: <br/><span className="text-red-600">Kasal (+1)</span></span>
+                    <span className="text-[11px] text-slate-400 mt-1">Jami: {tp + fn} ta</span>
+                  </div>
+
+                  <div className="col-span-9 grid grid-cols-2 gap-3">
+                    {/* TP Card */}
+                    <div className={`p-4 sm:p-5 rounded-2xl border-2 transition-all relative ${
+                      highlightedFormula === 'precision' || highlightedFormula === 'recall' 
+                        ? 'border-emerald-500 bg-emerald-50/50 shadow-lg scale-[1.02]' 
+                        : 'border-emerald-200 bg-white hover:border-emerald-400 shadow-sm'
+                    }`}>
+                      <div className="flex justify-between items-start mb-2">
+                        <div className="flex items-center space-x-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                          <span className="font-extrabold text-sm sm:text-base text-slate-900">TP (True Positive)</span>
+                        </div>
+                        <button 
+                          onClick={() => setActiveModal(EXPLANATIONS.tp)}
+                          className="w-6 h-6 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-700 flex items-center justify-center text-xs font-bold transition shadow-sm"
+                          title="Batafsil tushuntirish"
+                        >
+                          ?
+                        </button>
+                      </div>
+                      <p className="text-xs text-slate-500 mb-3">Kasal edi, model to'g'ri topdi</p>
+                      
+                      <div className="flex items-center justify-between gap-2">
+                        <input 
+                          type="range" 
+                          min="0" 
+                          max="200" 
+                          value={tp} 
+                          onChange={(e) => setTp(Number(e.target.value))} 
+                          className="w-full accent-emerald-600"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          value={tp}
+                          onChange={(e) => setTp(Math.max(0, Number(e.target.value)))}
+                          className="w-16 px-2 py-1 text-center font-mono font-bold text-emerald-700 bg-emerald-50/60 rounded-lg border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+                    </div>
+
+                    {/* FN Card */}
+                    <div className={`p-4 sm:p-5 rounded-2xl border-2 transition-all relative ${
+                      highlightedFormula === 'recall' 
+                        ? 'border-rose-500 bg-rose-50/50 shadow-lg scale-[1.02]' 
+                        : 'border-rose-200 bg-white hover:border-rose-400 shadow-sm'
+                    }`}>
+                      <div className="flex justify-between items-start mb-2">
+                        <div className="flex items-center space-x-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                          <span className="font-extrabold text-sm sm:text-base text-slate-900">FN (False Negative)</span>
+                        </div>
+                        <button 
+                          onClick={() => setActiveModal(EXPLANATIONS.fn)}
+                          className="w-6 h-6 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 flex items-center justify-center text-xs font-bold transition shadow-sm"
+                          title="Batafsil tushuntirish"
+                        >
+                          ?
+                        </button>
+                      </div>
+                      <p className="text-xs text-slate-500 mb-3">Kasal edi, lekin sezmay o'tkazib yubordi!</p>
+                      
+                      <div className="flex items-center justify-between gap-2">
+                        <input 
+                          type="range" 
+                          min="0" 
+                          max="100" 
+                          value={fn} 
+                          onChange={(e) => setFn(Number(e.target.value))} 
+                          className="w-full accent-rose-600"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          value={fn}
+                          onChange={(e) => setFn(Math.max(0, Number(e.target.value)))}
+                          className="w-16 px-2 py-1 text-center font-mono font-bold text-rose-700 bg-rose-50/60 rounded-lg border border-rose-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Actual Negative Row */}
+                <div className="grid grid-cols-12 gap-3 items-stretch">
+                  <div className="col-span-3 flex flex-col justify-center items-center bg-slate-50 rounded-2xl p-3 border border-slate-100 text-center">
+                    <span className="text-xs font-extrabold uppercase text-slate-800 leading-tight">Aslida: <br/><span className="text-emerald-600">Sog'lom (-1)</span></span>
+                    <span className="text-[11px] text-slate-400 mt-1">Jami: {fp + tn} ta</span>
+                  </div>
+
+                  <div className="col-span-9 grid grid-cols-2 gap-3">
+                    {/* FP Card */}
+                    <div className={`p-4 sm:p-5 rounded-2xl border-2 transition-all relative ${
+                      highlightedFormula === 'precision' 
+                        ? 'border-amber-500 bg-amber-50/50 shadow-lg scale-[1.02]' 
+                        : 'border-amber-200 bg-white hover:border-amber-400 shadow-sm'
+                    }`}>
+                      <div className="flex justify-between items-start mb-2">
+                        <div className="flex items-center space-x-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                          <span className="font-extrabold text-sm sm:text-base text-slate-900">FP (False Positive)</span>
+                        </div>
+                        <button 
+                          onClick={() => setActiveModal(EXPLANATIONS.fp)}
+                          className="w-6 h-6 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-700 flex items-center justify-center text-xs font-bold transition shadow-sm"
+                          title="Batafsil tushuntirish"
+                        >
+                          ?
+                        </button>
+                      </div>
+                      <p className="text-xs text-slate-500 mb-3">Sog'lom edi, behuda 'Kasal' dedi</p>
+                      
+                      <div className="flex items-center justify-between gap-2">
+                        <input 
+                          type="range" 
+                          min="0" 
+                          max="150" 
+                          value={fp} 
+                          onChange={(e) => setFp(Number(e.target.value))} 
+                          className="w-full accent-amber-600"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          value={fp}
+                          onChange={(e) => setFp(Math.max(0, Number(e.target.value)))}
+                          className="w-16 px-2 py-1 text-center font-mono font-bold text-amber-700 bg-amber-50/60 rounded-lg border border-amber-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                        />
+                      </div>
+                    </div>
+
+                    {/* TN Card */}
+                    <div className="p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 shadow-sm transition-all relative">
+                      <div className="flex justify-between items-start mb-2">
+                        <div className="flex items-center space-x-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                          <span className="font-extrabold text-sm sm:text-base text-slate-900">TN (True Negative)</span>
+                        </div>
+                        <button 
+                          onClick={() => setActiveModal(EXPLANATIONS.tn)}
+                          className="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold transition shadow-sm"
+                          title="Batafsil tushuntirish"
+                        >
+                          ?
+                        </button>
+                      </div>
+                      <p className="text-xs text-slate-500 mb-3">Sog'lom edi, to'g'ri 'Sog'lom' deb topdi</p>
+                      
+                      <div className="flex items-center justify-between gap-2">
+                        <input 
+                          type="range" 
+                          min="0" 
+                          max="1000" 
+                          value={tn} 
+                          onChange={(e) => setTn(Number(e.target.value))} 
+                          className="w-full accent-slate-600"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          value={tn}
+                          onChange={(e) => setTn(Math.max(0, Number(e.target.value)))}
+                          className="w-16 px-2 py-1 text-center font-mono font-bold text-slate-700 bg-slate-50 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 text-center">
+                  <span className="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                    Jami tekshirilgan ma'lumotlar soni: <strong className="text-slate-800">{total} ta</strong>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* MODULE 3: FORMULALAR VA DINAMIK HISOBLAGICH */}
+          <section id="formulalar" className="max-w-5xl mx-auto px-4 sm:px-6 mb-20 scroll-mt-24">
+            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-soft p-6 sm:p-10">
+              
+              <div className="mb-8">
+                <span className="text-xs font-bold tracking-wider uppercase text-purple-600 bg-purple-50 px-3 py-1 rounded-md">3-Modul: Formulalar va Hisoblash</span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Precision, Recall va F1 Score qanday hisoblanadi?</h2>
+                <p className="text-sm text-slate-500 mt-1">
+                  Har bir kartaga bosing — matritsadagi qaysi kataklar ishtirok etayotganini ko'ring!
+                </p>
+              </div>
+
+              {/* 3 Main Result Metric Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                
+                {/* 1. Precision Card */}
+                <div 
+                  onMouseEnter={() => setHighlightedFormula('precision')}
+                  onMouseLeave={() => setHighlightedFormula(null)}
+                  className={`p-6 rounded-3xl border-2 transition-all cursor-pointer relative ${
+                    highlightedFormula === 'precision' 
+                      ? 'border-blue-600 bg-blue-50/40 shadow-glow-blue -translate-y-1' 
+                      : 'border-blue-100 bg-white hover:border-blue-300 shadow-sm'
+                  }`}
+                >
+                  <div className="flex justify-between items-start mb-4">
+                    <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-700 font-bold text-xs">
+                      Aniqlik Darajasi
+                    </span>
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); setActiveModal(EXPLANATIONS.precision); }}
+                      className="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm hover:bg-blue-200 transition"
+                      title="Batafsil tushuntirish"
+                    >
+                      ?
+                    </button>
+                  </div>
+
+                  <h3 className="text-xl font-extrabold text-slate-900 mb-1">Precision</h3>
+                  <p className="text-xs text-slate-500 mb-4">Modelning so'ziga ishonchlilik darajasi</p>
+
+                  {/* Math Formula Display */}
+                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 text-center font-mono text-xs sm:text-sm mb-4">
+                    <div className="flex flex-col items-center justify-center">
+                      <span className="font-bold text-emerald-700">TP</span>
+                      <div className="w-24 h-0.5 bg-slate-300 my-1"></div>
+                      <span className="text-slate-600"><strong className="text-emerald-700">TP</strong> + <strong className="text-amber-600">FP</strong></span>
+                    </div>
+                  </div>
+
+                  {/* Step by step arithmetic */}
+                  <div className="text-xs text-slate-600 font-mono text-center mb-4 bg-blue-50/50 py-2 rounded-xl">
+                    <span>{tp} / ({tp} + {fp}) = </span>
+                    <span className="font-bold text-blue-700">{tp} / {tp + fp}</span>
+                  </div>
+
+                  {/* Big Percentage Output */}
+                  <div className="text-center pt-2 border-t border-slate-100">
+                    <div className="text-4xl font-extrabold text-blue-600 metric-value">
+                      {toPercent(precision)}%
+                    </div>
+                    <span className="text-[11px] text-slate-400">Koeffitsiyent: {precision.toFixed(3)}</span>
+                  </div>
+                </div>
+
+                {/* 2. Recall Card */}
+                <div 
+                  onMouseEnter={() => setHighlightedFormula('recall')}
+                  onMouseLeave={() => setHighlightedFormula(null)}
+                  className={`p-6 rounded-3xl border-2 transition-all cursor-pointer relative ${
+                    highlightedFormula === 'recall' 
+                      ? 'border-emerald-600 bg-emerald-50/40 shadow-glow-emerald -translate-y-1' 
+                      : 'border-emerald-100 bg-white hover:border-emerald-300 shadow-sm'
+                  }`}
+                >
+                  <div className="flex justify-between items-start mb-4">
+                    <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">
+                      Qamrov / Sezgirlik
+                    </span>
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); setActiveModal(EXPLANATIONS.recall); }}
+                      className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-sm hover:bg-emerald-200 transition"
+                      title="Batafsil tushuntirish"
+                    >
+                      ?
+                    </button>
+                  </div>
+
+                  <h3 className="text-xl font-extrabold text-slate-900 mb-1">Recall</h3>
+                  <p className="text-xs text-slate-500 mb-4">Haqiqiy ob'ektlarni o'tkazib yubormaslik</p>
+
+                  {/* Math Formula Display */}
+                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 text-center font-mono text-xs sm:text-sm mb-4">
+                    <div className="flex flex-col items-center justify-center">
+                      <span className="font-bold text-emerald-700">TP</span>
+                      <div className="w-24 h-0.5 bg-slate-300 my-1"></div>
+                      <span className="text-slate-600"><strong className="text-emerald-700">TP</strong> + <strong className="text-rose-600">FN</strong></span>
+                    </div>
+                  </div>
+
+                  {/* Step by step arithmetic */}
+                  <div className="text-xs text-slate-600 font-mono text-center mb-4 bg-emerald-50/50 py-2 rounded-xl">
+                    <span>{tp} / ({tp} + {fn}) = </span>
+                    <span className="font-bold text-emerald-700">{tp} / {tp + fn}</span>
+                  </div>
+
+                  {/* Big Percentage Output */}
+                  <div className="text-center pt-2 border-t border-slate-100">
+                    <div className="text-4xl font-extrabold text-emerald-600 metric-value">
+                      {toPercent(recall)}%
+                    </div>
+                    <span className="text-[11px] text-slate-400">Koeffitsiyent: {recall.toFixed(3)}</span>
+                  </div>
+                </div>
+
+                {/* 3. F1 Score Card */}
+                <div 
+                  className="p-6 rounded-3xl border-2 border-purple-100 bg-white hover:border-purple-300 shadow-sm hover:shadow-glow-purple transition-all relative"
+                >
+                  <div className="flex justify-between items-start mb-4">
+                    <span className="px-3 py-1 rounded-full bg-purple-100 text-purple-700 font-bold text-xs">
+                      Garmonik Muvozanat
+                    </span>
+                    <button 
+                      onClick={() => setActiveModal(EXPLANATIONS.f1)}
+                      className="w-7 h-7 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold text-sm hover:bg-purple-200 transition"
+                      title="Batafsil tushuntirish"
+                    >
+                      ?
+                    </button>
+                  </div>
+
+                  <h3 className="text-xl font-extrabold text-slate-900 mb-1">F1 Score</h3>
+                  <p className="text-xs text-slate-500 mb-4">Precision va Recall'ning oltin o'rtachasi</p>
+
+                  {/* Math Formula Display */}
+                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 text-center font-mono text-xs sm:text-sm mb-4">
+                    <div className="flex flex-col items-center justify-center">
+                      <span>2 * ( <strong className="text-blue-600">P</strong> * <strong className="text-emerald-600">R</strong> )</span>
+                      <div className="w-28 h-0.5 bg-slate-300 my-1"></div>
+                      <span><strong className="text-blue-600">P</strong> + <strong className="text-emerald-600">R</strong></span>
+                    </div>
+                  </div>
+
+                  {/* Step by step arithmetic */}
+                  <div className="text-xs text-slate-600 font-mono text-center mb-4 bg-purple-50/50 py-2 rounded-xl">
+                    <span>2 * ({precision.toFixed(2)} * {recall.toFixed(2)}) / ({precision.toFixed(2)} + {recall.toFixed(2)})</span>
+                  </div>
+
+                  {/* Big Percentage Output */}
+                  <div className="text-center pt-2 border-t border-slate-100">
+                    <div className="text-4xl font-extrabold text-purple-600 metric-value">
+                      {toPercent(f1)}%
+                    </div>
+                    <span className="text-[11px] text-slate-400">Koeffitsiyent: {f1.toFixed(3)}</span>
+                  </div>
+                </div>
+
+              </div>
+
+              {/* Comparison with Accuracy Bar */}
+              <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+                    ⚖️
+                  </div>
+                  <div>
+                    <h4 className="font-extrabold text-slate-900 text-sm">Hozirgi modelning oddiy Accuracy ko'rsatkichi:</h4>
+                    <p className="text-xs text-slate-500">Formulasi: (TP + TN) / Jami = ({tp} + {tn}) / {total}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-4">
+                  <div className="text-right">
+                    <span className="text-2xl font-black text-amber-600">{toPercent(accuracy)}%</span>
+                  </div>
+                  <div className="w-32 bg-slate-200 h-3 rounded-full overflow-hidden">
+                    <div className="bg-amber-500 h-full rounded-full transition-all duration-300" style={{ width: `${toPercent(accuracy)}%` }}></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          {/* MODULE 4: PRECISION VS RECALL COMPARISON & TRADE-OFF GUIDE */}
+          <section className="max-w-5xl mx-auto px-4 sm:px-6 mb-20">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              
+              {/* When Precision is critical */}
+              <div className="p-8 rounded-3xl bg-blue-50/40 border border-blue-200 shadow-sm relative">
+                <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-xl font-bold mb-5 shadow-md shadow-blue-500/20">
+                  🎯
+                </div>
+                <h3 className="text-xl font-extrabold text-slate-900 mb-2">Qachon PRECISION eng muhim?</h3>
+                <p className="text-sm font-semibold text-blue-700 mb-4">
+                  "False Positive (Soxta xavf) xatosi juda qimmatga tushganda!"
+                </p>
+                <ul className="space-y-3 text-sm text-slate-600">
+                  <li className="flex items-start space-x-2">
+                    <span className="text-blue-600 font-bold mt-0.5">•</span>
+                    <span><strong>Email Spam filtri:</strong> Agar muhim biznes shartnomasi yoki ish taklifi adashib spamga tushib qolsa (FP), foydalanuvchi katta zarar ko'radi. Shuning uchun spam filter faqat 100% ishonchi komil bo'lsagina spam deb belgilashi kerak.</span>
+                  </li>
+                  <li className="flex items-start space-x-2">
+                    <span className="text-blue-600 font-bold mt-0.5">•</span>
+                    <span><strong>Sud tizimi:</strong> "10 ta jinoyatchi ozodlikda qolsa qolsin (FN), ammo bitta ham begunoh odam qamoqqa olinmasin (FP bo'lmasin)".</span>
+                  </li>
+                  <li className="flex items-start space-x-2">
+                    <span className="text-blue-600 font-bold mt-0.5">•</span>
+                    <span><strong>YouTube / Netflix tavsiyalari:</strong> Foydalanuvchiga faqat yoqadigan kontentni tavsiya qilish kerak.</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* When Recall is critical */}
+              <div className="p-8 rounded-3xl bg-emerald-50/40 border border-emerald-200 shadow-sm relative">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl font-bold mb-5 shadow-md shadow-emerald-500/20">
+                  🧲
+                </div>
+                <h3 className="text-xl font-extrabold text-slate-900 mb-2">Qachon RECALL eng muhim?</h3>
+                <p className="text-sm font-semibold text-emerald-700 mb-4">
+                  "False Negative (O'tkazib yuborish) fojiaga olib kelganda!"
+                </p>
+                <ul className="space-y-3 text-sm text-slate-600">
+                  <li className="flex items-start space-x-2">
+                    <span className="text-emerald-600 font-bold mt-0.5">•</span>
+                    <span><strong>Onkologiya va tibbiy tashxis:</strong> Bitta ham kasal odam e'tibordan chetda qolmasligi shart! Mayli, 10 nafar sog'lom odamga ham ehtiyotkorlik bilan "qayta tekshiruvdan o'ting" (FP) deyilsin, lekin haqiqiy bemor uyiga qaytarib yuborilmasin (FN = 0 bo'lsin).</span>
+                  </li>
+                  <li className="flex items-start space-x-2">
+                    <span className="text-emerald-600 font-bold mt-0.5">•</span>
+                    <span><strong>Aeroport xavfsizlik nazorati:</strong> Samolyotga hech qanday xavfli buyum o'tib ketmasligi shart.</span>
+                  </li>
+                  <li className="flex items-start space-x-2">
+                    <span className="text-emerald-600 font-bold mt-0.5">•</span>
+                    <span><strong>Bankdagi firibgarlik (Fraud detection):</strong> O'g'rilik tranzaksiyalarini o'tkazib yubormaslik.</span>
+                  </li>
+                </ul>
+              </div>
+
+            </div>
+          </section>
+
+          {/* MODULE 5: MINI TEST / QUIZ (BILIMINGIZNI SINANG) */}
+          <section className="max-w-4xl mx-auto px-4 sm:px-6 mb-16">
+            <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-8 sm:p-10 shadow-xl">
+              <div className="flex items-center space-x-3 mb-6">
+                <span className="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold border border-blue-400/30">
+                  Tezkor Test
+                </span>
+                <span className="text-slate-400 text-sm">O'zingizni sinab ko'ring</span>
+              </div>
+
+              <h3 className="text-2xl font-bold mb-4">
+                Savol: Siz yong'in signalizatsiyasi uchun ML model quryapsiz. Siz uchun qaysi metrika eng muhim?
+              </h3>
+
+              <p className="text-sm text-slate-300 mb-6 leading-relaxed">
+                Agar yong'in boshlansa, signal darhol chalinishi kerak. Aks holda odamlar hayoti xavf ostida qoladi.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button 
+                  onClick={() => alert("❌ Noto'g'ri! Agar faqat Precision yuqori bo'lsa, model kamdan-kam signal chalishi mumkin va haqiqiy yong'inni sezmay qolishi xavfi (FN) bor.")}
+                  className="p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-left transition"
+                >
+                  <div className="font-bold text-base mb-1">A) Precision (Aniqlik)</div>
+                  <div className="text-xs text-slate-300">Chunki faqat aniq olov ko'ringanda baqirishi kerak.</div>
+                </button>
+
+                <button 
+                  onClick={() => alert("✅ To'g'ri! Barakalla! Yong'inda Recall eng muhim! Bitta ham yong'inni o'tkazib yubormaslik (FN = 0) shart. Mayli ovqat tutuniga ham adashib baqirsin (FP), lekin yong'inni o'tkazib yubormasin!")}
+                  className="p-4 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-left transition"
+                >
+                  <div className="font-bold text-base text-emerald-300 mb-1">B) Recall (Sezgirlik / Qamrov)</div>
+                  <div className="text-xs text-slate-300">Bitta ham yong'inni o'tkazib yubormaslik kerak!</div>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Sleek Modal / Pop-up Dialog for Deep Explanations */}
+          {activeModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fadeIn">
+              <div 
+                className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 transform transition-all animate-scaleUp"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex justify-between items-start mb-4">
+                  <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                    activeModal.color === 'emerald' ? 'bg-emerald-100 text-emerald-800' :
+                    activeModal.color === 'blue' ? 'bg-blue-100 text-blue-800' :
+                    activeModal.color === 'amber' ? 'bg-amber-100 text-amber-800' :
+                    activeModal.color === 'rose' ? 'bg-rose-100 text-rose-800' :
+                    activeModal.color === 'purple' ? 'bg-purple-100 text-purple-800' :
+                    'bg-slate-100 text-slate-800'
+                  }`}>
+                    {activeModal.badge}
+                  </span>
+                  <button 
+                    onClick={() => setActiveModal(null)}
+                    className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center font-bold text-sm transition"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <h3 className="text-2xl font-extrabold text-slate-900 mb-3">
+                  {activeModal.title}
+                </h3>
+
+                {activeModal.formula && (
+                  <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200 font-mono text-xs text-slate-700 font-bold mb-4 inline-block">
+                    Formula: {activeModal.formula}
+                  </div>
+                )}
+
+                <p className="text-sm font-medium text-slate-700 leading-relaxed mb-4">
+                  {activeModal.summary}
+                </p>
+
+                {/* Real-world Metaphor Box */}
+                <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-100 text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">
+                  <strong className="block text-blue-900 font-bold mb-1">💡 Hayotiy tushunarli misol:</strong>
+                  {activeModal.analogy}
+                </div>
+
+                <p className="text-xs font-semibold text-slate-500 italic mb-6">
+                  {activeModal.takeaway || activeModal.keyQuestion}
+                </p>
+
+                <button 
+                  onClick={() => setActiveModal(null)}
+                  className="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition shadow-md"
+                >
+                  Tushunarli, yopish
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Footer */}
+          <footer className="text-center text-xs text-slate-400 mt-16 pt-8 border-t border-slate-100">
+            <p>Machine Learning Ta'limiy Loyihasi • Precision, Recall, F1 Score</p>
+            <p className="mt-1">React & Tailwind CSS bilan sof oq (#ffffff) minimalistik dizaynda yaratildi.</p>
+          </footer>
+
+        </div>
+      );
+    }
+
+    // Render the App
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

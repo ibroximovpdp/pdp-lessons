@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIGrow - Missing Data & SimpleImputer Interaktiv Darsligi</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            coral: {
+              400: '#ff6b6d',
+              500: '#ff4d4f',
+              600: '#e03e40',
+            },
+            electric: {
+              400: '#3b82f6',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+            },
+            emerald: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            },
+            royal: {
+              400: '#9353d3',
+              500: '#7c3aed',
+              600: '#6d28d9',
+              700: '#5b21b6',
+            }
+          },
+          boxShadow: {
+            'glow-coral': '0 0 20px -3px rgba(255, 77, 79, 0.45)',
+            'glow-electric': '0 0 25px -3px rgba(37, 99, 235, 0.45)',
+            'glow-emerald': '0 0 25px -3px rgba(16, 185, 129, 0.45)',
+            'glow-royal': '0 0 25px -3px rgba(124, 58, 237, 0.45)',
+          },
+          animation: {
+            'pulse-fast': 'pulse 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'laser-sweep': 'laserSweep 2s linear infinite',
+            'float-badge': 'floatBadge 2s ease-in-out infinite',
+            'bounce-gentle': 'bounceGentle 2s ease-in-out infinite',
+          },
+          keyframes: {
+            laserSweep: {
+              '0%': { transform: 'translateX(-100%)', opacity: '0.8' },
+              '50%': { opacity: '1' },
+              '100%': { transform: 'translateX(200%)', opacity: '0.8' }
+            },
+            floatBadge: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' }
+            },
+            bounceGentle: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-4px)' }
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    
+    /* Sleek scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Laser scanner animation */
+    .laser-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, rgba(37,99,235,0) 0%, #2563eb 50%, rgba(37,99,235,0) 100%);
+      box-shadow: 0 0 15px 4px rgba(37, 99, 235, 0.7);
+      z-index: 20;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-white min-h-screen text-slate-900 selection:bg-purple-100 selection:text-purple-900">
+  <div id="root"></div>
+
+  <!-- Main Application Script -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // --- Lucide Icons Helper ---
+    // Safely render SVG icons via Lucide
+    function Icon({ name, className = "w-5 h-5", size = 20, color }) {
+      const containerRef = useRef(null);
+
+      useEffect(() => {
+        if (containerRef.current && window.lucide) {
+          containerRef.current.innerHTML = '';
+          const iconElem = window.lucide.createElement(window.lucide.icons[name] || window.lucide.icons['HelpCircle'], {
+            class: className,
+            width: size,
+            height: size,
+            color: color
+          });
+          if (iconElem) {
+            containerRef.current.appendChild(iconElem);
+          }
+        }
+      }, [name, className, size, color]);
+
+      return <span ref={containerRef} className="inline-flex items-center justify-center align-middle" />;
+    }
+
+    // --- Sound Effects (Audio Synthesis API - Zero External Audio Files Needed!) ---
+    const playSound = (type) => {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+        if (type === 'click') {
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.exponentialRampToValueAtTime(300, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'scan') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(880, now + 0.45);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+          osc.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+          osc.start(now);
+          osc.stop(now + 0.6);
+        } else if (type === 'error') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.setValueAtTime(140, now + 0.15);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        }
+      } catch (e) {
+        // AudioContext might be muted or not allowed without user gesture
+      }
+    };
+
+    // Trigger full celebratory confetti
+    const triggerConfetti = () => {
+      if (window.confetti) {
+        window.confetti({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#2563eb', '#10b981', '#7c3aed', '#ff4d4f', '#f59e0b']
+        });
+      }
+    };
+
+    // ==========================================
+    // DATASET DEFINITIONS FOR PRACTICE
+    // ==========================================
+    const initialRealEstateData = [
+      { id: 101, address: "Toshkent, Chilonzor 19-mavze", area: 120, year: 2015, price: 120000 },
+      { id: 102, address: "Toshkent, Yunusobod 4-mavze", area: null, year: 2018, price: 160000 },
+      { id: 103, address: "Toshkent, Mirzo Ulug'bek", area: 85, year: null, price: 95000 },
+      { id: 104, address: "Toshkent, Mirobod (Novostroyka)", area: 210, year: 2020, price: null },
+      { id: 105, address: "Toshkent, Yakkasaroy", area: 150, year: 2012, price: 140000 },
+      { id: 106, address: "Toshkent, Yashnobod", area: null, year: 2015, price: 110000 },
+    ];
+
+    // Helper statistics calculator
+    const calculateColumnStats = (data, strategy, constantVal = 0) => {
+      const getValidNumbers = (key) => data.map(d => d[key]).filter(v => v !== null && !isNaN(v));
+
+      const calcForArray = (arr, isYear = false) => {
+        if (!arr.length) return 0;
+        if (strategy === 'constant') return constantVal;
+        if (strategy === 'mean') {
+          const sum = arr.reduce((a, b) => a + b, 0);
+          const meanVal = sum / arr.length;
+          return isYear ? Math.round(meanVal) : Math.round(meanVal * 10) / 10;
+        }
+        if (strategy === 'median') {
+          const sorted = [...arr].sort((a, b) => a - b);
+          const mid = Math.floor(sorted.length / 2);
+          return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        }
+        if (strategy === 'most_frequent') {
+          const counts = {};
+          let maxCount = 0;
+          let mostFreq = arr[0];
+          arr.forEach(num => {
+            counts[num] = (counts[num] || 0) + 1;
+            if (counts[num] > maxCount) {
+              maxCount = counts[num];
+              mostFreq = num;
+            }
+          });
+          return mostFreq;
+        }
+        return 0;
+      };
+
+      return {
+        area: calcForArray(getValidNumbers('area')),
+        year: calcForArray(getValidNumbers('year'), true),
+        price: calcForArray(getValidNumbers('price'))
+      };
+    };
+
+    // ==========================================
+    // TAB 1: NAZARIYA (O'QIB TUSHUNISH)
+    // ==========================================
+    function TheorySection({ onSwitchToPractice }) {
+      const [selectedStrategy, setSelectedStrategy] = useState('median');
+
+      // Strategy mini-demonstrations
+      const sampleArray = [10, 20, null, 100];
+      const strategyExplanations = {
+        mean: {
+          title: "Mean (O'rtacha arifmetik)",
+          formula: "(10 + 20 + 100) / 3 = 43.33",
+          filledValue: "43.33",
+          badge: "Og'ishga sezgir ⚠️",
+          badgeColor: "bg-amber-100 text-amber-800 border-amber-300",
+          whyText: "Barcha sonlar yig'ilib, soniga bo'linadi. Lekin qarang: 43.33 soni 10 va 20 dan ancha uzoq! 100 kabi g'ayritabiiy katta qiymat (Outlier) natijani sun'iy ravishda yuqoriga surib yubordi.",
+          pros: "Normal taqsimlangan (keskin og'ishlarsiz) toza ma'lumotlar uchun yaxshi.",
+          cons: "Ekstremal outlier (masalan juda qimmat saroy narxi) bo'lsa butun ustunni buzadi."
+        },
+        median: {
+          title: "Median (Mediana - O'rtadagi qiymat)",
+          formula: "O'sish tartibi: [10, 20, 100] -> O'rtadagi: 20",
+          filledValue: "20",
+          badge: "Eng xavfsiz & Mustahkam ⭐",
+          badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-300",
+          whyText: "Sonlar avval tartiblanadi, so'ng qoq o'rtadagi qiymat olinadi. 100 qanchalik katta bo'lmasin, o'rtadagi 20 ga ta'sir qilolmaydi! Shuning uchun narxlar va oyliklar uchun Mediana - 1-raqamli tanlov.",
+          pros: "Outlier'larga va anomal ko'rsatkichlarga o'ta chidamli (Robust).",
+          cons: "Faqat raqamli (sonli) ustunlarda ishlaydi."
+        },
+        most_frequent: {
+          title: "Most Frequent (Moda - Eng ko'p uchragan)",
+          formula: "[10, 20, 20, null] -> Eng ko'p: 20",
+          filledValue: "20 (yoki matn)",
+          badge: "Kategoriyalar uchun 🏷️",
+          badgeColor: "bg-blue-100 text-blue-800 border-blue-300",
+          whyText: "Ustunda eng ko'p takrorlangan qiymatni topib qo'yadi. Agar 'Shahar', 'Viloyat' yoki 'Xonalar soni' kabi matnli va diskret ustunlar bo'lsa, bu yagona tabiiy tanlovdir.",
+          pros: "Ham sonli, ham matnli (String/Categorical) ustunlarda ishlaydi.",
+          cons: "Agar barcha qiymatlar faqat 1 martadan uchrasa, ma'no yo'qotadi."
+        },
+        constant: {
+          title: "Constant (O'zgarmas maxsus qiymat)",
+          formula: "Belgilangan maxsus son yoki matn (masalan: 0 yoki 'Noma'lum')",
+          filledValue: "0 / 'Noma'lum'",
+          badge: "Aniq nazorat 🎯",
+          badgeColor: "bg-purple-100 text-purple-800 border-purple-300",
+          whyText: "Siz o'zingiz aniq ko'rsatgan qiymat (`fill_value`) bilan to'ldiradi. Masalan: kredit qarzi bo'sh bo'lsa, uni 0 deb olish yoki yo'qotilgan ma'lumotni alohida belgilash uchun.",
+          pros: "To'liq nazorat sizda, hech qanday matematik taxminsiz aniq qiymat qo'yiladi.",
+          cons: "Model bu 0 qiymatini real ko'rsatkich deb o'ylab xato o'rganishi mumkin."
+        }
+      };
+
+      return (
+        <div className="space-y-10 animate-fade-in">
+          {/* Hero Banner with Analogy */}
+          <div className="bg-gradient-to-br from-blue-50 via-white to-purple-50 border border-slate-200/80 rounded-3xl p-8 shadow-sm relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-80 h-80 bg-blue-100/40 rounded-full blur-3xl -z-10 transform translate-x-20 -translate-y-20"></div>
+            <div className="max-w-3xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-100/80 text-electric-600 text-xs font-bold tracking-wide uppercase mb-4">
+                <Icon name="Sparkles" size={14} className="text-electric-500" />
+                Real Dunyo Muammosi & Yechim
+              </div>
+              <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-snug mb-3">
+                Nega ma'lumotlar yetishmaydi va uni nega darhol to'ldirish shart?
+              </h2>
+              <p className="text-slate-600 text-base leading-relaxed mb-6">
+                Tasavvur qiling, siz ko'chmas mulk agentligisiz. Har bir uy uchun <strong className="text-slate-800">Maydoni</strong>, <strong className="text-slate-800">Qurilgan yili</strong> va <strong className="text-slate-800">Narxi</strong> yozilgan jadval bor. 
+                Lekin ba'zi uylarning yili yoki narxi yozilmagan (<span className="px-2 py-0.5 rounded font-mono font-bold bg-coral-500/10 text-coral-600 border border-coral-200">NaN</span> - Not a Number).
+              </p>
+
+              {/* 3 Real Life reasons grid */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100">
+                    <Icon name="UserX" size={20} />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-sm text-slate-800">Egasi aytmagan</h4>
+                    <p className="text-xs text-slate-500 mt-1">Sotuvchi uyining qurilgan yilini eslolmagan yoki narxini sir tutgan.</p>
+                  </div>
+                </div>
+
+                <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-coral-50 text-coral-600 flex items-center justify-center shrink-0 border border-coral-100">
+                    <Icon name="WifiOff" size={20} />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-sm text-slate-800">Texnik nosozlik</h4>
+                    <p className="text-xs text-slate-500 mt-1">Ma'lumotlar bazasiga yozilishda sensor yoki internet uzilib qolgan.</p>
+                  </div>
+                </div>
+
+                <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-electric-50 text-electric-600 flex items-center justify-center shrink-0 border border-electric-100">
+                    <Icon name="Cpu" size={20} />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-sm text-slate-800">ML Modellari Yig'laydi</h4>
+                    <p className="text-xs text-slate-500 mt-1">Scikit-Learn modellari bitta <code className="text-coral-600 font-bold">NaN</code> ko'rsa ham darhol qulaydi!</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Solution introduction */}
+              <div className="bg-white/90 backdrop-blur border border-blue-200 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-electric-500 to-royal-500 text-white flex items-center justify-center shadow-lg shadow-blue-500/30 shrink-0">
+                    <Icon name="Bot" size={26} />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+                      SimpleImputer — Sizning AI Tozalovchi Robotingiz!
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      50 ta ustunga bittalab <code className="text-slate-800 font-mono font-bold bg-slate-100 px-1 py-0.5 rounded">df.fillna()</code> yozib o'tirmaysiz. Robot hammasini 2 qadamda bajaradi!
+                    </p>
+                  </div>
+                </div>
+                <button 
+                  onClick={onSwitchToPractice}
+                  className="px-5 py-2.5 rounded-xl bg-electric-600 hover:bg-electric-700 text-white font-semibold text-sm transition-all duration-200 flex items-center gap-2 shadow-md hover:shadow-electric shrink-0"
+                >
+                  <span>Amaliyotga o'tish</span>
+                  <Icon name="ArrowRight" size={16} />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Strategy Explorer */}
+          <div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                  <Icon name="Layers" className="text-royal-500" size={22} />
+                  4 Ta Strategiya: Qaysi biri qachon ishlatiladi?
+                </h3>
+                <p className="text-sm text-slate-500">
+                  Pastdagi kartalardan birini bosing va <code className="font-mono text-purple-700 font-bold">[10, 20, NaN, 100]</code> qanday to'lishini jonli ko'ring!
+                </p>
+              </div>
+              <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">
+                Taqqoslash rejimi
+              </span>
+            </div>
+
+            {/* 4 Cards Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              {[
+                { key: 'mean', label: '1. Mean (O\'rtacha)', icon: 'Calculator', sub: 'Matematik o\'rtacha' },
+                { key: 'median', label: '2. Median (Mediana)', icon: 'Filter', sub: 'Outlier\'larga chidamli' },
+                { key: 'most_frequent', label: '3. Most Frequent (Moda)', icon: 'BarChart2', sub: 'Kategoriya & Matnlar' },
+                { key: 'constant', label: '4. Constant (O\'zgarmas)', icon: 'Pin', sub: 'Faqat siz aytgan qiymat' },
+              ].map(item => {
+                const isSelected = selectedStrategy === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    onClick={() => {
+                      playSound('click');
+                      setSelectedStrategy(item.key);
+                    }}
+                    className={`p-5 rounded-2xl text-left transition-all duration-200 border-2 relative overflow-hidden group ${
+                      isSelected 
+                        ? 'border-royal-500 bg-purple-50/50 shadow-lg shadow-royal-500/10' 
+                        : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm'
+                    }`}
+                  >
+                    {isSelected && (
+                      <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-royal-500 animate-ping"></div>
+                    )}
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${
+                        isSelected ? 'bg-royal-500 text-white' : 'bg-slate-100 text-slate-600 group-hover:bg-purple-100 group-hover:text-royal-500'
+                      }`}>
+                        <Icon name={item.icon} size={18} />
+                      </div>
+                      <span className={`text-xs font-bold uppercase tracking-wider ${isSelected ? 'text-royal-600' : 'text-slate-400'}`}>
+                        {item.key}
+                      </span>
+                    </div>
+                    <div className="font-bold text-slate-900 text-base">{item.label}</div>
+                    <div className="text-xs text-slate-500 mt-1">{item.sub}</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Interactive Live Demonstration for Selected Strategy */}
+            {(() => {
+              const current = strategyExplanations[selectedStrategy];
+              return (
+                <div className="bg-white border-2 border-purple-100 rounded-3xl p-6 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div className="flex items-center gap-3">
+                      <span className="w-3 h-3 rounded-full bg-royal-500"></span>
+                      <h4 className="text-lg font-bold text-slate-900">{current.title}</h4>
+                    </div>
+                    <span className={`text-xs font-semibold px-3 py-1 rounded-full border ${current.badgeColor}`}>
+                      {current.badge}
+                    </span>
+                  </div>
+
+                  {/* Array Transformation Visualizer */}
+                  <div className="my-6">
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                      Jonli To'ldirish Misoli:
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex items-center bg-slate-50 border border-slate-200 rounded-2xl p-2 gap-2">
+                        <span className="text-xs font-bold text-slate-400 px-2 font-mono">Input:</span>
+                        <span className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center font-mono font-bold text-slate-800 shadow-sm">10</span>
+                        <span className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center font-mono font-bold text-slate-800 shadow-sm">20</span>
+                        
+                        {/* Red pulsating NaN cell */}
+                        <div className="relative group">
+                          <span className="w-14 h-12 rounded-xl bg-coral-500/10 border-2 border-coral-500 flex items-center justify-center font-mono font-bold text-coral-600 shadow-glow-coral animate-pulse-fast">
+                            NaN
+                          </span>
+                          <span className="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow pointer-events-none whitespace-nowrap">
+                            Bo'sh katak!
+                          </span>
+                        </div>
+
+                        {/* Outlier 100 */}
+                        <div className="relative group">
+                          <span className="w-12 h-12 rounded-xl bg-amber-50 border-2 border-amber-400 flex items-center justify-center font-mono font-bold text-amber-700 shadow-sm">
+                            100
+                          </span>
+                          <span className="absolute -top-7 left-1/2 -translate-x-1/2 bg-amber-600 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow pointer-events-none whitespace-nowrap">
+                            ⚠️ Outlier
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-center text-slate-400 font-bold">
+                        <Icon name="ArrowRight" size={24} className="text-royal-500 animate-pulse" />
+                      </div>
+
+                      {/* Cleaned Result Array */}
+                      <div className="flex items-center bg-emerald-50/50 border border-emerald-200 rounded-2xl p-2 gap-2">
+                        <span className="text-xs font-bold text-emerald-700 px-2 font-mono">To'ldirildi:</span>
+                        <span className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center font-mono font-bold text-slate-800 shadow-sm">10</span>
+                        <span className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center font-mono font-bold text-slate-800 shadow-sm">20</span>
+                        
+                        {/* Green Pop-in Imputed Value */}
+                        <div className="relative">
+                          <span className="w-16 h-12 rounded-xl bg-emerald-500 text-white border-2 border-emerald-600 flex items-center justify-center font-mono font-bold shadow-glow-emerald transform scale-105 transition-transform">
+                            {current.filledValue}
+                          </span>
+                          <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-emerald-600 text-[10px] font-extrabold whitespace-nowrap">
+                            ✓ {selectedStrategy}
+                          </span>
+                        </div>
+
+                        <span className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center font-mono font-bold text-slate-800 shadow-sm">100</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 font-mono text-xs bg-slate-900 text-emerald-400 p-3 rounded-xl inline-block shadow-inner">
+                      {current.formula}
+                    </div>
+                  </div>
+
+                  <p className="text-sm text-slate-700 leading-relaxed mb-4">
+                    {current.whyText}
+                  </p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                      <span className="font-bold text-emerald-800 flex items-center gap-1.5 mb-1">
+                        <Icon name="CheckCircle" size={14} /> Afzalligi:
+                      </span>
+                      <p className="text-emerald-700">{current.pros}</p>
+                    </div>
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                      <span className="font-bold text-amber-800 flex items-center gap-1.5 mb-1">
+                        <Icon name="AlertTriangle" size={14} /> Cheklovi:
+                      </span>
+                      <p className="text-amber-700">{current.cons}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+
+          {/* Crucial Rule: Data Leakage Callout Box */}
+          <div className="bg-gradient-to-r from-purple-900 to-indigo-950 text-white rounded-3xl p-8 shadow-xl relative overflow-hidden">
+            <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div className="flex flex-col lg:flex-row items-center gap-8">
+              <div className="lg:w-7/12">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-coral-500/20 text-coral-400 text-xs font-bold tracking-wide uppercase mb-3 border border-coral-500/30">
+                  <Icon name="ShieldAlert" size={14} />
+                  Oltin Qoida & Eng Katta Xato
+                </div>
+                <h3 className="text-2xl font-black text-white tracking-tight mb-2">
+                  Data Leakage (Ma'lumotlar sizib chiqishi) — Nima uchun Test to'plam qulflanadi?
+                </h3>
+                <p className="text-purple-200 text-sm leading-relaxed mb-4">
+                  Tasavvur qiling, o'quvchi ertangi imtihon savollarini oldindan ko'rib olsa, u imtihonda 100 ball oladi, lekin hayotda hech narsa bilmaydi! 
+                  Machine Learning'da ham xuddi shunday: agar siz <code className="text-coral-400 font-mono font-bold bg-white/10 px-1 py-0.5 rounded">X_test</code> to'plamida <code className="text-coral-400 font-mono font-bold bg-white/10 px-1 py-0.5 rounded">.fit()</code> qilsangiz, model kelajakni "ko'rib oladi".
+                </p>
+
+                <div className="space-y-2 text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">✓</span>
+                    <span className="text-slate-200 font-mono">
+                      <strong>X_train</strong>: <span className="text-emerald-400 font-bold">imputer.fit_transform(X_train)</span> (O'rganadi VA to'ldiradi)
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">✓</span>
+                    <span className="text-slate-200 font-mono">
+                      <strong>X_test</strong>: <span className="text-electric-400 font-bold">imputer.transform(X_test)</span> (Faqat to'ldiradi! O'rganish TAQIQLANADI)
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Graphic Lock Visualizer */}
+              <div className="lg:w-5/12 w-full flex flex-col gap-3">
+                <div className="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider block">Mashg'ulot (X_train)</span>
+                    <span className="font-mono text-sm text-white font-bold">.fit_transform()</span>
+                  </div>
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
+                    <Icon name="Brain" size={20} />
+                  </div>
+                </div>
+
+                <div className="bg-white/10 backdrop-blur-md border border-coral-400/40 p-4 rounded-2xl flex items-center justify-between relative shadow-glow-coral">
+                  <div>
+                    <span className="text-xs font-bold text-coral-400 uppercase tracking-wider block flex items-center gap-1">
+                      Sinov (X_test) — Qat'iy Qulf! 
+                    </span>
+                    <span className="font-mono text-sm text-white font-bold">faqat .transform()</span>
+                  </div>
+                  <div className="w-10 h-10 rounded-xl bg-coral-500/30 text-coral-300 flex items-center justify-center border border-coral-500/50 animate-bounce-gentle">
+                    <Icon name="Lock" size={20} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==========================================
+    // TAB 2: AMALIYOT (INTERAKTIV PRAKTIKA)
+    // ==========================================
+    function PracticeSection() {
+      const [data, setData] = useState(initialRealEstateData);
+      const [strategy, setStrategy] = useState('mean');
+      const [constantVal, setConstantVal] = useState(0);
+      const [step, setStep] = useState('idle'); // 'idle' | 'fitted' | 'transformed'
+      const [isScanning, setIsScanning] = useState(false);
+      const [statistics, setStatistics] = useState(null);
+      const [activeNarration, setActiveNarration] = useState("Boshlash uchun '1-qadam: .fit()' tugmasini bosing.");
+
+      // Calculate statistics dynamically
+      const currentStats = useMemo(() => {
+        return calculateColumnStats(data, strategy, constantVal);
+      }, [data, strategy, constantVal]);
+
+      // Trigger Step 1: .fit()
+      const handleFit = () => {
+        playSound('scan');
+        setIsScanning(true);
+        setActiveNarration("Laser skaneri ishga tushdi: Robot har bir ustunning statistik qonuniyatini (.statistics_) hisoblamoqda...");
+
+        setTimeout(() => {
+          setIsScanning(false);
+          setStatistics(currentStats);
+          setStep('fitted');
+          playSound('success');
+          setActiveNarration(
+            `O'rganish yakunlandi! Ustunlar bo'yicha imputer.statistics_ xotiraga olindi: ` +
+            `Maydon = ${currentStats.area} kv.m, Yil = ${currentStats.year}, Narx = $${currentStats.price?.toLocaleString()}. ` +
+            `Endi '2-qadam: .transform()' tugmasini bosing.`
+          );
+        }, 1200);
+      };
+
+      // Trigger Step 2: .transform()
+      const handleTransform = () => {
+        playSound('success');
+        triggerConfetti();
+        setStep('transformed');
+
+        // Replace nulls with computed stats
+        const updated = data.map(row => ({
+          ...row,
+          area: row.area === null ? statistics.area : row.area,
+          year: row.year === null ? statistics.year : row.year,
+          price: row.price === null ? statistics.price : row.price,
+        }));
+
+        setData(updated);
+        setActiveNarration(
+          "Qoyilmaqom! Barcha qizil NaN kataklari Emerald Green rangda o'rganilgan qiymatlar bilan to'ldirildi. " +
+          "Jadval ML modelini o'qitishga 100% tayyor holatga keldi!"
+        );
+      };
+
+      // Reset
+      const handleReset = () => {
+        playSound('click');
+        setData(initialRealEstateData);
+        setStep('idle');
+        setStatistics(null);
+        setIsScanning(false);
+        setActiveNarration("Jadval dastlabki holatga qaytarildi. Boshqa strategiyani tanlab ko'ring!");
+      };
+
+      return (
+        <div className="space-y-8 animate-fade-in">
+          {/* Header & Controls bar */}
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              {/* Strategy selector */}
+              <div>
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
+                  Imputation Strategiyasini tanlang:
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { id: 'mean', label: "Mean (O'rtacha)", icon: 'Calculator' },
+                    { id: 'median', label: "Median (Mediana)", icon: 'Filter' },
+                    { id: 'most_frequent', label: "Most Frequent (Moda)", icon: 'BarChart2' },
+                    { id: 'constant', label: "Constant (O'zgarmas)", icon: 'Pin' },
+                  ].map(item => (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        playSound('click');
+                        setStrategy(item.id);
+                        if (step !== 'idle') handleReset();
+                      }}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-2 border ${
+                        strategy === item.id 
+                          ? 'bg-royal-500 text-white border-royal-600 shadow-md shadow-royal-500/20' 
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      <Icon name={item.icon} size={14} />
+                      {item.label}
+                    </button>
+                  ))}
+
+                  {strategy === 'constant' && (
+                    <div className="flex items-center gap-2 ml-2">
+                      <span className="text-xs font-bold text-slate-500">Qiymat:</span>
+                      <input 
+                        type="number" 
+                        value={constantVal} 
+                        onChange={(e) => setConstantVal(Number(e.target.value))}
+                        className="w-24 px-3 py-1.5 rounded-lg border border-slate-300 font-mono text-xs font-bold focus:outline-none focus:border-royal-500"
+                        placeholder="0"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap items-center gap-3">
+                {/* Step 1: .fit() */}
+                <button
+                  onClick={handleFit}
+                  disabled={step !== 'idle' || isScanning}
+                  className={`px-5 py-3 rounded-2xl font-bold text-sm transition-all duration-200 flex items-center gap-2.5 shadow-md ${
+                    step === 'idle' && !isScanning
+                      ? 'bg-electric-600 hover:bg-electric-700 text-white shadow-glow-electric scale-100 hover:scale-[1.02] cursor-pointer'
+                      : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                  }`}
+                >
+                  <Icon name="Search" size={18} />
+                  <span>1-qadam: .fit() (O'rganish)</span>
+                </button>
+
+                {/* Step 2: .transform() */}
+                <button
+                  onClick={handleTransform}
+                  disabled={step !== 'fitted'}
+                  className={`px-5 py-3 rounded-2xl font-bold text-sm transition-all duration-200 flex items-center gap-2.5 shadow-md ${
+                    step === 'fitted'
+                      ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-glow-emerald scale-100 hover:scale-[1.02] cursor-pointer animate-bounce-gentle'
+                      : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                  }`}
+                >
+                  <Icon name="Wand2" size={18} />
+                  <span>2-qadam: .transform() (To'ldirish)</span>
+                </button>
+
+                {/* Reset */}
+                <button
+                  onClick={handleReset}
+                  className="px-4 py-3 rounded-2xl font-bold text-sm bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors flex items-center gap-2"
+                  title="Qayta boshlash"
+                >
+                  <Icon name="RotateCcw" size={16} />
+                  <span>Qayta boshlash</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Narration bar */}
+            <div className="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-royal-100 text-royal-600 flex items-center justify-center shrink-0 mt-0.5">
+                <Icon name="Volume2" size={18} />
+              </div>
+              <div>
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-royal-600 block">
+                  AI O'qituvchi Izohi:
+                </span>
+                <p className="text-xs sm:text-sm font-medium text-slate-700 mt-0.5">
+                  {activeNarration}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Real Estate DataFrame Table */}
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm relative overflow-hidden">
+            {/* Laser Scanning Line Animation during .fit() */}
+            {isScanning && (
+              <div 
+                className="laser-line"
+                style={{
+                  animation: 'laserSweep 1.2s ease-in-out infinite'
+                }}
+              />
+            )}
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 text-electric-600 flex items-center justify-center border border-blue-100">
+                  <Icon name="Table" size={20} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    Ko'chmas mulk jadvali (Real Estate DataFrame)
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Hajmi: 6 qator x 4 ustun. Qizil kataklar — yetishmayotgan qiymatlar (<code className="text-coral-600 font-bold">NaN</code>).
+                  </p>
+                </div>
+              </div>
+
+              {/* Status Badge */}
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-slate-500">Holat:</span>
+                {step === 'idle' && (
+                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                    Xom ma'lumot (Raw NaN)
+                  </span>
+                )}
+                {step === 'fitted' && (
+                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-electric-700 border border-blue-300 animate-pulse">
+                    ⚡ .fit() o'rganildi
+                  </span>
+                )}
+                {step === 'transformed' && (
+                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300">
+                    ✓ .transform() to'ldirildi
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Table Container */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50/70">
+                    <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Xonadon ID
+                    </th>
+                    <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Manzil
+                    </th>
+
+                    {/* Area Column Header with Floating Badge */}
+                    <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-slate-700 relative">
+                      <div className="flex items-center gap-1.5">
+                        <Icon name="Maximize2" size={14} className="text-electric-500" />
+                        <span>Maydoni (kv.m)</span>
+                      </div>
+                      {/* Floating Learned Stat Badge */}
+                      {statistics && (
+                        <div className="absolute -top-7 left-4 px-2.5 py-1 rounded-lg bg-electric-600 text-white text-[11px] font-mono font-bold shadow-lg shadow-blue-500/30 animate-float-badge border border-blue-400 whitespace-nowrap z-10">
+                          statistics_: {statistics.area} kv.m
+                        </div>
+                      )}
+                    </th>
+
+                    {/* Year Column Header with Floating Badge */}
+                    <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-slate-700 relative">
+                      <div className="flex items-center gap-1.5">
+                        <Icon name="Calendar" size={14} className="text-electric-500" />
+                        <span>Qurilgan yili</span>
+                      </div>
+                      {/* Floating Learned Stat Badge */}
+                      {statistics && (
+                        <div className="absolute -top-7 left-4 px-2.5 py-1 rounded-lg bg-electric-600 text-white text-[11px] font-mono font-bold shadow-lg shadow-blue-500/30 animate-float-badge border border-blue-400 whitespace-nowrap z-10">
+                          statistics_: {statistics.year}
+                        </div>
+                      )}
+                    </th>
+
+                    {/* Price Column Header with Floating Badge */}
+                    <th className="py-3 px-4 text-xs font-bold uppercase tracking-wider text-slate-700 relative">
+                      <div className="flex items-center gap-1.5">
+                        <Icon name="DollarSign" size={14} className="text-electric-500" />
+                        <span>Narxi ($)</span>
+                      </div>
+                      {/* Floating Learned Stat Badge */}
+                      {statistics && (
+                        <div className="absolute -top-7 left-4 px-2.5 py-1 rounded-lg bg-electric-600 text-white text-[11px] font-mono font-bold shadow-lg shadow-blue-500/30 animate-float-badge border border-blue-400 whitespace-nowrap z-10">
+                          statistics_: ${statistics.price?.toLocaleString()}
+                        </div>
+                      )}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm font-medium text-slate-800">
+                  {data.map((row, idx) => {
+                    // Check if initial row had nulls to highlight transformation
+                    const original = initialRealEstateData[idx];
+                    const areaWasNull = original.area === null;
+                    const yearWasNull = original.year === null;
+                    const priceWasNull = original.price === null;
+
+                    return (
+                      <tr key={row.id} className="hover:bg-slate-50/60 transition-colors">
+                        <td className="py-3.5 px-4 font-mono text-xs text-slate-500 font-bold">
+                          #{row.id}
+                        </td>
+                        <td className="py-3.5 px-4 text-xs text-slate-600">
+                          {row.address}
+                        </td>
+
+                        {/* Area Cell */}
+                        <td className="py-3.5 px-4 font-mono">
+                          {areaWasNull ? (
+                            step === 'transformed' ? (
+                              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-500 text-white font-bold shadow-glow-emerald animate-fade-in">
+                                <Icon name="Check" size={14} />
+                                {row.area} kv.m
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-coral-500/10 text-coral-600 border border-coral-400 font-bold shadow-glow-coral animate-pulse-fast">
+                                <Icon name="AlertCircle" size={14} />
+                                NaN
+                              </span>
+                            )
+                          ) : (
+                            <span>{row.area} kv.m</span>
+                          )}
+                        </td>
+
+                        {/* Year Cell */}
+                        <td className="py-3.5 px-4 font-mono">
+                          {yearWasNull ? (
+                            step === 'transformed' ? (
+                              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-500 text-white font-bold shadow-glow-emerald animate-fade-in">
+                                <Icon name="Check" size={14} />
+                                {row.year}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-coral-500/10 text-coral-600 border border-coral-400 font-bold shadow-glow-coral animate-pulse-fast">
+                                <Icon name="AlertCircle" size={14} />
+                                NaN
+                              </span>
+                            )
+                          ) : (
+                            <span>{row.year}</span>
+                          )}
+                        </td>
+
+                        {/* Price Cell */}
+                        <td className="py-3.5 px-4 font-mono">
+                          {priceWasNull ? (
+                            step === 'transformed' ? (
+                              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-500 text-white font-bold shadow-glow-emerald animate-fade-in">
+                                <Icon name="Check" size={14} />
+                                ${row.price?.toLocaleString()}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-coral-500/10 text-coral-600 border border-coral-400 font-bold shadow-glow-coral animate-pulse-fast">
+                                <Icon name="AlertCircle" size={14} />
+                                NaN
+                              </span>
+                            )
+                          ) : (
+                            <span>${row.price?.toLocaleString()}</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Bottom Legend */}
+            <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-4">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-3 h-3 rounded-full bg-coral-500 shadow-glow-coral"></span>
+                  <span>Yetishmayotgan (NaN)</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-3 h-3 rounded-full bg-electric-500 shadow-glow-electric"></span>
+                  <span>O'rganilayotgan (Scanning)</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-3 h-3 rounded-full bg-emerald-500 shadow-glow-emerald"></span>
+                  <span>To'ldirilgan qiymat</span>
+                </div>
+              </div>
+              <div className="text-slate-400">
+                Formula strategiyasi: <strong className="text-slate-700 capitalize">{strategy}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==========================================
+    // TAB 3: KODNI KO'RISH (CODE EXPLORER)
+    // ==========================================
+    function CodeExplorerSection() {
+      const [activeLine, setActiveLine] = useState(2);
+      const [copied, setCopied] = useState(false);
+
+      const codeLines = [
+        {
+          num: 1,
+          code: "import pandas as pd",
+          comment: "# Ma'lumotlar bilan ishlash uchun",
+          key: "import_pd",
+          title: "Pandas kutubxonasini chaqirish",
+          body: "Jadvalli ma'lumotlar (DataFrames) bilan ishlash uchun eng asosiy vosita.",
+          tip: "pd qisqartmasi butun dunyo bo'yicha standart qabul qilingan."
+        },
+        {
+          num: 2,
+          code: "import numpy as np",
+          comment: "# NaN (bo'sh qiymat) larni ifodalash uchun",
+          key: "import_np",
+          title: "NumPy va NaN tushunchasi",
+          body: "NumPy massivlar va matematik amallar uchun kerak. np.nan — sonli ustunlarda 'qiymat mavjud emas' degan belgini yaratadi.",
+          tip: "Python'ning oddiy 'None' qiymatidan farqli o'laroq, np.nan float turiga mansub bo'lib, tezkor C-darajasida hisoblanadi."
+        },
+        {
+          num: 3,
+          code: "from sklearn.impute import SimpleImputer",
+          comment: "# Scikit-Learn tozalovchi roboti",
+          key: "import_imputer",
+          title: "SimpleImputer klassini import qilish",
+          body: "Scikit-Learn kutubxonasining 'impute' modulida joylashgan. Barcha ustunlardagi bo'shliqlarni bitta buyruq bilan to'ldirishga javob beradi.",
+          tip: "KNNImputer yoki IterativeImputer kabi murakkabroq turlari ham bor, lekin SimpleImputer eng tez va ommabop hisoblanadi."
+        },
+        {
+          num: 4,
+          code: "imputer = SimpleImputer(strategy='median')",
+          comment: "# Strategiyani sozlash ('mean', 'median', 'most_frequent', 'constant')",
+          key: "init_imputer",
+          title: "Imputer obyektini yaratish & Strategiya tanlash",
+          body: "Biz bu yerda robotga: 'Agar bo'shliq ko'rsang, ustundagi sonlarning medianasini hisoblab qo'y' deb ko'rsatma berayapmiz.",
+          tip: "Nega median? Chunki narxlar, maydon yoki maoshlarda keskin g'alati katta outlier qiymatlar bo'lsa ham median o'zgarib ketmaydi."
+        },
+        {
+          num: 5,
+          code: "X_train_imputed = imputer.fit_transform(X_train)",
+          comment: "# Train: O'rganish (fit) va To'ldirish (transform) bitta qadamda!",
+          key: "fit_transform_train",
+          title: "fit_transform() — O'rganish va To'ldirish",
+          body: "Ushbu buyruq 2 ta ishni bajaradi: 1) Har bir ustunning medianasini hisoblab xotiraga oladi (.fit()); 2) Barcha NaN kataklarni shu sonlar bilan to'ldiradi (.transform()).",
+          tip: "DIQQAT: Ushbu funksiya natija sifatida Pandas DataFrame emas, balki NumPy 2D massiv (Array) qaytaradi!"
+        },
+        {
+          num: 6,
+          code: "print(\"O'rganilgan parametrlar:\", imputer.statistics_)",
+          comment: "# Robot o'rgangan har bir ustun qiymatlari",
+          key: "print_stats",
+          title: "imputer.statistics_ nima?",
+          body: "fit() bajarilgandan so'ng, robot har bir ustun bo'yicha hisoblagan sonlarni (masalan: [141.25, 2016, 126250]) .statistics_ atributida saqlaydi.",
+          tip: "Scikit-Learn konventsiyasiga ko'ra, o'rganilgan barcha parametrlar oxirida pastki chiziqcha '_' belgisi bo'ladi (masalan: statistics_, coef_)."
+        },
+        {
+          num: 7,
+          code: "X_test_imputed = imputer.transform(X_test)",
+          comment: "# Test to'plam: FAQAT .transform()! (Data Leakage xavfi yo'q)",
+          key: "transform_test",
+          title: "Test to'plamda FAQAT .transform() ishlatiladi!",
+          body: "Hech qachon test to'plamda .fit_transform() ishlatmang! Test to'plamdagi bo'shliqlar ham Train to'plamdan o'rganilgan imputer.statistics_ qiymatlari bilan to'ldirilishi shart.",
+          tip: "Agar test to'plamdan ham yangi median hisoblasangiz, model haqiqiy hayotdagi yangi mijozlar ma'lumotiga moslasha olmay qoladi (Data Leakage)."
+        },
+        {
+          num: 8,
+          code: "X_train_df = pd.DataFrame(X_train_imputed, columns=X_train.columns)",
+          comment: "# NumPy massivini chiroyli Pandas jadvaliga qaytarish",
+          key: "convert_df",
+          title: "NumPy -> Pandas DataFrame ga o'tkazish",
+          body: "SimpleImputer ustunlar nomini (ustun sarlavhalarini) tashlab yuboradi va oddiy raqamlar matritsasi qaytaradi. Biz columns=X_train.columns yordamida sarlavhalarni qaytarib qo'yamiz.",
+          tip: "Scikit-Learn 1.2+ versiyalarida imputer.set_output(transform='pandas') buyrug'ini bersangiz, avtomatik DataFrame qaytaradi!"
+        }
+      ];
+
+      const fullPythonCode = codeLines.map(l => `${l.code}  ${l.comment}`).join('\n');
+
+      const handleCopyCode = () => {
+        playSound('click');
+        navigator.clipboard.writeText(fullPythonCode);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      };
+
+      const selectedLineData = codeLines.find(l => l.num === activeLine) || codeLines[0];
+
+      return (
+        <div className="space-y-8 animate-fade-in">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                <Icon name="Code2" className="text-royal-500" size={24} />
+                To'liq Python Kodi & Interaktiv Qatorma-qator Tushuntirish
+              </h3>
+              <p className="text-sm text-slate-500 mt-1">
+                Har bir qator ustiga bosing — robot uning "kapoti ostida" nima sodir bo'lishini tushuntirib beradi.
+              </p>
+            </div>
+
+            <button
+              onClick={handleCopyCode}
+              className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs transition-colors flex items-center gap-2 shrink-0 shadow-sm"
+            >
+              <Icon name={copied ? "Check" : "Copy"} size={16} className={copied ? "text-emerald-400" : ""} />
+              <span>{copied ? "Nusxalandi!" : "Kodni nusxalash"}</span>
+            </button>
+          </div>
+
+          {/* IDE + Explainer Card Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left: Sleek Modern Dark IDE Code Box */}
+            <div className="lg:col-span-7 bg-slate-950 rounded-3xl p-5 shadow-2xl border border-slate-800 text-white font-mono text-xs overflow-hidden">
+              {/* Window controls bar */}
+              <div className="flex items-center justify-between pb-4 mb-3 border-b border-slate-800/80">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
+                  <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                  <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
+                  <span className="text-slate-400 text-[11px] ml-2 font-sans font-medium">clean_data.py</span>
+                </div>
+                <div className="flex items-center gap-2 text-slate-500 text-[11px] font-sans">
+                  <span>Python 3.10</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                </div>
+              </div>
+
+              {/* Code lines */}
+              <div className="space-y-1.5 overflow-x-auto py-2">
+                {codeLines.map((line) => {
+                  const isActive = activeLine === line.num;
+                  return (
+                    <div
+                      key={line.num}
+                      onClick={() => {
+                        playSound('click');
+                        setActiveLine(line.num);
+                      }}
+                      className={`flex items-start gap-4 px-3 py-2 rounded-xl cursor-pointer transition-all duration-150 group ${
+                        isActive
+                          ? 'bg-purple-950/80 border-l-4 border-royal-400 text-white shadow-lg'
+                          : 'hover:bg-slate-900 text-slate-300'
+                      }`}
+                    >
+                      <span className={`w-5 text-right font-mono text-[11px] shrink-0 select-none ${
+                        isActive ? 'text-purple-400 font-bold' : 'text-slate-600'
+                      }`}>
+                        {line.num}
+                      </span>
+                      <div className="flex-1 whitespace-pre">
+                        <span className="font-semibold text-slate-100">{line.code}</span>
+                        <span className="text-slate-500 block text-[11px] mt-0.5 group-hover:text-slate-400">
+                          {line.comment}
+                        </span>
+                      </div>
+                      {isActive && (
+                        <span className="text-royal-400 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-royal-500/20 shrink-0">
+                          Faol
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right: Friendly In-Depth Uzbek Explanation Box */}
+            <div className="lg:col-span-5 bg-white border-2 border-purple-100 rounded-3xl p-6 shadow-sm sticky top-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-2xl bg-purple-100 text-royal-600 flex items-center justify-center font-bold text-sm shrink-0 border border-purple-200">
+                  {selectedLineData.num}-qator
+                </div>
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-royal-600 block">
+                    Qatorma-qator tahlil
+                  </span>
+                  <h4 className="font-extrabold text-slate-900 text-base leading-tight">
+                    {selectedLineData.title}
+                  </h4>
+                </div>
+              </div>
+
+              {/* Code snippet display */}
+              <div className="bg-slate-900 text-emerald-400 p-3 rounded-2xl font-mono text-xs mb-4 shadow-inner overflow-x-auto">
+                {selectedLineData.code}
+              </div>
+
+              {/* Body explanation */}
+              <p className="text-sm text-slate-700 leading-relaxed mb-4">
+                {selectedLineData.body}
+              </p>
+
+              {/* Pro Tip Callout */}
+              <div className="bg-purple-50 border border-purple-200 rounded-2xl p-4">
+                <div className="flex items-center gap-2 text-royal-700 font-bold text-xs uppercase tracking-wider mb-1">
+                  <Icon name="Lightbulb" size={16} className="text-royal-600" />
+                  <span>Professional Maslahat (Pro Tip):</span>
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {selectedLineData.tip}
+                </p>
+              </div>
+
+              {/* Navigation buttons between lines */}
+              <div className="flex items-center justify-between mt-6 pt-4 border-t border-slate-100 text-xs">
+                <button
+                  disabled={activeLine === 1}
+                  onClick={() => {
+                    playSound('click');
+                    setActiveLine(prev => Math.max(1, prev - 1));
+                  }}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 font-semibold"
+                >
+                  <Icon name="ChevronLeft" size={14} /> Oldingi qator
+                </button>
+                <span className="text-slate-400 font-mono">
+                  {activeLine} / {codeLines.length}
+                </span>
+                <button
+                  disabled={activeLine === codeLines.length}
+                  onClick={() => {
+                    playSound('click');
+                    setActiveLine(prev => Math.min(codeLines.length, prev + 1));
+                  }}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 font-semibold"
+                >
+                  Keyingi qator <Icon name="ChevronRight" size={14} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==========================================
+    // TAB 4: KOD YOZISH (AMALIY MASHQ / CHALLENGE)
+    // ==========================================
+    function CodeChallengeSection() {
+      // User selections for blanks
+      const [slot1, setSlot1] = useState(''); // Class name: SimpleImputer
+      const [slot2, setSlot2] = useState(''); // Strategy: 'median'
+      const [slot3, setSlot3] = useState(''); // Train method: fit_transform
+      const [slot4, setSlot4] = useState(''); // Test method: transform
+
+      const [status, setStatus] = useState('idle'); // 'idle' | 'success' | 'error'
+      const [feedbackMessage, setFeedbackMessage] = useState('');
+      const [activeHintIndex, setActiveHintIndex] = useState(0);
+      const [showHints, setShowHints] = useState(false);
+
+      const hints = [
+        "1-Maslahat: Scikit-learn'da yetishmayotgan ma'lumotlarni to'ldiruvchi klass nomi nima? (Simple...)",
+        "2-Maslahat: Tibbiy tahlillarda anomal qon bosimi yoki xolesterin bo'lishi mumkin. Outlier'larga eng chidamli strategiya 'mean' emas, balki 'median'!",
+        "3-Maslahat: Data Leakage xavfidan saqlaning! Train to'plamida fit_transform() chaqiriladi, Test to'plamida esa HECH QACHON fit qilinmaydi, FAQAT transform()!"
+      ];
+
+      // Simulated Medical Dataset
+      const rawMedicalTrain = [
+        { patient: "Bemor #1", age: 45, bp: 120, chol: 210 },
+        { patient: "Bemor #2", age: 52, bp: null, chol: 240 },
+        { patient: "Bemor #3", age: 38, bp: 130, chol: null },
+        { patient: "Bemor #4", age: 60, bp: 140, chol: 190 },
+      ];
+
+      const rawMedicalTest = [
+        { patient: "Bemor #5 (Test)", age: 48, bp: null, chol: 220 },
+        { patient: "Bemor #6 (Test)", age: 55, bp: 125, chol: null },
+      ];
+
+      // Cleaned data preview on success
+      const cleanedMedicalTrain = [
+        { patient: "Bemor #1", age: 45, bp: 120, chol: 210 },
+        { patient: "Bemor #2", age: 52, bp: 125, chol: 240 }, // bp median: 125
+        { patient: "Bemor #3", age: 38, bp: 130, chol: 210 }, // chol median: 210
+        { patient: "Bemor #4", age: 60, bp: 140, chol: 190 },
+      ];
+
+      const cleanedMedicalTest = [
+        { patient: "Bemor #5 (Test)", age: 48, bp: 125, chol: 220 },
+        { patient: "Bemor #6 (Test)", age: 55, bp: 125, chol: 210 },
+      ];
+
+      const handleRunCode = () => {
+        // Validation logic
+        if (!slot1 || !slot2 || !slot3 || !slot4) {
+          playSound('error');
+          setStatus('error');
+          setFeedbackMessage("Iltimos, avval barcha bo'shliqlarni to'ldiring!");
+          return;
+        }
+
+        if (slot1 !== 'SimpleImputer') {
+          playSound('error');
+          setStatus('error');
+          setFeedbackMessage("1-Bo'shliq xato: Scikit-learn'da yetishmayotgan ma'lumotlarni to'ldiruvchi to'g'ri klass — SimpleImputer.");
+          return;
+        }
+
+        if (slot2 !== 'median') {
+          playSound('error');
+          setStatus('error');
+          setFeedbackMessage(
+            "2-Bo'shliq xato: Tibbiyot ma'lumotlarida keskin ekstremal ko'rsatkichlar (Outlier) ko'p bo'ladi. " +
+            "Shuning uchun 'mean' emas, balki eng xavfsiz strategiya bo'lgan 'median' tanlanishi lozim!"
+          );
+          return;
+        }
+
+        if (slot3 !== 'fit_transform') {
+          playSound('error');
+          setStatus('error');
+          setFeedbackMessage("3-Bo'shliq xato: X_train to'plamini ham o'rganish, ham to'ldirish uchun bitta qadamda .fit_transform() metodi ishlatiladi.");
+          return;
+        }
+
+        // Critical Check: Data Leakage
+        if (slot4 === 'fit_transform') {
+          playSound('error');
+          setStatus('error');
+          setFeedbackMessage(
+            "🚨 JIDDIY XATO: DATA LEAKAGE! Siz test to'plamiga (X_test) .fit_transform() qo'lladingiz! " +
+            "Test to'plamida HECH QACHON .fit qilinmaydi! Chunki model kelajakdagi test ma'lumotlarini oldindan o'rganib olmasligi kerak. " +
+            "Test to'plam uchun FAQAT .transform() metodini ishlating!"
+          );
+          return;
+        }
+
+        if (slot4 !== 'transform') {
+          playSound('error');
+          setStatus('error');
+          setFeedbackMessage("4-Bo'shliq xato: X_test to'plamini to'ldirish uchun FAQAT .transform() metodidan foydalaning.");
+          return;
+        }
+
+        // ALL CORRECT!
+        playSound('success');
+        triggerConfetti();
+        setStatus('success');
+        setFeedbackMessage(
+          "🎉 MUKAMMAL NATIJA! Siz kodni 100% to'g'ri yozdingiz! SimpleImputer'ni median strategiyasi bilan sozlab, " +
+          "X_train'da fit_transform, X_test'da esa qat'iy ravishda faqat transform ishlatib Data Leakage xavfining oldini oldingiz!"
+        );
+      };
+
+      const handleResetChallenge = () => {
+        playSound('click');
+        setSlot1('');
+        setSlot2('');
+        setSlot3('');
+        setSlot4('');
+        setStatus('idle');
+        setFeedbackMessage('');
+      };
+
+      return (
+        <div className="space-y-8 animate-fade-in">
+          {/* Mission Briefing */}
+          <div className="bg-gradient-to-r from-purple-50 via-white to-blue-50 border border-purple-200/80 rounded-3xl p-6 shadow-sm">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-royal-600 text-xs font-bold tracking-wide uppercase mb-2">
+                  <Icon name="Target" size={14} />
+                  Amaliy Topshiriq (Code Challenge)
+                </div>
+                <h3 className="text-2xl font-black text-slate-900 tracking-tight">
+                  Klinika AI Muhandisi: Tibbiy Ma'lumotlarni Tozalash
+                </h3>
+                <p className="text-slate-600 text-sm mt-1 max-w-3xl leading-relaxed">
+                  Siz klinika bemorlarining tahlillarini tozalashingiz kerak. Jadvalda <code className="text-slate-800 font-bold">Yosh</code>, <code className="text-slate-800 font-bold">Qon_Bosimi</code> va <code className="text-slate-800 font-bold">Xolesterin</code> ko'rsatkichlari bor. 
+                  Outlier'larga chidamli bo'lishi uchun <strong className="text-purple-700">median</strong> strategiyasini tanlang va <strong className="text-coral-600">Data Leakage</strong> xatosiga aslo yo'l qo'ymang!
+                </p>
+              </div>
+
+              {/* Glowing Hint Button */}
+              <button
+                onClick={() => {
+                  playSound('click');
+                  setShowHints(!showHints);
+                }}
+                className="px-4 py-2.5 rounded-2xl bg-white border-2 border-purple-200 hover:border-royal-500 text-royal-600 font-bold text-xs transition-all flex items-center gap-2 shadow-sm shrink-0"
+              >
+                <Icon name="HelpCircle" size={16} />
+                <span>Maslahat va Yordam (?)</span>
+              </button>
+            </div>
+
+            {/* Expandable Hints Drawer */}
+            {showHints && (
+              <div className="mt-4 pt-4 border-t border-purple-100 bg-white/80 p-4 rounded-2xl animate-fade-in">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold text-royal-700 uppercase tracking-wider flex items-center gap-1.5">
+                    <Icon name="Lightbulb" size={14} /> Bosqichma-bosqich yordam:
+                  </span>
+                  <div className="flex gap-1">
+                    {[0, 1, 2].map(idx => (
+                      <button
+                        key={idx}
+                        onClick={() => setActiveHintIndex(idx)}
+                        className={`w-6 h-6 rounded-lg text-xs font-bold ${
+                          activeHintIndex === idx ? 'bg-royal-500 text-white' : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        {idx + 1}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <p className="text-xs text-slate-700 font-medium">
+                  {hints[activeHintIndex]}
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Interactive Code Editor with Missing Slots */}
+          <div className="bg-slate-950 rounded-3xl p-6 shadow-2xl border border-slate-800 text-white font-mono text-sm">
+            {/* Header */}
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                <span className="text-slate-400 text-xs font-sans ml-2">medical_imputer_challenge.py</span>
+              </div>
+              <span className="text-xs text-purple-400 font-sans font-bold">
+                Bo'shliqlarni to'g'ri to'ldiring
+              </span>
+            </div>
+
+            {/* Code Body with Interactive Selectors */}
+            <div className="space-y-4 py-2 leading-relaxed">
+              {/* Line 1: Import */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-slate-500 select-none text-xs w-6">01</span>
+                <span className="text-purple-400 font-bold">from</span>
+                <span className="text-blue-300">sklearn.impute</span>
+                <span className="text-purple-400 font-bold">import</span>
+                
+                {/* Slot 1 */}
+                <select
+                  value={slot1}
+                  onChange={(e) => {
+                    playSound('click');
+                    setSlot1(e.target.value);
+                  }}
+                  className={`bg-slate-900 border-2 rounded-xl px-3 py-1 font-mono text-xs font-bold transition-all ${
+                    slot1 === 'SimpleImputer' 
+                      ? 'border-emerald-500 text-emerald-400' 
+                      : 'border-purple-500 text-purple-200'
+                  }`}
+                >
+                  <option value="">[1. Klassni tanlang]</option>
+                  <option value="SimpleImputer">SimpleImputer</option>
+                  <option value="DataImputer">DataImputer</option>
+                  <option value="MissingFillRobot">MissingFillRobot</option>
+                </select>
+              </div>
+
+              {/* Line 2: Init Imputer */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-slate-500 select-none text-xs w-6">02</span>
+                <span className="text-slate-200">imputer =</span>
+                <span className="text-yellow-400 font-bold">SimpleImputer</span>
+                <span>(strategy=</span>
+                
+                {/* Slot 2 */}
+                <select
+                  value={slot2}
+                  onChange={(e) => {
+                    playSound('click');
+                    setSlot2(e.target.value);
+                  }}
+                  className={`bg-slate-900 border-2 rounded-xl px-3 py-1 font-mono text-xs font-bold transition-all ${
+                    slot2 === 'median' 
+                      ? 'border-emerald-500 text-emerald-400' 
+                      : 'border-purple-500 text-purple-200'
+                  }`}
+                >
+                  <option value="">[2. Strategiyani tanlang]</option>
+                  <option value="mean">'mean'</option>
+                  <option value="median">'median'</option>
+                  <option value="most_frequent">'most_frequent'</option>
+                  <option value="constant">'constant'</option>
+                </select>
+                <span>)</span>
+              </div>
+
+              {/* Line 3: Train Imputation */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-slate-500 select-none text-xs w-6">03</span>
+                <span className="text-slate-200">X_train_clean = imputer.</span>
+                
+                {/* Slot 3 */}
+                <select
+                  value={slot3}
+                  onChange={(e) => {
+                    playSound('click');
+                    setSlot3(e.target.value);
+                  }}
+                  className={`bg-slate-900 border-2 rounded-xl px-3 py-1 font-mono text-xs font-bold transition-all ${
+                    slot3 === 'fit_transform' 
+                      ? 'border-emerald-500 text-emerald-400' 
+                      : 'border-purple-500 text-purple-200'
+                  }`}
+                >
+                  <option value="">[3. Train metodini tanlang]</option>
+                  <option value="fit_transform">fit_transform</option>
+                  <option value="transform">transform</option>
+                  <option value="fit">fit</option>
+                </select>
+                <span>(X_train)</span>
+              </div>
+
+              {/* Line 4: Test Imputation (Data Leakage test) */}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-slate-500 select-none text-xs w-6">04</span>
+                <span className="text-slate-200">X_test_clean = imputer.</span>
+                
+                {/* Slot 4 */}
+                <select
+                  value={slot4}
+                  onChange={(e) => {
+                    playSound('click');
+                    setSlot4(e.target.value);
+                  }}
+                  className={`bg-slate-900 border-2 rounded-xl px-3 py-1 font-mono text-xs font-bold transition-all ${
+                    slot4 === 'transform' 
+                      ? 'border-emerald-500 text-emerald-400' 
+                      : slot4 === 'fit_transform' 
+                      ? 'border-coral-500 text-coral-400'
+                      : 'border-purple-500 text-purple-200'
+                  }`}
+                >
+                  <option value="">[4. Test metodini tanlang]</option>
+                  <option value="transform">transform (Tavsiya etiladi)</option>
+                  <option value="fit_transform">fit_transform (Diqqat!)</option>
+                  <option value="fit">fit</option>
+                </select>
+                <span>(X_test)</span>
+                <span className="text-slate-500 text-xs font-sans"># Sinov to'plami</span>
+              </div>
+            </div>
+
+            {/* Editor Action Buttons */}
+            <div className="mt-6 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+              <div className="text-xs text-slate-400 font-sans">
+                To'g'ri to'ldirilgan: <strong className="text-white">
+                  {[slot1==='SimpleImputer', slot2==='median', slot3==='fit_transform', slot4==='transform'].filter(Boolean).length} / 4
+                </strong>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={handleResetChallenge}
+                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-sans text-xs font-semibold transition-colors"
+                >
+                  Tozalash
+                </button>
+                <button
+                  onClick={handleRunCode}
+                  className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-sans text-xs font-bold shadow-glow-emerald transition-all duration-200 flex items-center gap-2 hover:scale-[1.02]"
+                >
+                  <Icon name="Play" size={16} />
+                  <span>Kodni tekshirish (Run Code)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Feedback & Results Display */}
+          {status !== 'idle' && (
+            <div className={`p-6 rounded-3xl border-2 transition-all duration-300 ${
+              status === 'success'
+                ? 'bg-emerald-50/80 border-emerald-400 shadow-lg shadow-emerald-500/10'
+                : 'bg-coral-50/80 border-coral-400 shadow-lg shadow-coral-500/10'
+            }`}>
+              <div className="flex items-start gap-4">
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+                  status === 'success' 
+                    ? 'bg-emerald-500 text-white shadow-glow-emerald' 
+                    : 'bg-coral-500 text-white shadow-glow-coral'
+                }`}>
+                  <Icon name={status === 'success' ? 'CheckCircle2' : 'AlertTriangle'} size={24} />
+                </div>
+                <div className="flex-1">
+                  <h4 className={`text-base font-extrabold ${status === 'success' ? 'text-emerald-900' : 'text-coral-900'}`}>
+                    {status === 'success' ? "Muvaffaqiyatli Bajarildi!" : "Xatolik Aniqlindi"}
+                  </h4>
+                  <p className={`text-xs sm:text-sm font-medium mt-1 leading-relaxed ${
+                    status === 'success' ? 'text-emerald-800' : 'text-coral-800'
+                  }`}>
+                    {feedbackMessage}
+                  </p>
+                </div>
+              </div>
+
+              {/* If Success: Render Cleaned Result Table */}
+              {status === 'success' && (
+                <div className="mt-6 pt-6 border-t border-emerald-200">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider flex items-center gap-2">
+                      <Icon name="CheckCheck" size={16} className="text-emerald-600" />
+                      Tozalangan Train va Test Jadvallari Natijasi:
+                    </span>
+                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-800">
+                      0 ta NaN qoldi
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Cleaned Train Table */}
+                    <div className="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm">
+                      <div className="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+                        <Icon name="Database" size={14} className="text-emerald-600" />
+                        X_train_clean (To'ldirilgan)
+                      </div>
+                      <div className="overflow-x-auto text-xs font-mono">
+                        <table className="w-full text-left">
+                          <thead>
+                            <tr className="border-b text-slate-400">
+                              <th className="pb-1.5">Bemor</th>
+                              <th className="pb-1.5">Yosh</th>
+                              <th className="pb-1.5">Qon Bosimi</th>
+                              <th className="pb-1.5">Xolesterin</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 text-slate-800">
+                            {cleanedMedicalTrain.map((p, i) => (
+                              <tr key={i} className="hover:bg-emerald-50/50">
+                                <td className="py-1.5 font-sans font-medium text-slate-600">{p.patient}</td>
+                                <td className="py-1.5">{p.age}</td>
+                                <td className="py-1.5 text-emerald-700 font-bold">{p.bp}</td>
+                                <td className="py-1.5 text-emerald-700 font-bold">{p.chol}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    {/* Cleaned Test Table */}
+                    <div className="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm">
+                      <div className="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+                        <Icon name="Lock" size={14} className="text-electric-600" />
+                        X_test_clean (Faqat Train bilimi bilan to'ldirilgan)
+                      </div>
+                      <div className="overflow-x-auto text-xs font-mono">
+                        <table className="w-full text-left">
+                          <thead>
+                            <tr className="border-b text-slate-400">
+                              <th className="pb-1.5">Bemor</th>
+                              <th className="pb-1.5">Yosh</th>
+                              <th className="pb-1.5">Qon Bosimi</th>
+                              <th className="pb-1.5">Xolesterin</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 text-slate-800">
+                            {cleanedMedicalTest.map((p, i) => (
+                              <tr key={i} className="hover:bg-emerald-50/50">
+                                <td className="py-1.5 font-sans font-medium text-slate-600">{p.patient}</td>
+                                <td className="py-1.5">{p.age}</td>
+                                <td className="py-1.5 text-emerald-700 font-bold">{p.bp}</td>
+                                <td className="py-1.5 text-emerald-700 font-bold">{p.chol}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ==========================================
+    // MAIN APP COMPONENT
+    // ==========================================
+    function App() {
+      const [activeTab, setActiveTab] = useState('theory'); // 'theory' | 'practice' | 'code' | 'challenge'
+
+      const tabs = [
+        { id: 'theory', label: "1. Nazariya (O'qib tushunish)", icon: 'BookOpen', badge: "Analogi & Qoidalar" },
+        { id: 'practice', label: "2. Amaliyot (Interaktiv)", icon: 'FlaskConical', badge: "Jadval & Robot" },
+        { id: 'code', label: "3. Kodni ko'rish (Explorer)", icon: 'Code', badge: "Python & Scikit-Learn" },
+        { id: 'challenge', label: "4. Kod yozish (Mashq)", icon: 'Sparkles', badge: "Amaliy Challenge" },
+      ];
+
+      return (
+        <div className="min-h-screen bg-white text-slate-900 pb-20">
+          {/* Top Brand Navbar */}
+          <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between py-3">
+              {/* Brand Logo & Platform Title */}
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-electric-600 via-royal-500 to-emerald-400 p-0.5 shadow-md shadow-blue-500/20">
+                  <div className="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
+                    <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-tr from-electric-600 to-royal-600 text-lg">
+                      AI
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-black text-xl tracking-tight text-slate-900">AIGrow</span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-electric-600 border border-blue-200">
+                      ML Moduli #04
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 font-medium">
+                    Missing Data & SimpleImputer Interaktiv Darsligi
+                  </p>
+                </div>
+              </div>
+
+              {/* Language & Platform Status */}
+              <div className="hidden sm:flex items-center gap-3">
+                <div className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>O'zbekcha darslik</span>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Content Area */}
+          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+            {/* Title & Topic Breadcrumb */}
+            <div className="mb-8">
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-royal-600 uppercase tracking-wider mb-2">
+                <span>Mashinali O'rganish (Machine Learning)</span>
+                <span>•</span>
+                <span>Ma'lumotlarni Oldindan Qayta Ishlash (Data Preprocessing)</span>
+              </div>
+              <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                Missing Data & SimpleImputer
+              </h1>
+              <p className="text-slate-600 text-sm sm:text-base mt-2 max-w-3xl">
+                Jadvallardagi bo'sh kataklar (<code className="text-coral-600 font-bold bg-coral-50 px-1.5 py-0.5 rounded border border-coral-200">NaN</code>) bilan professional ishlash, 4 xil to'ldirish strategiyasi va Data Leakage xatosidan saqlanish usuli.
+              </p>
+            </div>
+
+            {/* Navigation Tabs Bar */}
+            <div className="flex items-center gap-2 p-1.5 bg-slate-100/90 rounded-2xl mb-8 overflow-x-auto border border-slate-200/80">
+              {tabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => {
+                      playSound('click');
+                      setActiveTab(tab.id);
+                    }}
+                    className={`flex-1 min-w-[200px] px-4 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2.5 relative ${
+                      isActive
+                        ? 'bg-white text-slate-900 shadow-md shadow-slate-200/70 border border-slate-200/60'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                    }`}
+                  >
+                    <Icon 
+                      name={tab.icon} 
+                      size={18} 
+                      className={isActive ? 'text-royal-600' : 'text-slate-400'} 
+                    />
+                    <span>{tab.label}</span>
+                    {isActive && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-royal-500"></span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Tab View */}
+            <div className="transition-all duration-300">
+              {activeTab === 'theory' && (
+                <TheorySection onSwitchToPractice={() => setActiveTab('practice')} />
+              )}
+              {activeTab === 'practice' && (
+                <PracticeSection />
+              )}
+              {activeTab === 'code' && (
+                <CodeExplorerSection />
+              )}
+              {activeTab === 'challenge' && (
+                <CodeChallengeSection />
+              )}
+            </div>
+          </main>
+
+          {/* Footer Note */}
+          <footer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20 pt-8 border-t border-slate-100 text-center text-xs text-slate-400">
+            <p>AIGrow Ta'lim Platformasi uchun maxsus tayyorlangan interaktiv o'quv moduli.</p>
+            <p className="mt-1">Scikit-Learn, Pandas & Machine Learning asoslari — O'zbek tilida.</p>
+          </footer>
+        </div>
+      );
+    }
+
+    // Render the React application
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

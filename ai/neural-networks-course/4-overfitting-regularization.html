@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7-dars: Overfitting, Generalization va Regularization</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Crisp light-mode range slider styling for projectors */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 24px;
+      width: 24px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 3px solid #ffffff;
+      margin-top: -8px;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .slide-enter {
+      animation: slideFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-50 text-slate-900 selection:bg-indigo-600 selection:text-white">
+
+  <!-- Top Navigation & Progress Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="w-full h-1.5 bg-slate-200">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-600 via-emerald-500 to-amber-500 transition-all duration-300" style="width: 8.33%;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button id="openMenuBtn" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-sm font-bold transition">
+          <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span class="hidden sm:inline">Slaydlar ro'yxati</span>
+        </button>
+        <div class="hidden md:flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">AI / Neyron Tarmoqlar</span>
+          <span>•</span>
+          <span>7-dars (80 daqiqa)</span>
+        </div>
+      </div>
+
+      <div id="headerSlideTitle" class="text-sm sm:text-base font-extrabold text-slate-800 truncate max-w-xs sm:max-w-md md:max-w-lg text-center">
+        1. 7-dars: Kirish va Reja
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="slideCounter" class="font-mono-code text-sm sm:text-base font-extrabold px-3.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700">
+          1 / 12
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slide Drawer / Overview Modal -->
+  <div id="slideDrawerBackdrop" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200">
+    <div id="slideDrawer" class="fixed inset-y-0 left-0 w-full max-w-md bg-white border-r border-slate-200 p-6 overflow-y-auto shadow-2xl transform -translate-x-full transition-transform duration-300">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">7-dars rejasi (12 ta slayd)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Istalgan slaydga o'tish uchun bosing</p>
+        </div>
+        <button id="closeMenuBtn" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="drawerList" class="mt-4 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Main Slide Stage -->
+  <main class="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-10 py-6">
+    <div id="slideStage" class="w-full max-w-6xl min-h-[550px] bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-10 lg:p-12 shadow-xl shadow-slate-200/60 relative overflow-hidden flex flex-col justify-between">
+      <!-- Dynamic Slide Content Injected Here -->
+    </div>
+  </main>
+
+  <!-- Bottom Navigation Footer -->
+  <footer class="sticky bottom-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 py-3 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <button id="prevBtn" class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-300 text-slate-800 font-bold text-sm sm:text-base transition active:scale-95">
+        <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Oldingi</span>
+      </button>
+
+      <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-medium">
+        <kbd class="px-2 py-1 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono-code font-bold">←</kbd>
+        <kbd class="px-2 py-1 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono-code font-bold">→</kbd>
+        <span>yoki</span>
+        <kbd class="px-2 py-1 rounded bg-slate-100 border border-slate-300 text-slate-700 font-mono-code font-bold">Space</kbd>
+        <span>tugmalari bilan boshqaring</span>
+      </div>
+
+      <button id="nextBtn" class="flex items-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition active:scale-95">
+        <span>Keyingi</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // LESSON 7 METADATA & STATE (UZBEK LANGUAGE - LIGHT MODE)
+    // =========================================================================
+    const slidesMeta = [
+      { id: 1, title: "7-dars: Kirish va Reja", tag: "Kirish" },
+      { id: 2, title: "Imtihonga tayyorgarlik o'xshatishi", tag: "Tushuncha" },
+      { id: 3, title: "Egri chiziq moslashtirish (Curve Fitting)", tag: "Interaktiv" },
+      { id: 4, title: "Train, Validation va Test to'plamlari", tag: "Interaktiv" },
+      { id: 5, title: "Train Loss va Validation Loss grafiklari", tag: "Interaktiv" },
+      { id: 6, title: "Regularization (Cheklovlar) nima?", tag: "Nazariya" },
+      { id: 7, title: "Early Stopping (Erta to'xtatish)", tag: "Vizual" },
+      { id: 8, title: "Dropout simulyatori (Neyronlarni o'chirish)", tag: "Interaktiv" },
+      { id: 9, title: "Weight Decay / L2 Regularization", tag: "Interaktiv" },
+      { id: 10, title: "Data Augmentation (MNIST misolida)", tag: "Interaktiv" },
+      { id: 11, title: "Bilimni tekshiramiz (Mini-Quiz)", tag: "Savol-Javob" },
+      { id: 12, title: "Xulosa va 8-darsga ko'prik", tag: "Yakun" }
+    ];
+
+    let currentSlide = 0;
+
+    const appState = {
+      // Slide 3: Curve fitting
+      fitMode: 'balanced', // 'underfit' | 'balanced' | 'overfit'
+      showTestPoints: false,
+
+      // Slide 4: Train/Val/Test split
+      trainPct: 70,
+
+      // Slide 5: Epoch curve simulator
+      epoch: 32,
+
+      // Slide 8: Dropout simulator
+      dropoutRate: 0.5,
+      droppedH1: [false, true, false, true, false],
+      droppedH2: [true, false, true, false],
+
+      // Slide 9: L2 penalty
+      l2Lambda: 0.5,
+
+      // Slide 10: MNIST Augmentation
+      augDigit: '5',
+      augRotate: 0,
+      augShiftX: 0,
+      augZoom: 1,
+      augNoise: false,
+
+      // Slide 11: Quiz
+      quizAnswers: {}
+    };
+
+    // =========================================================================
+    // SLIDE ROUTER
+    // =========================================================================
+    function renderSlideContent(index) {
+      switch (index) {
+        case 0: return renderSlide1();
+        case 1: return renderSlide2();
+        case 2: return renderSlide3();
+        case 3: return renderSlide4();
+        case 4: return renderSlide5();
+        case 5: return renderSlide6();
+        case 6: return renderSlide7();
+        case 7: return renderSlide8();
+        case 8: return renderSlide9();
+        case 9: return renderSlide10();
+        case 10: return renderSlide11();
+        case 11: return renderSlide12();
+        default: return renderSlide1();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 1: TITLE SLIDE
+    // -------------------------------------------------------------------------
+    function renderSlide1() {
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between relative z-10">
+          <!-- Soft decorative pastel circles -->
+          <div class="absolute -top-24 -right-24 w-80 h-80 bg-indigo-100/80 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-emerald-100/80 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="px-4 py-1.5 rounded-full bg-indigo-600 text-white font-extrabold text-sm shadow-sm">
+              7-DARS
+            </span>
+            <span class="px-4 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-sm">
+              ⏱ 80 daqiqa • Amaliy va Vizual
+            </span>
+            <span class="px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold text-sm">
+              Model Sifati va Himoyasi
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-6">
+            <div class="lg:col-span-7 space-y-5">
+              <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-black tracking-tight leading-tight text-slate-900">
+                Overfitting, <span class="text-indigo-600">Generalization</span> va Regularization
+              </h1>
+              <p class="text-lg sm:text-xl text-slate-600 leading-relaxed max-w-2xl">
+                Neyron tarmoq MNIST raqamlarini shunchaki <strong>yodlab olishining</strong> oldini olish va uni yangi rasmlarni ham <strong>haqiqatdan tushunishga</strong> o'rgatish sirlari.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+                <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200">
+                  <div class="text-rose-600 font-extrabold text-xs uppercase tracking-wider">1-QISM: MUAMMO</div>
+                  <div class="font-extrabold text-slate-900 mt-1">Overfitting</div>
+                  <div class="text-xs text-slate-600 mt-0.5">Ma'lumotni yodlab olish kasalligi</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                  <div class="text-emerald-700 font-extrabold text-xs uppercase tracking-wider">2-QISM: MAQSAD</div>
+                  <div class="font-extrabold text-slate-900 mt-1">Generalization</div>
+                  <div class="text-xs text-slate-600 mt-0.5">Yangi testlarda ham yuqori aniqlik</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+                  <div class="text-indigo-700 font-extrabold text-xs uppercase tracking-wider">3-QISM: DAVO</div>
+                  <div class="font-extrabold text-slate-900 mt-1">Regularization</div>
+                  <div class="text-xs text-slate-600 mt-0.5">Early Stopping, Dropout, L2</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual Hero Comparison Card -->
+            <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-3xl p-6 space-y-4 shadow-inner">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 text-center">
+                5-darsdagi MNIST muammosi:
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-slate-200 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-slate-500">Mashq (Train) aniqligi</div>
+                  <div class="text-2xl font-black text-emerald-600 font-mono-code">99.9%</div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">A'lo!</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-rose-200 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-slate-500">Yangi (Test) aniqligi</div>
+                  <div class="text-2xl font-black text-rose-600 font-mono-code">72.4%</div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">Nimaga?! 😱</span>
+              </div>
+              <p class="text-xs text-slate-600 text-center leading-relaxed">
+                Bugungi darsda aynan shu farqning sababini va uni qanday bartaraf etishni o'rganamiz!
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-200 text-sm text-slate-500">
+            <div>6-dars xulosasi: Aktivatsiya funksiyalari, Loss va Chuqur qatlamlar</div>
+            <button onclick="goToSlide(1)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm transition">
+              Darsni boshlash →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 2: REAL-LIFE EXAM ANALOGY
+    // -------------------------------------------------------------------------
+    function renderSlide2() {
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Hayotiy O'xshatish</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-1">Imtihonga tayyorgarlik: 3 xil talaba</h2>
+            <p class="text-slate-600 text-base sm:text-lg mt-1">
+              Neyron tarmoq ham xuddi imtihonga tayyorlanayotgan talabaga o'xshaydi.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Card 1: Underfitting -->
+            <div class="p-6 rounded-3xl bg-amber-50/60 border-2 border-amber-200 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-amber-200/80 text-amber-900 text-xs font-extrabold">UNDERFITTING</span>
+                  <span class="text-3xl">😴</span>
+                </div>
+                <h3 class="text-xl font-black text-slate-900">1. Yetarlicha o'qimagan talaba</h3>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  Kitobni deyarli ochmagan. Na darsdagi misollarni yecha oladi, na imtihondagi yangi savollarni.
+                </p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-white border border-amber-200 text-xs space-y-1 font-mono-code">
+                <div class="flex justify-between"><span>Mashq (Train):</span><span class="font-bold text-amber-700">55% (Past)</span></div>
+                <div class="flex justify-between"><span>Imtihon (Test):</span><span class="font-bold text-amber-700">52% (Past)</span></div>
+              </div>
+            </div>
+
+            <!-- Card 2: Generalization (Ideal) -->
+            <div class="p-6 rounded-3xl bg-emerald-50/70 border-2 border-emerald-400 shadow-lg shadow-emerald-100 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">GENERALIZATION ✅</span>
+                  <span class="text-3xl">🧠</span>
+                </div>
+                <h3 class="text-xl font-black text-slate-900">2. Qoidani tushungan talaba</h3>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  Formulalarning <strong>mohiyatini</strong> tushungan. Imtihonda raqamlar o'zgargan yangi masala tushsa ham bemalol yechadi!
+                </p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-white border border-emerald-300 text-xs space-y-1 font-mono-code">
+                <div class="flex justify-between"><span>Mashq (Train):</span><span class="font-bold text-emerald-700">96% (Yuqori)</span></div>
+                <div class="flex justify-between"><span>Imtihon (Test):</span><span class="font-bold text-emerald-700">95% (Yuqori!)</span></div>
+              </div>
+            </div>
+
+            <!-- Card 3: Overfitting -->
+            <div class="p-6 rounded-3xl bg-rose-50/60 border-2 border-rose-200 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-rose-200/80 text-rose-900 text-xs font-extrabold">OVERFITTING ❌</span>
+                  <span class="text-3xl">🦜</span>
+                </div>
+                <h3 class="text-xl font-black text-slate-900">3. Javoblarni yodlab olgan talaba</h3>
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  "1-savol B, 2-savol C" deb yodlagan. Eski testda 100% oladi, lekin imtihonda savol sal o'zgarsa — <strong>yiqiladi!</strong>
+                </p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-white border border-rose-200 text-xs space-y-1 font-mono-code">
+                <div class="flex justify-between"><span>Mashq (Train):</span><span class="font-bold text-emerald-700">100% (Yodlagan)</span></div>
+                <div class="flex justify-between"><span>Imtihon (Test):</span><span class="font-bold text-rose-600">64% (Yiqildi!)</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-sm sm:text-base text-indigo-950 font-medium text-center">
+            🎯 <strong>Asosiy maqsadimiz:</strong> Model mashq ma'lumotlarini yodlab olmasdan, umumiy qonuniyatni (<strong>Generalization</strong>) o'rganishi kerak!
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 3: INTERACTIVE POLYNOMIAL CURVE FITTING PLAYGROUND
+    // -------------------------------------------------------------------------
+    function renderSlide3() {
+      const mode = appState.fitMode;
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-5">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Vizual Laboratoriya</span>
+              <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-1">Egri chiziq moslashtirish (Curve Fitting)</h2>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setFitMode('underfit')" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border transition ${mode === 'underfit' ? 'bg-amber-500 text-white border-amber-600 shadow-md' : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'}">
+                📏 Underfitting (Juda sodda)
+              </button>
+              <button onclick="setFitMode('balanced')" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border transition ${mode === 'balanced' ? 'bg-emerald-600 text-white border-emerald-700 shadow-md' : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'}">
+                ✅ Generalization (Ideal)
+              </button>
+              <button onclick="setFitMode('overfit')" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border transition ${mode === 'overfit' ? 'bg-rose-600 text-white border-rose-700 shadow-md' : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'}">
+                〰️ Overfitting (Yodlab olish)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-3xl p-4 flex flex-col items-center">
+              <canvas id="curveCanvas" class="w-full h-72 sm:h-80 rounded-2xl bg-white border border-slate-200"></canvas>
+              <div class="flex flex-wrap items-center justify-between w-full mt-3 px-1 gap-2">
+                <div class="flex items-center gap-4 text-xs font-semibold text-slate-600">
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span> Mashq (Train) nuqtalari</span>
+                  ${appState.showTestPoints ? `<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> Yangi (Test) nuqtalari</span>` : ''}
+                </div>
+                <button onclick="toggleTestPoints()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition ${appState.showTestPoints ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-indigo-600 text-white border-indigo-700 shadow-sm'}">
+                  ${appState.showTestPoints ? "Test nuqtalarini yashirish" : "+ Yangi test nuqtalarini qo'shish"}
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-4">
+              ${mode === 'underfit' ? `
+                <div class="p-6 rounded-3xl bg-amber-50 border border-amber-300 space-y-3">
+                  <span class="px-3 py-1 rounded-full bg-amber-200 text-amber-900 text-xs font-extrabold">UNDERFITTING (YETARLICHA O'RGANMASLIK)</span>
+                  <h3 class="text-xl font-black text-slate-900">Chiziq juda sodda!</h3>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    Model egri qonuniyatni ko'ra olmayapti va hamma nuqtalar orasidan bitta to'g'ri chiziq tortib qo'ygan. Mashq nuqtalarida ham xato katta.
+                  </p>
+                  <div class="p-3 rounded-xl bg-white border border-amber-200 font-mono-code text-xs text-amber-800 font-bold">
+                    Train xatosi: Katta • Test xatosi: Katta
+                  </div>
+                </div>
+              ` : mode === 'balanced' ? `
+                <div class="p-6 rounded-3xl bg-emerald-50 border border-emerald-300 space-y-3">
+                  <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">GENERALIZATION (IDEAL MUVOZANAT)</span>
+                  <h3 class="text-xl font-black text-slate-900">Silliq va to'g'ri egri chiziq!</h3>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    Model tasodifiy shovqinlarning ketidan quvmaydi, balki umumiy yo'nalishni ushlaydi. <strong>Yangi test nuqtalari</strong> qo'shilganda ham chiziq ularga juda yaqin tushadi!
+                  </p>
+                  <div class="p-3 rounded-xl bg-white border border-emerald-200 font-mono-code text-xs text-emerald-800 font-bold">
+                    Train xatosi: Kichik • Test xatosi: Kichik ✅
+                  </div>
+                </div>
+              ` : `
+                <div class="p-6 rounded-3xl bg-rose-50 border border-rose-300 space-y-3">
+                  <span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold">OVERFITTING (HADDAN TASHQARI MOSLASHISH)</span>
+                  <h3 class="text-xl font-black text-slate-900">Har bir nuqtani yodlab oldi!</h3>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    Chiziq ilondek buralib, barcha ko'k nuqtalarning ustidan o'tdi (Train xato = 0). Lekin <strong>"Yangi test nuqtalarini qo'shish"</strong> tugmasini bosing — chiziq ulardan qanchalik uzoqqa sakrab ketganini ko'rasiz!
+                  </p>
+                  <div class="p-3 rounded-xl bg-white border border-rose-200 font-mono-code text-xs text-rose-700 font-bold">
+                    Train xatosi: ~0 • Test xatosi: JUDA KATTA! ❌
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 4: TRAIN, VALIDATION, AND TEST SPLITS
+    // -------------------------------------------------------------------------
+    function renderSlide4() {
+      const train = appState.trainPct;
+      const remain = 100 - train;
+      const val = Math.floor(remain / 2);
+      const test = remain - val;
+
+      const totalSamples = 60000; // MNIST size
+      const trainCount = Math.round((train / 100) * totalSamples);
+      const valCount = Math.round((val / 100) * totalSamples);
+      const testCount = totalSamples - trainCount - valCount;
+
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Ma'lumotlarni To'g'ri Taqsimlash</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-1">Train, Validation va Test to'plamlari</h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-1">
+              Model haqiqatdan o'rganganini tekshirish uchun ma'lumotlarni 3 qismga bo'lamiz (Masalan: MNIST 60,000 ta rasm).
+            </p>
+          </div>
+
+          <!-- Interactive Split Bar -->
+          <div class="p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-800 text-sm sm:text-base">Taqsimot nisbatini o'zgartirib ko'ring:</span>
+              <span class="font-mono-code text-xs sm:text-sm font-bold px-3 py-1 rounded-xl bg-white border border-slate-300 text-indigo-700">
+                ${train}% Train / ${val}% Validation / ${test}% Test
+              </span>
+            </div>
+
+            <!-- Stacked Visual Bar -->
+            <div class="w-full h-12 rounded-2xl overflow-hidden flex font-extrabold text-xs sm:text-sm text-white shadow-inner">
+              <div class="bg-indigo-600 flex items-center justify-center transition-all duration-200" style="width: ${train}%">
+                Train (${train}%)
+              </div>
+              <div class="bg-amber-500 flex items-center justify-center transition-all duration-200" style="width: ${val}%">
+                Val (${val}%)
+              </div>
+              <div class="bg-emerald-600 flex items-center justify-center transition-all duration-200" style="width: ${test}%">
+                Test (${test}%)
+              </div>
+            </div>
+
+            <input type="range" min="50" max="80" step="2" value="${train}" oninput="updateSplitTrain(this.value)" class="w-full" />
+          </div>
+
+          <!-- 3 Cards Explanation -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-5 rounded-3xl bg-white border-2 border-indigo-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-extrabold">1. TRAIN SET</span>
+                <span class="font-mono-code text-xs font-bold text-slate-500">${trainCount.toLocaleString()} ta rasm</span>
+              </div>
+              <h3 class="text-lg font-black text-slate-900">Darslik va Uyga vazifa</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Model aynan shu rasmlarni ko'rib, o'z vaznlarini (<span class="font-mono-code">w</span>) yangilaydi.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-white border-2 border-amber-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">2. VALIDATION SET</span>
+                <span class="font-mono-code text-xs font-bold text-slate-500">${valCount.toLocaleString()} ta rasm</span>
+              </div>
+              <h3 class="text-lg font-black text-slate-900">Sinov testi (Repititsiya)</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Har epoch oxirida modelni tekshirib turamiz: "Yodlashni boshlamadimi?" Sozlamalarni shu yerda tanlaymiz.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-white border-2 border-emerald-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-extrabold">3. TEST SET 🔒</span>
+                <span class="font-mono-code text-xs font-bold text-slate-500">${testCount.toLocaleString()} ta rasm</span>
+              </div>
+              <h3 class="text-lg font-black text-slate-900">Yakuniy Davlat Imtihoni</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Qulflangan seyf! Model uni mashq paytida <strong>hech qachon ko'rmaydi</strong>. Faqat eng oxirida haqiqiy baho uchun ochiladi.
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 5: READING THE TRAINING CURVES (TRAIN LOSS VS VALIDATION LOSS)
+    // -------------------------------------------------------------------------
+    function renderSlide5() {
+      const ep = appState.epoch;
+      // Compute realistic synthetic losses for epoch 1..100
+      const trainLoss = (0.95 * Math.exp(-ep / 24) + 0.04).toFixed(3);
+      const valLoss = (0.98 * Math.exp(-ep / 22) + 0.14 + Math.max(0, (ep - 35) * 0.0085)).toFixed(3);
+
+      let statusZone = 'learning';
+      if (ep < 28) statusZone = 'learning';
+      else if (ep <= 42) statusZone = 'sweet';
+      else statusZone = 'overfitting';
+
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Diagnostika</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-1">Train Loss va Validation Loss grafiklarini o'qish</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-3xl p-4">
+              <canvas id="lossCurveCanvas" class="w-full h-72 sm:h-80 rounded-2xl bg-white border border-slate-200"></canvas>
+              <div class="flex flex-wrap items-center justify-center gap-5 mt-3 text-xs font-bold text-slate-700">
+                <span class="flex items-center gap-1.5"><span class="w-4 h-1 bg-indigo-600 inline-block rounded"></span> Train Loss (Mashq xatosi)</span>
+                <span class="flex items-center gap-1.5"><span class="w-4 h-1 bg-rose-500 inline-block rounded"></span> Validation Loss (Sinov xatosi)</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Optimal nuqta (~35-epoch)</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between">
+                  <label class="font-extrabold text-slate-800">Mashq davri (Epoch):</label>
+                  <span id="epochBadge" class="font-mono-code text-lg font-black px-3 py-1 rounded-xl bg-indigo-600 text-white">
+                    Epoch ${ep} / 100
+                  </span>
+                </div>
+
+                <input type="range" min="1" max="100" step="1" value="${ep}" oninput="updateEpochSlider(this.value)" class="w-full" />
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="p-3 rounded-2xl bg-white border border-indigo-200">
+                    <div class="text-xs font-bold text-slate-500">Train Loss</div>
+                    <div id="readoutTrainLoss" class="font-mono-code text-xl font-black text-indigo-600 mt-0.5">${trainLoss}</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-white border border-rose-200">
+                    <div class="text-xs font-bold text-slate-500">Validation Loss</div>
+                    <div id="readoutValLoss" class="font-mono-code text-xl font-black text-rose-600 mt-0.5">${valLoss}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="epochStatusCard" class="p-5 rounded-3xl border-2 ${
+                statusZone === 'learning' ? 'bg-amber-50 border-amber-300' :
+                statusZone === 'sweet' ? 'bg-emerald-50 border-emerald-400' :
+                'bg-rose-50 border-rose-300'
+              }">
+                ${statusZone === 'learning' ? `
+                  <div class="font-black text-amber-900 text-base">📉 1-bosqich: Faol o'rganish davri</div>
+                  <p class="text-xs sm:text-sm text-slate-700 mt-1">Ikkala xato ham pastga tushmoqda. Model hali umumiy qonuniyatlarni o'rganyapti.</p>
+                ` : statusZone === 'sweet' ? `
+                  <div class="font-black text-emerald-900 text-base">🎯 2-bosqich: ENG IDEAL NUQTA (Sweet Spot)!</div>
+                  <p class="text-xs sm:text-sm text-slate-700 mt-1">Validation Loss eng minimal darajada! Aynan shu yerda mashqni to'xtatish kerak.</p>
+                ` : `
+                  <div class="font-black text-rose-900 text-base">⚠️ 3-bosqich: OVERFITTING ZONASI!</div>
+                  <p class="text-xs sm:text-sm text-slate-700 mt-1">Train Loss tushishda davom etyapti, lekin <strong>Validation Loss tepaga ko'tarilmoqda!</strong> Model yodlashni boshladi.</p>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 6: WHAT IS REGULARIZATION? OVERVIEW
+    // -------------------------------------------------------------------------
+    function renderSlide6() {
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">3-Qism: Himoya Usullari</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-1">Regularization (Cheklovlar qo'yish) nima?</h2>
+            <p class="text-slate-600 text-base sm:text-lg mt-2 max-w-3xl">
+              Regularization — bu neyron tarmoqqa ataylab <strong>sog'lom cheklovlar</strong> qo'yish orqali uni yodlab olishdan qaytaruvchi texnikalar to'plami.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Weapon 1 -->
+            <div class="p-6 rounded-3xl bg-white border-2 border-amber-200 hover:border-amber-400 shadow-sm transition space-y-4">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl font-black">
+                ⏱️
+              </div>
+              <h3 class="text-xl font-black text-slate-900">1. Early Stopping</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                <strong>Erta to'xtatish:</strong> Validation Loss yomonlashishni boshlagan zahoti mashqni to'xtatish va eng yaxshi holatni saqlab qolish.
+              </p>
+              <div class="text-xs font-bold text-amber-800 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200">
+                Eng oddiy va eng ko'p ishlatiladigan usul!
+              </div>
+            </div>
+
+            <!-- Weapon 2 -->
+            <div class="p-6 rounded-3xl bg-white border-2 border-indigo-200 hover:border-indigo-400 shadow-sm transition space-y-4">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl font-black">
+                🎲
+              </div>
+              <h3 class="text-xl font-black text-slate-900">2. Dropout</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                <strong>Neyronlarni vaqtincha o'chirish:</strong> Mashq paytida har qadamda tasodifiy neyronlarni o'chirib qo'yish, toki qolganlari mustaqil o'rgansin.
+              </p>
+              <div class="text-xs font-bold text-indigo-800 bg-indigo-50 px-3 py-2 rounded-xl border border-indigo-200">
+                Chuqur tarmoqlarda super samarali!
+              </div>
+            </div>
+
+            <!-- Weapon 3 -->
+            <div class="p-6 rounded-3xl bg-white border-2 border-emerald-200 hover:border-emerald-400 shadow-sm transition space-y-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-black">
+                ⚖️
+              </div>
+              <h3 class="text-xl font-black text-slate-900">3. Weight Decay (L2)</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                <strong>Vaznlarni kichraytirish:</strong> Juda katta vazn (<span class="font-mono-code">w</span>) qiymatlarini jarimaga tortish orqali chiziqni silliq ushlab turish.
+              </p>
+              <div class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200">
+                Modelni sodda va barqaror qiladi!
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-sm text-slate-700 text-center">
+            Keyingi 3 ta slaydda har bir usulning ichki mexanizmini jonli simulyatorlarda ko'rib chiqamiz!
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 7: EARLY STOPPING VISUAL TIMELINE
+    // -------------------------------------------------------------------------
+    function renderSlide7() {
+      const steps = [
+        { ep: "Epoch 10", val: "0.42", status: "Yaxshilandi", color: "bg-slate-100 border-slate-300 text-slate-700", badge: "💾 Saqlandi" },
+        { ep: "Epoch 25", val: "0.21", status: "Yaxshilandi", color: "bg-slate-100 border-slate-300 text-slate-700", badge: "💾 Saqlandi" },
+        { ep: "Epoch 35", val: "0.15", status: "ENG MINIMAL!", color: "bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-200", badge: "🏆 BEST MODEL" },
+        { ep: "Epoch 36", val: "0.16", status: "Patience: 1 / 5", color: "bg-amber-50 border-amber-300 text-amber-900", badge: "⏳ Kutamiz" },
+        { ep: "Epoch 40", val: "0.24", status: "Patience: 5 / 5", color: "bg-rose-50 border-rose-400 text-rose-900", badge: "🛑 STOP!" }
+      ];
+
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">1-Usul: Early Stopping</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-1">Early Stopping va "Patience" (Sabr) tushunchasi</h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-1">
+              Ba'zan Validation Loss 1-2 epoch ko'tarilib, keyin yana tushishi mumkin. Shuning uchun biz modelga <strong>Sabr (Patience = 5 epoch)</strong> beramiz.
+            </p>
+          </div>
+
+          <!-- Timeline Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            ${steps.map(st => `
+              <div class="p-4 rounded-2xl border-2 ${st.color} flex flex-col justify-between space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono-code text-xs font-black">${st.ep}</span>
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-white/90 border border-current/20">${st.badge}</span>
+                </div>
+                <div>
+                  <div class="text-xs opacity-75">Validation Loss:</div>
+                  <div class="font-mono-code text-2xl font-black">${st.val}</div>
+                </div>
+                <div class="text-xs font-bold pt-2 border-t border-black/10">${st.status}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Explanation Box -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+              <h3 class="font-extrabold text-emerald-950 text-base">🏆 Qaysi modelni olamiz?</h3>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Epoch 40 da to'xtaganimizda, biz 40-epochdagi yomon modelni emas, balki <strong>35-epochda saqlab qo'yilgan "Best Model"</strong> faylini qaytarib olamiz!
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+              <h3 class="font-extrabold text-indigo-950 text-base">⚡ Qo'shimcha foydasi:</h3>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                100 epoch kutib o'tirmasdan 40-epochdayoq mashqni tugatamiz — ham <strong>vaqt</strong>, ham <strong>elektr/GPU resursi</strong> tejaladi.
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 8: INTERACTIVE DROPOUT SIMULATOR
+    // -------------------------------------------------------------------------
+    function renderSlide8() {
+      const ratePct = Math.round(appState.dropoutRate * 100);
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">2-Usul: Dropout</span>
+              <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-1">Dropout — Neyronlarni vaqtincha o'chirish</h2>
+            </div>
+
+            <button onclick="resampleDropout()" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/20 transition active:scale-95">
+              🎲 Keyingi qadam (Forward Pass)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Network Canvas -->
+            <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-3xl p-4">
+              <canvas id="dropoutCanvas" class="w-full h-72 sm:h-80 rounded-2xl bg-white border border-slate-200"></canvas>
+              <div class="flex flex-wrap items-center justify-center gap-5 mt-3 text-xs font-bold text-slate-600">
+                <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-indigo-600 inline-block"></span> Faol neyron</span>
+                <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-rose-100 border-2 border-rose-500 inline-block"></span> O'chirilgan neyron (Dropped)</span>
+              </div>
+            </div>
+
+            <!-- Controls & Intuition -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-slate-800">Dropout darajasi (Rate):</span>
+                  <span class="font-mono-code text-lg font-black px-3 py-1 rounded-xl bg-rose-100 text-rose-800 border border-rose-200">
+                    ${ratePct}% o'chiriladi
+                  </span>
+                </div>
+                <input type="range" min="0" max="0.7" step="0.1" value="${appState.dropoutRate}" oninput="updateDropoutRate(this.value)" class="w-full" />
+                <div class="flex justify-between text-xs font-mono-code text-slate-500">
+                  <span>0% (O'chirilmaydi)</span>
+                  <span>50% (Odatiy)</span>
+                  <span>70%</span>
+                </div>
+              </div>
+
+              <div class="p-5 rounded-3xl bg-indigo-50 border border-indigo-200 space-y-2">
+                <h3 class="font-black text-indigo-950 text-base">⚽ Futbol jamoasi o'xshatishi:</h3>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  Agar jamoa faqat 1 ta yulduz hujumchiga ishonib qolsa, u jarohat olsa jamoa yutqazadi. Mashg'ulotda yulduz o'yinchilarni navbat bilan dam oldirsak, <strong>barcha o'yinchilar kuchli bo'ladi!</strong>
+                </p>
+                <div class="pt-2 border-t border-indigo-200 text-xs font-extrabold text-rose-700">
+                  ⚠️ Muhim: Test (imtihon) paytida Dropout O'CHIRILADI — barcha neyronlar 100% kuch bilan ishlaydi!
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 9: WEIGHT DECAY / L2 REGULARIZATION
+    // -------------------------------------------------------------------------
+    function renderSlide9() {
+      const lam = appState.l2Lambda;
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">3-Usul: Weight Decay (L2)</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-1">Weight Decay — Juda katta vaznlarni jazolash</h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-1">
+              Overfitting bo'lgan modelda vaznlar (<span class="font-mono-code">w</span>) juda katta sonlarga aylanib ketadi (masalan: <span class="font-mono-code">w = 48.5</span>), bu esa keskin sakrovchi chiziqlar hosil qiladi.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Smoothness Canvas -->
+            <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-3xl p-4">
+              <canvas id="l2Canvas" class="w-full h-72 sm:h-80 rounded-2xl bg-white border border-slate-200"></canvas>
+            </div>
+
+            <!-- Controls & Formula -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-slate-800">L2 Jarima kuchi (λ):</span>
+                  <span class="font-mono-code text-lg font-black px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300">
+                    λ = ${lam.toFixed(2)}
+                  </span>
+                </div>
+                <input type="range" min="0" max="1" step="0.05" value="${lam}" oninput="updateL2Lambda(this.value)" class="w-full" />
+                <div class="flex justify-between text-xs font-mono-code text-slate-500">
+                  <span>0.0 (Jarimasiz / Sakrovchi)</span>
+                  <span>1.0 (Kuchli L2 / Silliq)</span>
+                </div>
+              </div>
+
+              <div class="p-5 rounded-3xl bg-white border-2 border-slate-200 space-y-3">
+                <div class="text-xs font-extrabold uppercase text-slate-500">Yangi Loss formulasi:</div>
+                <div class="p-3 rounded-xl bg-slate-900 text-white font-mono-code text-xs sm:text-sm text-center">
+                  Jami_Loss = Asl_Loss + <span class="text-emerald-400 font-bold">λ · Σ(w²)</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Model xatoni kamaytirish bilan birga, <strong>vaznlar kvadratini ham kichik ushlab turishga</strong> majbur bo'ladi. Natijada chiziq tekis va silliq bo'ladi!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 10: DATA AUGMENTATION & NOISE (MNIST EXAMPLE)
+    // -------------------------------------------------------------------------
+    function renderSlide10() {
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Bonus Usul: Ma'lumotlarni Boyitish</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-1">Data Augmentation (MNIST misolida)</h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-1">
+              Overfittingga qarshi eng kuchli qurol — <strong>ko'proq xilma-xil ma'lumot</strong>. Yangi rasm topilmasa, bor rasmlarni biroz o'zgartirib ko'paytiramiz!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- MNIST Transformation Canvas -->
+            <div class="lg:col-span-6 bg-slate-50 border border-slate-200 rounded-3xl p-6 flex flex-col items-center justify-center space-y-3">
+              <canvas id="augCanvas" class="w-56 h-56 sm:w-64 sm:h-64 rounded-2xl bg-slate-900 border-4 border-slate-300 shadow-lg"></canvas>
+              <div class="font-mono-code text-xs font-bold text-slate-600">
+                Burish: ${appState.augRotate}° | Siljish: ${appState.augShiftX}px | Masshtab: ${appState.augZoom.toFixed(1)}x
+              </div>
+            </div>
+
+            <!-- Interactive Buttons -->
+            <div class="lg:col-span-6 space-y-4">
+              <div class="p-5 rounded-3xl bg-white border-2 border-slate-200 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-black text-slate-900 text-base">Transformatsiyalarni sinab ko'ring:</h3>
+                  <div class="flex gap-1.5">
+                    <button onclick="setAugDigit('5')" class="px-3 py-1 rounded-lg text-xs font-mono-code font-bold border ${appState.augDigit === '5' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 text-slate-700'}">Raqam 5</button>
+                    <button onclick="setAugDigit('7')" class="px-3 py-1 rounded-lg text-xs font-mono-code font-bold border ${appState.augDigit === '7' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 text-slate-700'}">Raqam 7</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <button onclick="applyAug('rotate')" class="p-3.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 font-bold text-xs sm:text-sm text-left transition">
+                    🔄 Burish (±15°)
+                  </button>
+                  <button onclick="applyAug('shift')" class="p-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold text-xs sm:text-sm text-left transition">
+                    ↔️ Siljitish (Shift)
+                  </button>
+                  <button onclick="applyAug('zoom')" class="p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs sm:text-sm text-left transition">
+                    🔍 Yaqinlashtirish (Zoom)
+                  </button>
+                  <button onclick="applyAug('noise')" class="p-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 font-bold text-xs sm:text-sm text-left transition">
+                    ❄️ Shovqin (Noise)
+                  </button>
+                </div>
+
+                <button onclick="resetAug()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                  ↻ Asl holatiga qaytarish
+                </button>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950">
+                <strong>Natija:</strong> 1 ta "5" raqamidan 10 xil ko'rinish yasasak, model rasmning qayerda joylashganini emas, balki <strong>haqiqiy shaklini</strong> o'rganadi!
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 11: CLASSROOM MINI-QUIZ
+    // -------------------------------------------------------------------------
+    function renderSlide11() {
+      const questions = [
+        {
+          id: 'q1',
+          q: "1. Model Train to'plamida 99.8%, Validation to'plamida esa 74% aniqlik ko'rsatmoqda. Bu qanday holat?",
+          options: [
+            "Underfitting (Yetarlicha o'rganmagan)",
+            "Overfitting (Ma'lumotni yodlab olgan)",
+            "Ideal Generalization"
+          ],
+          correct: 1,
+          explain: "To'g'ri! Train va Validation o'rtasidagi katta farq — Overfittingning eng aniq belgisidir."
+        },
+        {
+          id: 'q2',
+          q: "2. Modelni yakuniy Test (imtihon) to'plamida tekshirayotganda Dropout yoqilgan bo'ladimi?",
+          options: [
+            "Ha, har doim 50% neyron o'chiriladi",
+            "Yo'q! Test paytida Dropout o'chiriladi va barcha neyronlar ishlaydi",
+            "Faqat birinchi qatlamda yoqiladi"
+          ],
+          correct: 1,
+          explain: "Barakalla! Dropout faqat mashq (training) paytida ishlatiladi, test paytida esa to'liq tarmoq ishlaydi."
+        },
+        {
+          id: 'q3',
+          q: "3. Early Stopping qachon mashqni to'xtatishga qaror qiladi?",
+          options: [
+            "Train Loss 0 ga teng bo'lganda",
+            "Validation Loss bir necha epoch davomida yaxshilanmay, o'sishni boshlaganda",
+            "Kompyuter qizib ketganda"
+          ],
+          correct: 1,
+          explain: "Ajoyib! Validation Loss ko'tarila boshlashi overfitting boshlanganini bildiradi va Early Stopping eng yaxshi modelni saqlab to'xtaydi."
+        }
+      ];
+
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Bilimni Tekshiramiz</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-0.5">Sinf uchun 3 ta diagnostika savoli</h2>
+            </div>
+            <button onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-700">
+              Qayta boshlash
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${questions.map(item => {
+              const selected = appState.quizAnswers[item.id];
+              const hasAnswered = selected !== undefined;
+              const isRight = selected === item.correct;
+
+              return `
+                <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-4">
+                  <div class="space-y-3">
+                    <h3 class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug">${item.q}</h3>
+                    <div class="space-y-2">
+                      ${item.options.map((opt, optIdx) => {
+                        let btnClass = "bg-white hover:bg-indigo-50 border-slate-300 text-slate-800";
+                        if (hasAnswered) {
+                          if (optIdx === item.correct) {
+                            btnClass = "bg-emerald-100 border-emerald-500 text-emerald-950 font-extrabold";
+                          } else if (optIdx === selected) {
+                            btnClass = "bg-rose-100 border-rose-500 text-rose-950 font-bold";
+                          } else {
+                            btnClass = "bg-slate-100 border-slate-200 text-slate-400";
+                          }
+                        }
+                        return `
+                          <button onclick="answerQuiz('${item.id}', ${optIdx})" class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition ${btnClass}">
+                            ${opt}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  ${hasAnswered ? `
+                    <div class="p-3 rounded-xl text-xs leading-relaxed font-medium ${isRight ? 'bg-emerald-100/80 text-emerald-950 border border-emerald-300' : 'bg-rose-100/80 text-rose-950 border border-rose-300'}">
+                      ${isRight ? '✅ ' : '❌ '} ${item.explain}
+                    </div>
+                  ` : `
+                    <div class="text-xs text-slate-400 italic">Variantlardan birini tanlang...</div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SLIDE 12: SUMMARY & NEXT LESSON PREVIEW
+    // -------------------------------------------------------------------------
+    function renderSlide12() {
+      return `
+        <div class="slide-enter flex-1 flex flex-col justify-between space-y-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">7-dars Yakuni</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-1">Bugungi dars xulosasi</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-5 rounded-3xl bg-rose-50/60 border border-rose-200 space-y-2">
+              <div class="text-2xl">🔍</div>
+              <h3 class="text-lg font-black text-slate-900">1. Muammoni aniqlash</h3>
+              <p class="text-sm text-slate-700 leading-relaxed">
+                Ma'lumotlarni <strong>Train / Validation / Test</strong> ga bo'lamiz. Validation Loss o'sishni boshlasa — Overfitting!
+              </p>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-indigo-50/60 border border-indigo-200 space-y-2">
+              <div class="text-2xl">🛡️</div>
+              <h3 class="text-lg font-black text-slate-900">2. Regularization qurollari</h3>
+              <p class="text-sm text-slate-700 leading-relaxed">
+                <strong>Early Stopping</strong> eng yaxshi nuqtada to'xtatadi, <strong>Dropout</strong> neyronlarni chiniqtiradi, <strong>L2</strong> esa vaznlarni silliqlaydi.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+              <div class="text-2xl">🎨</div>
+              <h3 class="text-lg font-black text-slate-900">3. Data Augmentation</h3>
+              <p class="text-sm text-slate-700 leading-relaxed">
+                Rasmlarni burish, siljitish va shovqin qo'shish orqali modelning umumlashtirish (Generalization) qobiliyatini oshiramiz.
+              </p>
+            </div>
+          </div>
+
+          <!-- Next Lesson Teaser -->
+          <div class="p-6 rounded-3xl bg-gradient-to-r from-indigo-50 via-white to-emerald-50 border-2 border-indigo-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">KEYINGI DARS ANONSI</span>
+              <h3 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+                8-dars: Mini-Batches, Epochs va Optimizers (SGD, Momentum, Adam)
+              </h3>
+              <p class="text-sm text-slate-600">
+                Bitta-bitta misol o'rniga paketlab (Mini-Batch) o'qitish va Adam optimizatori qanday qilib o'rganishni 10 barobar tezlashtiradi?
+              </p>
+            </div>
+            <button onclick="goToSlide(0)" class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shrink-0 transition">
+              ↻ Boshiga qaytish
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // INTERACTIVE STATE HANDLERS
+    // =========================================================================
+    function setFitMode(mode) {
+      appState.fitMode = mode;
+      updateUI();
+    }
+
+    function toggleTestPoints() {
+      appState.showTestPoints = !appState.showTestPoints;
+      updateUI();
+    }
+
+    function updateSplitTrain(val) {
+      appState.trainPct = parseInt(val, 10);
+      updateUI();
+    }
+
+    function updateEpochSlider(val) {
+      appState.epoch = parseInt(val, 10);
+      const ep = appState.epoch;
+      const trainLoss = (0.95 * Math.exp(-ep / 24) + 0.04).toFixed(3);
+      const valLoss = (0.98 * Math.exp(-ep / 22) + 0.14 + Math.max(0, (ep - 35) * 0.0085)).toFixed(3);
+
+      const badge = document.getElementById('epochBadge');
+      const rT = document.getElementById('readoutTrainLoss');
+      const rV = document.getElementById('readoutValLoss');
+      if (badge) badge.textContent = `Epoch ${ep} / 100`;
+      if (rT) rT.textContent = trainLoss;
+      if (rV) rV.textContent = valLoss;
+
+      // Update status card smoothly
+      const card = document.getElementById('epochStatusCard');
+      if (card) {
+        if (ep < 28) {
+          card.className = "p-5 rounded-3xl border-2 bg-amber-50 border-amber-300";
+          card.innerHTML = `<div class="font-black text-amber-900 text-base">📉 1-bosqich: Faol o'rganish davri</div><p class="text-xs sm:text-sm text-slate-700 mt-1">Ikkala xato ham pastga tushmoqda. Model hali umumiy qonuniyatlarni o'rganyapti.</p>`;
+        } else if (ep <= 42) {
+          card.className = "p-5 rounded-3xl border-2 bg-emerald-50 border-emerald-400";
+          card.innerHTML = `<div class="font-black text-emerald-900 text-base">🎯 2-bosqich: ENG IDEAL NUQTA (Sweet Spot)!</div><p class="text-xs sm:text-sm text-slate-700 mt-1">Validation Loss eng minimal darajada! Aynan shu yerda mashqni to'xtatish kerak.</p>`;
+        } else {
+          card.className = "p-5 rounded-3xl border-2 bg-rose-50 border-rose-300";
+          card.innerHTML = `<div class="font-black text-rose-900 text-base">⚠️ 3-bosqich: OVERFITTING ZONASI!</div><p class="text-xs sm:text-sm text-slate-700 mt-1">Train Loss tushishda davom etyapti, lekin <strong>Validation Loss tepaga ko'tarilmoqda!</strong> Model yodlashni boshladi.</p>`;
+        }
+      }
+      drawLossCurveCanvas();
+    }
+
+    function updateDropoutRate(val) {
+      appState.dropoutRate = parseFloat(val);
+      resampleDropout();
+    }
+
+    function resampleDropout() {
+      const r = appState.dropoutRate;
+      appState.droppedH1 = Array.from({ length: 5 }, () => Math.random() < r);
+      appState.droppedH2 = Array.from({ length: 4 }, () => Math.random() < r);
+      // Ensure at least 1 neuron stays active per layer for visual clarity
+      if (appState.droppedH1.every(Boolean)) appState.droppedH1[0] = false;
+      if (appState.droppedH2.every(Boolean)) appState.droppedH2[0] = false;
+      updateUI();
+    }
+
+    function updateL2Lambda(val) {
+      appState.l2Lambda = parseFloat(val);
+      updateUI();
+    }
+
+    function setAugDigit(d) {
+      appState.augDigit = d;
+      drawAugCanvas();
+      updateUI();
+    }
+
+    function applyAug(type) {
+      if (type === 'rotate') {
+        appState.augRotate = appState.augRotate === 0 ? 15 : (appState.augRotate === 15 ? -15 : 0);
+      } else if (type === 'shift') {
+        appState.augShiftX = appState.augShiftX === 0 ? 16 : (appState.augShiftX === 16 ? -16 : 0);
+      } else if (type === 'zoom') {
+        appState.augZoom = appState.augZoom === 1 ? 1.25 : (appState.augZoom === 1.25 ? 0.8 : 1);
+      } else if (type === 'noise') {
+        appState.augNoise = !appState.augNoise;
+      }
+      updateUI();
+    }
+
+    function resetAug() {
+      appState.augRotate = 0;
+      appState.augShiftX = 0;
+      appState.augZoom = 1;
+      appState.augNoise = false;
+      updateUI();
+    }
+
+    function answerQuiz(qId, idx) {
+      appState.quizAnswers[qId] = idx;
+      updateUI();
+    }
+
+    function resetQuiz() {
+      appState.quizAnswers = {};
+      updateUI();
+    }
+
+    // =========================================================================
+    // HTML5 CANVAS VISUALIZERS (LIGHT MODE PALETTE)
+    // =========================================================================
+
+    // 1. Slide 3: Polynomial Curve Fitting Canvas
+    function drawCurveCanvas() {
+      const canvas = document.getElementById('curveCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const pad = 32 * dpr;
+      const plotW = w - pad * 2;
+      const plotH = h - pad * 2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Light subtle grid
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = 1.5 * dpr;
+      for (let i = 0; i <= 6; i++) {
+        const gx = pad + (i / 6) * plotW;
+        const gy = pad + (i / 6) * plotH;
+        ctx.beginPath(); ctx.moveTo(gx, pad); ctx.lineTo(gx, pad + plotH); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(pad + plotW, gy); ctx.stroke();
+      }
+
+      // Training points (normalized [0..1] x, y)
+      const trainPts = [
+        { x: 0.08, y: 0.22 },
+        { x: 0.18, y: 0.45 },
+        { x: 0.28, y: 0.52 },
+        { x: 0.38, y: 0.72 },
+        { x: 0.48, y: 0.65 },
+        { x: 0.58, y: 0.84 },
+        { x: 0.68, y: 0.76 },
+        { x: 0.78, y: 0.62 },
+        { x: 0.88, y: 0.40 }
+      ];
+
+      // Unseen Test points
+      const testPts = [
+        { x: 0.13, y: 0.32 },
+        { x: 0.33, y: 0.60 },
+        { x: 0.53, y: 0.76 },
+        { x: 0.73, y: 0.70 },
+        { x: 0.93, y: 0.32 }
+      ];
+
+      const toX = nx => pad + nx * plotW;
+      const toY = ny => pad + plotH - ny * plotH;
+
+      // Draw Model Curve
+      ctx.lineWidth = 4 * dpr;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const nx = px / plotW;
+        let ny = 0.5;
+
+        if (appState.fitMode === 'underfit') {
+          // Simple linear trend
+          ny = 0.35 + 0.32 * nx;
+          ctx.strokeStyle = '#d97706'; // Amber
+        } else if (appState.fitMode === 'balanced') {
+          // Smooth arch (parabola-like)
+          ny = 0.78 - 2.1 * Math.pow(nx - 0.56, 2);
+          ctx.strokeStyle = '#059669'; // Emerald
+        } else {
+          // Overfitted wiggly curve passing sharply through training points
+          const base = 0.78 - 2.1 * Math.pow(nx - 0.56, 2);
+          const wiggle = 0.14 * Math.sin(nx * 28) + 0.08 * Math.cos(nx * 44);
+          ny = base + wiggle;
+          ctx.strokeStyle = '#e11d48'; // Rose
+        }
+
+        const cx = pad + px;
+        const cy = toY(Math.max(0.05, Math.min(0.95, ny)));
+        if (px === 0) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+
+      // Draw Training Points (Indigo)
+      trainPts.forEach(pt => {
+        ctx.beginPath();
+        ctx.arc(toX(pt.x), toY(pt.y), 6.5 * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = '#4f46e5';
+        ctx.fill();
+        ctx.lineWidth = 2.5 * dpr;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      });
+
+      // Draw Unseen Test Points (Rose) if toggled
+      if (appState.showTestPoints) {
+        testPts.forEach(pt => {
+          ctx.beginPath();
+          ctx.arc(toX(pt.x), toY(pt.y), 7 * dpr, 0, Math.PI * 2);
+          ctx.fillStyle = '#e11d48';
+          ctx.fill();
+          ctx.lineWidth = 2.5 * dpr;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+        });
+      }
+    }
+
+    // 2. Slide 5: Train vs Validation Loss Canvas
+    function drawLossCurveCanvas() {
+      const canvas = document.getElementById('lossCurveCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const pad = 38 * dpr;
+      const plotW = w - pad * 2;
+      const plotH = h - pad * 2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Highlight overfitting background region (Epoch > 35)
+      const splitX = pad + (35 / 100) * plotW;
+      ctx.fillStyle = 'rgba(225, 29, 72, 0.06)';
+      ctx.fillRect(splitX, pad, pad + plotW - splitX, plotH);
+
+      // Axes
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2 * dpr;
+      ctx.beginPath();
+      ctx.moveTo(pad, pad);
+      ctx.lineTo(pad, pad + plotH);
+      ctx.lineTo(pad + plotW, pad + plotH);
+      ctx.stroke();
+
+      const getTrainLoss = ep => 0.95 * Math.exp(-ep / 24) + 0.04;
+      const getValLoss = ep => 0.98 * Math.exp(-ep / 22) + 0.14 + Math.max(0, (ep - 35) * 0.0085);
+
+      const toX = ep => pad + ((ep - 1) / 99) * plotW;
+      const toY = loss => pad + plotH - (Math.min(1.1, loss) / 1.1) * plotH;
+
+      // Draw Train Loss Curve (Indigo)
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 3.5 * dpr;
+      ctx.beginPath();
+      for (let ep = 1; ep <= 100; ep++) {
+        const x = toX(ep);
+        const y = toY(getTrainLoss(ep));
+        if (ep === 1) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Draw Validation Loss Curve (Rose)
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 3.5 * dpr;
+      ctx.beginPath();
+      for (let ep = 1; ep <= 100; ep++) {
+        const x = toX(ep);
+        const y = toY(getValLoss(ep));
+        if (ep === 1) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Optimal Stopping Marker at Epoch 35
+      ctx.beginPath();
+      ctx.arc(toX(35), toY(getValLoss(35)), 6.5 * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = '#059669';
+      ctx.fill();
+
+      // Current Epoch Vertical Indicator
+      const curX = toX(appState.epoch);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2 * dpr;
+      ctx.setLineDash([5 * dpr, 4 * dpr]);
+      ctx.beginPath();
+      ctx.moveTo(curX, pad);
+      ctx.lineTo(curX, pad + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Active dots on curves
+      [
+        { y: toY(getTrainLoss(appState.epoch)), color: '#4f46e5' },
+        { y: toY(getValLoss(appState.epoch)), color: '#e11d48' }
+      ].forEach(pt => {
+        ctx.beginPath();
+        ctx.arc(curX, pt.y, 7 * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = pt.color;
+        ctx.fill();
+        ctx.lineWidth = 2.5 * dpr;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      });
+
+      // Labels
+      ctx.fillStyle = '#64748b';
+      ctx.font = `bold ${11 * dpr}px "Inter", sans-serif`;
+      ctx.fillText('Loss (Xato)', pad + 6 * dpr, pad + 14 * dpr);
+      ctx.fillText('Epoch (1 → 100)', pad + plotW - 95 * dpr, pad + plotH - 8 * dpr);
+      ctx.fillStyle = '#e11d48';
+      ctx.fillText('Overfitting zonasi →', splitX + 8 * dpr, pad + 16 * dpr);
+    }
+
+    // 3. Slide 8: Dropout Neural Network Canvas
+    function drawDropoutCanvas() {
+      const canvas = document.getElementById('dropoutCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const layers = [
+        { count: 3, dropped: [false, false, false], label: "Kirish" },
+        { count: 5, dropped: appState.droppedH1, label: "Yashirin 1" },
+        { count: 4, dropped: appState.droppedH2, label: "Yashirin 2" },
+        { count: 2, dropped: [false, false], label: "Chiqish" }
+      ];
+
+      const padX = w * 0.14;
+      const padY = h * 0.16;
+      const nodeCoords = layers.map((layer, lIdx) => {
+        const lx = padX + (lIdx * (w - 2 * padX)) / (layers.length - 1);
+        const arr = [];
+        for (let i = 0; i < layer.count; i++) {
+          const ly = padY + ((i + 0.5) * (h - 2 * padY)) / layer.count;
+          arr.push({ x: lx, y: ly, isDropped: layer.dropped[i] });
+        }
+        return arr;
+      });
+
+      // Draw connections (only between active nodes!)
+      for (let l = 0; l < nodeCoords.length - 1; l++) {
+        for (let i = 0; i < nodeCoords[l].length; i++) {
+          for (let j = 0; j < nodeCoords[l + 1].length; j++) {
+            const n1 = nodeCoords[l][i];
+            const n2 = nodeCoords[l + 1][j];
+            if (n1.isDropped || n2.isDropped) continue;
+
+            ctx.strokeStyle = 'rgba(79, 70, 229, 0.35)';
+            ctx.lineWidth = 2 * dpr;
+            ctx.beginPath();
+            ctx.moveTo(n1.x, n1.y);
+            ctx.lineTo(n2.x, n2.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw nodes
+      nodeCoords.forEach((layerNodes, lIdx) => {
+        layerNodes.forEach(node => {
+          const r = 13 * dpr;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
+
+          if (node.isDropped) {
+            ctx.fillStyle = '#ffe4e6';
+            ctx.fill();
+            ctx.lineWidth = 2 * dpr;
+            ctx.strokeStyle = '#f43f5e';
+            ctx.stroke();
+
+            // Red X across dropped neuron
+            const off = 6 * dpr;
+            ctx.beginPath();
+            ctx.moveTo(node.x - off, node.y - off);
+            ctx.lineTo(node.x + off, node.y + off);
+            ctx.moveTo(node.x + off, node.y - off);
+            ctx.lineTo(node.x - off, node.y + off);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = lIdx === 0 ? '#0f172a' : (lIdx === 3 ? '#059669' : '#4f46e5');
+            ctx.fill();
+            ctx.lineWidth = 2.5 * dpr;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+          }
+        });
+
+        // Layer caption at bottom
+        ctx.fillStyle = '#475569';
+        ctx.font = `bold ${11 * dpr}px "Inter", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(layers[lIdx].label, layerNodes[0].x, h - 10 * dpr);
+      });
+    }
+
+    // 4. Slide 9: L2 Weight Decay Smoothness Canvas
+    function drawL2Canvas() {
+      const canvas = document.getElementById('l2Canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const pad = 34 * dpr;
+      const plotW = w - pad * 2;
+      const plotH = h - pad * 2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = 1.5 * dpr;
+      for (let i = 0; i <= 5; i++) {
+        const y = pad + (i / 5) * plotH;
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(pad + plotW, y); ctx.stroke();
+      }
+
+      // Draw curve whose jaggedness shrinks as l2Lambda increases
+      const roughness = 1 - appState.l2Lambda; // 1 = jagged, 0 = smooth
+      ctx.strokeStyle = roughness > 0.5 ? '#e11d48' : '#059669';
+      ctx.lineWidth = 4 * dpr;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const nx = px / plotW;
+        const smoothSignal = 0.5 + 0.25 * Math.sin(nx * Math.PI * 1.6);
+        const jaggedNoise = roughness * (0.16 * Math.sin(nx * 36) + 0.09 * Math.cos(nx * 58));
+        const ny = smoothSignal + jaggedNoise;
+        const cx = pad + px;
+        const cy = pad + plotH - ny * plotH;
+        if (px === 0) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+
+      // Label
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `bold ${12 * dpr}px "Inter", sans-serif`;
+      ctx.fillText(
+        roughness > 0.5 ? "Katta vaznlar (w): Keskin va sakrovchi chegara" : "Kichik vaznlar (L2): Silliq va ishonchli chegara",
+        pad + 8 * dpr,
+        pad + 18 * dpr
+      );
+    }
+
+    // 5. Slide 10: MNIST Data Augmentation Canvas
+    function drawAugCanvas() {
+      const canvas = document.getElementById('augCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.fillStyle = '#0f172a'; // Authentic MNIST black digit background
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w / 2 + appState.augShiftX * dpr, h / 2);
+      ctx.rotate((appState.augRotate * Math.PI) / 180);
+      ctx.scale(appState.augZoom, appState.augZoom);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = `900 ${135 * dpr}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(appState.augDigit, 0, 6 * dpr);
+      ctx.restore();
+
+      // Optional salt-and-pepper pixel noise
+      if (appState.augNoise) {
+        for (let i = 0; i < 140; i++) {
+          const nx = Math.random() * w;
+          const ny = Math.random() * h;
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.65)' : 'rgba(15,23,42,0.85)';
+          ctx.fillRect(nx, ny, 4 * dpr, 4 * dpr);
+        }
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION & UI CONTROLLER
+    // =========================================================================
+    function updateUI() {
+      const stage = document.getElementById('slideStage');
+      stage.innerHTML = renderSlideContent(currentSlide);
+
+      document.getElementById('headerSlideTitle').textContent = `${currentSlide + 1}. ${slidesMeta[currentSlide].title}`;
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${slidesMeta.length}`;
+      document.getElementById('progressBar').style.width = `${((currentSlide + 1) / slidesMeta.length) * 100}%`;
+
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === slidesMeta.length - 1;
+
+      renderDrawerList();
+
+      requestAnimationFrame(() => {
+        if (currentSlide === 2) drawCurveCanvas();
+        if (currentSlide === 4) drawLossCurveCanvas();
+        if (currentSlide === 7) drawDropoutCanvas();
+        if (currentSlide === 8) drawL2Canvas();
+        if (currentSlide === 9) drawAugCanvas();
+      });
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slidesMeta.length) return;
+      currentSlide = index;
+      closeDrawer();
+      updateUI();
+    }
+
+    function nextSlide() {
+      if (currentSlide < slidesMeta.length - 1) {
+        currentSlide++;
+        updateUI();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateUI();
+      }
+    }
+
+    function renderDrawerList() {
+      const list = document.getElementById('drawerList');
+      list.innerHTML = slidesMeta.map((s, idx) => {
+        const active = idx === currentSlide;
+        return `
+          <button onclick="goToSlide(${idx})" class="w-full flex items-center justify-between p-3.5 rounded-2xl border text-left transition ${active ? 'bg-indigo-50 border-indigo-500 text-indigo-950 shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg font-mono-code text-xs font-extrabold flex items-center justify-center ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                ${idx + 1}
+              </span>
+              <span class="font-bold text-sm">${s.title}</span>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 font-bold">${s.tag}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openDrawer() {
+      const backdrop = document.getElementById('slideDrawerBackdrop');
+      const drawer = document.getElementById('slideDrawer');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('-translate-x-full');
+      });
+    }
+
+    function closeDrawer() {
+      const backdrop = document.getElementById('slideDrawerBackdrop');
+      const drawer = document.getElementById('slideDrawer');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('-translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+      }, 250);
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', prevSlide);
+    document.getElementById('nextBtn').addEventListener('click', nextSlide);
+    document.getElementById('openMenuBtn').addEventListener('click', openDrawer);
+    document.getElementById('closeMenuBtn').addEventListener('click', closeDrawer);
+    document.getElementById('slideDrawerBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'slideDrawerBackdrop') closeDrawer();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Escape') {
+        closeDrawer();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentSlide === 2) drawCurveCanvas();
+      if (currentSlide === 4) drawLossCurveCanvas();
+      if (currentSlide === 7) drawDropoutCanvas();
+      if (currentSlide === 8) drawL2Canvas();
+      if (currentSlide === 9) drawAugCanvas();
+    });
+
+    window.onload = function () {
+      updateUI();
+    };
+  </script>
+</body>
+</html>

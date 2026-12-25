@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural network</title>
+<meta name="claude:search" content="O'zbek tilidagi neyron tarmoqlar bo'yicha to'liq interaktiv darslik: neyron, og'irlik va bias, aktivatsiya funksiyalari, forward propagation, loss, gradient descent va backpropagation formulalari raqamli misollar bilan. Sahifada XOR masalasini o'rganadigan kichik tarmoq laboratoriyasi bor: Reset, Random, Load trained, Step va Train tugmalari, jonli formulalar, loss grafigi va qaror xaritasi. Ko'k sarlavha bandi, oq panellar va pushti urg'u ranglarida.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#ffffff,#0f1d40);--ink:light-dark(#0d1530,#e6ebf7);--mute:light-dark(#566079,#9aa6c4);
+--band:#0b1f4b;--line:light-dark(#d6dcea,#22325e);--acc:#e0115f;--pos:light-dark(#1d5fd6,#5b9bff);--neg:#e0115f;--soft:light-dark(#f5f7fc,#0b1736)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.92em}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,54px);font-weight:900}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:900}
+h3{font-size:21px;font-weight:700;margin-top:1.4em}
+p{margin:.6em 0;max-width:72ch}
+a{color:var(--pos)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:#fff;padding:36px 0 30px}
+header p{color:#c9d3ee;font-size:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:30px;align-items:center}
+.hero svg{width:100%;height:auto}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pills span{background:#ffffff1a;border:1px solid #ffffff33;border-radius:99px;padding:4px 12px;font-size:14px}
+nav{background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+@media(min-width:900px){nav{position:sticky;top:0}}
+nav .scroll{display:flex;gap:4px;padding:8px 20px;max-width:1240px;margin:0 auto}
+nav a{color:var(--ink);text-decoration:none;font-weight:500;font-size:14px;padding:8px 12px;border-radius:8px;white-space:nowrap}
+nav a:hover{background:var(--soft)}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+section:nth-of-type(even){background:var(--panel)}
+.lead{font-size:18px;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+section:nth-of-type(even) .card{background:var(--soft)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin:18px 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:18px 0}
+.ex{border-left:4px solid var(--acc);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+section:nth-of-type(even) .ex{background:var(--bg)}
+.ex b:first-child{color:var(--acc)}
+.note{font-size:15px;color:var(--mute)}
+.res{color:var(--acc);font-weight:700}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.codehead{display:flex;justify-content:space-between;align-items:center;background:var(--band);color:#fff;border-radius:10px 10px 0 0;padding:6px 8px 6px 14px;font-size:14px;margin-top:16px}
+pre{margin:0 0 16px;background:#0a1430;color:#dfe6fa;padding:14px 16px;border-radius:0 0 10px 10px;font:14px/1.5 "Red Hat Mono",ui-monospace,monospace}
+button,select{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--pos)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.dark{background:var(--band);border-color:var(--band);color:#fff}
+.codehead button{min-height:34px;padding:4px 12px;background:#ffffff1a;color:#fff;border-color:#ffffff40}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.ctrl{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:15px}
+.ctrl output{font-family:"Red Hat Mono",monospace;text-align:right}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.live{background:var(--soft);border-radius:10px;padding:10px 14px;margin-top:10px;overflow-x:auto}
+section:nth-of-type(even) .live{background:var(--bg)}
+canvas{display:block;width:100%;border-radius:10px;background:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+th{font-family:"Red Hat Display",sans-serif}
+.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 56px;margin:10px 0;background:var(--soft);border-radius:12px}
+section:nth-of-type(even) .steps>li{background:var(--bg)}
+.steps>li::before{content:counter(s);position:absolute;left:12px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--band);color:#fff;font:700 16px/32px "Red Hat Display";text-align:center}
+:root[data-theme=dark] .steps>li::before{background:var(--acc)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .steps>li::before{background:var(--acc)}}
+/* lab */
+#lab{background:var(--band);color:#fff}
+#lab .lead{color:#c9d3ee}
+#lab .card{background:var(--panel);color:var(--ink);border:0}
+.labgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:18px}
+#netsvg{width:100%;height:auto;display:block}
+#netsvg text{font-family:"Red Hat Mono",monospace}
+.edge{fill:none;stroke-linecap:round}
+.flow .edge{stroke-dasharray:6 6;animation:dash .6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-12}}
+@media(prefers-reduced-motion:reduce){.flow .edge{animation:none}html{scroll-behavior:auto}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.stats div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.stats small{display:block;color:var(--mute);font-size:13px}
+.stats b{font:700 22px "Red Hat Display"}
+#math{max-height:none}
+#math .blk{background:var(--soft);border-radius:10px;padding:10px 14px;margin:10px 0;overflow-x:auto}
+#math h4{margin:4px 0 6px;font-family:"Red Hat Display";font-size:17px}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--acc);color:#fff;margin-left:6px;vertical-align:middle}
+.samples button.on{outline:3px solid var(--acc)}
+.mathgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.cheat td:first-child{font-weight:500;width:28%}
+footer{padding:30px 0;color:var(--mute);font-size:14px}
+@media(max-width:860px){.hero,.labgrid{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header>
+<div class="wrap hero">
+<div>
+<h1>Neyron tarmoq: formuladan o'rganishgacha</h1>
+<p>Bitta neyrondan boshlab, forward propagation, loss, gradient descent va backpropagation'ni har bir formula va raqamli misol bilan o'rganamiz. Oxirida o'zingiz tarmoqni o'rgatasiz: <b>Reset</b>, <b>Random</b>, <b>Load trained</b>, <b>Step</b>, <b>Train</b>.</p>
+<div class="pills"><span>Neyron</span><span>Aktivatsiya</span><span>Forward</span><span>Loss</span><span>Gradient descent</span><span>Backprop</span><span>Laboratoriya</span></div>
+<p class="row" style="margin-top:18px"><a href="#lab"><button class="pri">Laboratoriyaga o'tish</button></a></p>
+</div>
+<svg viewBox="0 0 520 300" aria-label="2-3-1 neyron tarmoq sxemasi">
+<g stroke-width="2.4" fill="none">
+<path d="M70 100L260 50M70 100L260 150M70 100L260 250M70 200L260 50M70 200L260 150M70 200L260 250" stroke="#5b9bff"/>
+<path d="M260 50L450 150M260 150L450 150M260 250L450 150" stroke="#e0115f"/>
+</g>
+<g font-family="Red Hat Mono" font-size="15" text-anchor="middle" fill="#fff">
+<circle cx="70" cy="100" r="26" fill="#13306f" stroke="#fff" stroke-width="2"/><text x="70" y="105">x₁</text>
+<circle cx="70" cy="200" r="26" fill="#13306f" stroke="#fff" stroke-width="2"/><text x="70" y="205">x₂</text>
+<circle cx="260" cy="50" r="26" fill="#1d5fd6" stroke="#fff" stroke-width="2"/><text x="260" y="55">h₁</text>
+<circle cx="260" cy="150" r="26" fill="#1d5fd6" stroke="#fff" stroke-width="2"/><text x="260" y="155">h₂</text>
+<circle cx="260" cy="250" r="26" fill="#1d5fd6" stroke="#fff" stroke-width="2"/><text x="260" y="255">h₃</text>
+<circle cx="450" cy="150" r="30" fill="#e0115f" stroke="#fff" stroke-width="2"/><text x="450" y="155">ŷ</text>
+<text x="70" y="270" fill="#c9d3ee" font-size="13">kirish</text>
+<text x="260" y="296" fill="#c9d3ee" font-size="13">yashirin qatlam</text>
+<text x="450" y="210" fill="#c9d3ee" font-size="13">chiqish</text>
+<text x="160" y="40" fill="#c9d3ee" font-size="13">w (og'irliklar)</text>
+</g>
+</svg>
+</div>
+</header>
+
+<nav><div class="scroll">
+<a href="#neyron">1. Neyron</a><a href="#aktivatsiya">2. Aktivatsiya</a><a href="#forward">3. Forward</a><a href="#loss">4. Loss</a><a href="#gd">5. Gradient descent</a><a href="#backprop">6. Backprop</a><a href="#lab">7. Laboratoriya</a><a href="#batch">8. Epoch va batch</a><a href="#overfit">9. Overfitting</a><a href="#kod">10. NumPy kod</a><a href="#cheat">Formulalar jadvali</a>
+</div></nav>
+
+<!-- 1 NEYRON -->
+<section id="neyron"><div class="wrap">
+<h2>1. Neyron: og'irlikli yig'indi va aktivatsiya</h2>
+<p class="lead">Sun'iy neyron juda oddiy ish qiladi: kirishlarni og'irliklarga ko'paytiradi, qo'shadi, bias qo'shadi va natijani aktivatsiya funksiyasidan o'tkazadi.</p>
+<div class="grid2">
+<div class="card">
+<h3 style="margin-top:0">Formula</h3>
+<p>Birinchi qadam, <b>og'irlikli yig'indi</b> (weighted sum):</p>
+$$z = w_1x_1 + w_2x_2 + \dots + w_nx_n + b = \sum_{i=1}^{n} w_i x_i + b = \mathbf{w}^\top\mathbf{x} + b$$
+<p>Ikkinchi qadam, <b>aktivatsiya</b>:</p>
+$$a = f(z)$$
+<ul>
+<li>$x_i$: kirish qiymatlari (masalan, piksel, yosh, narx).</li>
+<li>$w_i$: <b>og'irlik</b> (weight). Kirish qanchalik muhimligini bildiradi. Musbat bo'lsa natijani oshiradi, manfiy bo'lsa kamaytiradi.</li>
+<li>$b$: <b>bias</b> (siljish). Hamma kirish 0 bo'lsa ham neyron "yonishi" yoki "o'chishi" uchun chegarani suradi. $y = kx + b$ dagi $b$ bilan bir xil rol.</li>
+<li>$f$: aktivatsiya funksiyasi. Tarmoqqa <b>chiziqli bo'lmaganlik</b> beradi.</li>
+</ul>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Raqamli misol</h3>
+<p>$x = (2,\ 3)$, $w = (0.5,\ -1)$, $b = 1$, $f$ = sigmoid.</p>
+$$z = 0.5\cdot 2 + (-1)\cdot 3 + 1 = 1 - 3 + 1 = -1$$
+$$a = \sigma(-1) = \frac{1}{1+e^{1}} = \frac{1}{3.718} \approx \mathbf{0.269}$$
+<p>Ya'ni neyron 26.9% "ishonch" bilan yonyapti. Agar $b = 3$ bo'lsa: $z = 1$, $a = 0.731$. Bias chegarani surdi.</p>
+<div class="ex"><b>Nega aktivatsiya kerak?</b> Agar $f(z)=z$ bo'lsa, 10 qatlam ham bitta chiziqli qatlamga teng bo'lib qoladi: $W_2(W_1x) = (W_2W_1)x$. Chiziqli model XOR kabi masalalarni yecha olmaydi. Aktivatsiya egri chiziqlar chizishga imkon beradi.</div>
+</div>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Sinab ko'ring: bitta neyron</h3>
+<div class="grid2" style="margin:0">
+<div>
+<div class="ctrl"><label for="n_x1">x₁</label><input type="range" id="n_x1" min="-3" max="3" step="0.1" value="2"><output id="o_x1"></output></div>
+<div class="ctrl"><label for="n_x2">x₂</label><input type="range" id="n_x2" min="-3" max="3" step="0.1" value="3"><output id="o_x2"></output></div>
+<div class="ctrl"><label for="n_w1">w₁</label><input type="range" id="n_w1" min="-3" max="3" step="0.1" value="0.5"><output id="o_w1"></output></div>
+<div class="ctrl"><label for="n_w2">w₂</label><input type="range" id="n_w2" min="-3" max="3" step="0.1" value="-1"><output id="o_w2"></output></div>
+<div class="ctrl"><label for="n_b">b (bias)</label><input type="range" id="n_b" min="-5" max="5" step="0.1" value="1"><output id="o_b"></output></div>
+<div class="row"><label for="n_f">Aktivatsiya:</label><select id="n_f"><option value="sigmoid">Sigmoid</option><option value="tanh">Tanh</option><option value="relu">ReLU</option></select></div>
+</div>
+<div>
+<div class="live" id="n_out"></div>
+<div style="margin-top:10px;height:22px;background:var(--line);border-radius:99px;overflow:hidden"><div id="n_bar" style="height:100%;width:50%;background:var(--acc)"></div></div>
+<p class="note">Chiziq: neyron chiqishi $a$ (0 dan 1 gacha shkalada; ReLU uchun 0..5).</p>
+</div>
+</div>
+</div>
+</div></section>
+
+<!-- 2 AKTIVATSIYA -->
+<section id="aktivatsiya"><div class="wrap">
+<h2>2. Aktivatsiya funksiyalari va ularning hosilalari</h2>
+<p class="lead">Backpropagation'da har doim $f'(z)$ kerak bo'ladi, shuning uchun har bir funksiyani hosilasi bilan birga yodlang.</p>
+<div class="grid2">
+<div class="card">
+<h3 style="margin-top:0">Sigmoid</h3>
+$$\sigma(z) = \frac{1}{1+e^{-z}},\qquad \sigma'(z) = \sigma(z)\,\big(1-\sigma(z)\big)$$
+<p>Chiqish $(0,1)$ oralig'ida, ehtimollik sifatida o'qiladi. Binar klassifikatsiyaning chiqish qatlamida ishlatiladi.</p>
+<p class="note">Misol: $\sigma(0)=0.5$, $\sigma'(0)=0.5\cdot0.5=\mathbf{0.25}$ (bu eng katta qiymat). $\sigma(4)=0.982$, $\sigma'(4)=0.018$: katta $z$ da gradient deyarli yo'qoladi.</p>
+<details><summary>Hosilani keltirib chiqarish</summary>
+$$\sigma'(z) = \frac{d}{dz}(1+e^{-z})^{-1} = \frac{e^{-z}}{(1+e^{-z})^2} = \frac{1}{1+e^{-z}}\cdot\frac{e^{-z}}{1+e^{-z}} = \sigma(z)(1-\sigma(z))$$
+</details>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Tanh</h3>
+$$\tanh(z) = \frac{e^{z}-e^{-z}}{e^{z}+e^{-z}},\qquad \tanh'(z) = 1-\tanh^2(z)$$
+<p>Chiqish $(-1,1)$, markazi 0. Yashirin qatlamlarda sigmoid'dan yaxshiroq o'rganadi.</p>
+<p class="note">Misol: $\tanh(0)=0$, $\tanh'(0)=1$. $\tanh(1)=0.762$, $\tanh'(1)=1-0.580=0.420$.</p>
+</div>
+<div class="card">
+<h3 style="margin-top:0">ReLU va Leaky ReLU</h3>
+$$\text{ReLU}(z)=\max(0,z),\qquad \text{ReLU}'(z)=\begin{cases}1 & z>0\\ 0 & z\le 0\end{cases}$$
+$$\text{LeakyReLU}(z)=\begin{cases}z & z>0\\ \alpha z & z\le 0\end{cases},\quad \alpha\approx0.01$$
+<p>Hozirgi chuqur tarmoqlarning standart tanlovi: tez hisoblanadi, musbat tomonda gradient 1 bo'lgani uchun yo'qolmaydi.</p>
+<p class="note">Muammo: "o'lik ReLU". Agar $z$ doim manfiy bo'lsa, gradient 0 va neyron boshqa o'rganmaydi. Leaky ReLU shuni hal qiladi.</p>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Softmax (ko'p klassli chiqish)</h3>
+$$p_k = \text{softmax}(z)_k = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}},\qquad \sum_k p_k = 1$$
+$$\frac{\partial p_i}{\partial z_j} = p_i(\delta_{ij} - p_j)\quad(\delta_{ij}=1 \text{ agar } i=j)$$
+<div class="ex"><b>Misol:</b> $z=(2,\ 1,\ 0.1)$. $e^2=7.389$, $e^1=2.718$, $e^{0.1}=1.105$, yig'indi $=11.212$.<br>$p = (0.659,\ 0.242,\ 0.099)$. Eng katta ehtimol 1-klass.</div>
+</div>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Grafik: funksiya va hosila</h3>
+<div class="row"><select id="a_f" aria-label="Funksiya"><option value="sigmoid">Sigmoid</option><option value="tanh">Tanh</option><option value="relu">ReLU</option><option value="leaky">Leaky ReLU (α=0.1)</option></select>
+<span style="flex:1;min-width:200px" class="ctrl"><label for="a_z">z</label><input type="range" id="a_z" min="-6" max="6" step="0.1" value="0"><output id="o_az"></output></span></div>
+<canvas id="a_cv" height="260"></canvas>
+<div class="live" id="a_out"></div>
+<p class="note">Ko'k chiziq: $f(z)$. Pushti chiziq: $f'(z)$. Sigmoid'da hosila hech qachon 0.25 dan oshmasligini ko'ring.</p>
+</div>
+<div class="card" style="margin-top:18px">
+<h3 style="margin-top:0">Softmax kalkulyatori</h3>
+<div class="row"><label>z₁ <input id="s1" type="number" value="2" step="0.5" style="width:5em;font-size:16px;min-height:44px"></label><label>z₂ <input id="s2" type="number" value="1" step="0.5" style="width:5em;font-size:16px;min-height:44px"></label><label>z₃ <input id="s3" type="number" value="0.1" step="0.5" style="width:5em;font-size:16px;min-height:44px"></label></div>
+<div id="s_out"></div>
+</div>
+</div></section>
+
+<!-- 3 FORWARD -->
+<section id="forward"><div class="wrap">
+<h2>3. Forward propagation: matritsa ko'rinishida</h2>
+<p class="lead">Bir qatlamdagi barcha neyronlarni bittada hisoblash uchun matritsalardan foydalanamiz. NumPy'da ham aynan shunday yoziladi.</p>
+<div class="grid2">
+<div class="card">
+<h3 style="margin-top:0">Umumiy formulalar ($l$-qatlam)</h3>
+$$Z^{[l]} = A^{[l-1]}\,W^{[l]} + b^{[l]}$$
+$$A^{[l]} = f^{[l]}\big(Z^{[l]}\big),\qquad A^{[0]} = X$$
+<table class="stack"><thead><tr><th>Belgi</th><th>O'lcham</th><th>Ma'nosi</th></tr></thead><tbody>
+<tr><td>$X$</td><td>$(m, n_0)$</td><td>$m$ ta namuna, $n_0$ ta belgi</td></tr>
+<tr><td>$W^{[l]}$</td><td>$(n_{l-1}, n_l)$</td><td>$l$-qatlam og'irliklari</td></tr>
+<tr><td>$b^{[l]}$</td><td>$(1, n_l)$</td><td>bias, har qatorga qo'shiladi (broadcasting)</td></tr>
+<tr><td>$Z^{[l]}, A^{[l]}$</td><td>$(m, n_l)$</td><td>yig'indi va aktivatsiya</td></tr>
+</tbody></table>
+<p class="note">$W_{ij}$: $i$-kirishdan $j$-neyronga boradigan og'irlik.</p>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Misol: 2 → 2 → 1 tarmoq</h3>
+<p>Bu tarmoq va raqamlar 6-bo'limdagi backprop misolida ham ishlatiladi.</p>
+$$x=\begin{pmatrix}1 & 0.5\end{pmatrix},\quad W^{[1]}=\begin{pmatrix}0.2 & 0.4\\ -0.3 & 0.1\end{pmatrix},\quad b^{[1]}=\begin{pmatrix}0.1 & -0.1\end{pmatrix}$$
+$$W^{[2]}=\begin{pmatrix}0.5\\ -0.4\end{pmatrix},\quad b^{[2]}=0.2,\quad \text{hammasida sigmoid}$$
+<p><b>1-qatlam:</b></p>
+$$z_1 = 1\cdot0.2 + 0.5\cdot(-0.3) + 0.1 = 0.15,\quad a_1=\sigma(0.15)=0.5374$$
+$$z_2 = 1\cdot0.4 + 0.5\cdot0.1 - 0.1 = 0.35,\quad a_2=\sigma(0.35)=0.5866$$
+<p><b>2-qatlam (chiqish):</b></p>
+$$z_{out} = 0.5\cdot0.5374 + (-0.4)\cdot0.5866 + 0.2 = 0.2341$$
+$$\hat y = \sigma(0.2341) = \mathbf{0.5583}$$
+</div>
+</div>
+<div class="codehead"><span>NumPy: forward pass</span><button data-copy="c_fwd">Nusxa olish</button></div>
+<pre id="c_fwd">import numpy as np
+sigmoid = lambda z: 1 / (1 + np.exp(-z))
+
+x  = np.array([[1.0, 0.5]])            # (1, 2)
+W1 = np.array([[0.2, 0.4], [-0.3, 0.1]])  # (2, 2)
+b1 = np.array([[0.1, -0.1]])           # (1, 2)
+W2 = np.array([[0.5], [-0.4]])         # (2, 1)
+b2 = np.array([[0.2]])
+
+Z1 = x @ W1 + b1;  A1 = sigmoid(Z1)    # [[0.15 0.35]] -> [[0.5374 0.5866]]
+Z2 = A1 @ W2 + b2; A2 = sigmoid(Z2)    # [[0.2341]]    -> [[0.5583]]
+print(A2)</pre>
+</div></section>
+
+<!-- 4 LOSS -->
+<section id="loss"><div class="wrap">
+<h2>4. Loss funksiyalari: tarmoq qanchalik xato qilyapti</h2>
+<p class="lead">Loss bitta son: bashorat $\hat y$ va haqiqiy javob $y$ orasidagi farq. O'qitishning maqsadi shu sonni kichraytirish.</p>
+<div class="grid3">
+<div class="card">
+<h3 style="margin-top:0">MSE (regressiya)</h3>
+$$L = \frac{1}{m}\sum_{i=1}^{m}(\hat y_i - y_i)^2$$
+<p>Bitta namuna uchun ko'pincha $\tfrac12$ bilan yoziladi, hosila chiroyli chiqishi uchun:</p>
+$$L=\tfrac12(\hat y-y)^2,\quad \frac{\partial L}{\partial \hat y} = \hat y - y$$
+<div class="ex"><b>Misol:</b> $y=(3,5)$, $\hat y=(2.5,5.5)$.<br>$L = \frac{0.25+0.25}{2} = \mathbf{0.25}$</div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Binary cross-entropy</h3>
+$$L = -\big[y\ln\hat y + (1-y)\ln(1-\hat y)\big]$$
+$$\frac{\partial L}{\partial \hat y} = \frac{\hat y - y}{\hat y(1-\hat y)}$$
+<div class="ex"><b>Misol:</b> $y=1$.<br>$\hat y=0.9$: $L=-\ln0.9=\mathbf{0.105}$<br>$\hat y=0.1$: $L=-\ln0.1=\mathbf{2.303}$<br>Ishonch bilan xato qilsa, jazo juda katta.</div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Categorical cross-entropy</h3>
+$$L = -\sum_{k=1}^{K} y_k \ln p_k$$
+<p>$y$ one-hot bo'lgani uchun faqat to'g'ri klass qoladi: $L=-\ln p_{\text{to'g'ri}}$.</p>
+<div class="ex"><b>Misol:</b> softmax $p=(0.659, 0.242, 0.099)$, to'g'ri klass 1-chi.<br>$L=-\ln0.659=\mathbf{0.417}$</div>
+</div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Eng muhim "sehr": sigmoid + BCE va softmax + CE</h3>
+<p>Chiqish qatlamida loss hosilasini aktivatsiya hosilasiga ko'paytirsak, murakkab kasrlar qisqarib ketadi:</p>
+$$\frac{\partial L}{\partial z} = \frac{\partial L}{\partial \hat y}\cdot\frac{\partial \hat y}{\partial z} = \frac{\hat y - y}{\hat y(1-\hat y)}\cdot \hat y(1-\hat y) = \boxed{\hat y - y}$$
+<p>Softmax + cross-entropy uchun ham xuddi shunday: $\dfrac{\partial L}{\partial z_k} = p_k - y_k$. Shu sababli klassifikatsiyada MSE emas, cross-entropy ishlatiladi: gradient sigmoid to'yinganda ham kichrayib ketmaydi.</p>
+<p class="note">MSE + sigmoid uchun esa: $\dfrac{\partial L}{\partial z} = (\hat y - y)\,\hat y(1-\hat y)$. Agar $\hat y\approx 0$ bo'lib, $y=1$ bo'lsa, $\hat y(1-\hat y)\approx 0$ va o'qish to'xtab qoladi.</p>
+</div>
+</div></section>
+
+<!-- 5 GD -->
+<section id="gd"><div class="wrap">
+<h2>5. Gradient descent va learning rate</h2>
+<p class="lead">Gradient loss eng tez o'sadigan yo'nalishni ko'rsatadi. Biz teskari tomonga kichik qadam tashlaymiz.</p>
+<div class="grid2">
+<div class="card">
+<h3 style="margin-top:0">Yangilash qoidasi</h3>
+$$w \leftarrow w - \eta\,\frac{\partial L}{\partial w},\qquad b \leftarrow b - \eta\,\frac{\partial L}{\partial b}$$
+<p>$\eta$ (eta) bu <b>learning rate</b>, o'rganish tezligi.</p>
+<ul><li>Juda kichik $\eta$: to'g'ri yo'nalish, lekin juda sekin.</li>
+<li>Juda katta $\eta$: minimumdan sakrab o'tib ketadi, loss o'sib ketishi mumkin.</li>
+<li>Odatiy qiymatlar: SGD uchun 0.01 - 0.1, Adam uchun 0.001.</li></ul>
+<div class="ex"><b>Misol:</b> $L(w)=(w-3)^2$, $\frac{dL}{dw}=2(w-3)$. $w=-4$, $\eta=0.1$:<br>$w \leftarrow -4 - 0.1\cdot2(-4-3) = -4 + 1.4 = \mathbf{-2.6}$</div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Sinab ko'ring: $L(w)=(w-3)^2$</h3>
+<div class="ctrl"><label for="g_lr">η</label><input type="range" id="g_lr" min="0.01" max="1.1" step="0.01" value="0.1"><output id="o_glr"></output></div>
+<div class="row"><button id="g_step" class="pri">Bir qadam</button><button id="g_10">10 qadam</button><button id="g_reset">Reset</button></div>
+<canvas id="g_cv" height="220"></canvas>
+<div class="live" id="g_out"></div>
+<p class="note">η = 0.05 (sekin), 0.5 (bir qadamda yetadi), 0.95 (tebranadi) va 1.05 (uzoqlashadi) ni sinab ko'ring.</p>
+</div>
+</div>
+</div></section>
+
+<!-- 6 BACKPROP -->
+<section id="backprop"><div class="wrap">
+<h2>6. Backpropagation: zanjir qoidasi qadam-baqadam</h2>
+<p class="lead">Backprop bu har bir og'irlik uchun $\partial L/\partial w$ ni samarali hisoblash usuli. Xato chiqishdan boshlab orqaga, qatlamma-qatlam tarqaladi.</p>
+
+<div class="grid2">
+<div class="card">
+<h3 style="margin-top:0">Zanjir qoidasi (chain rule)</h3>
+<p>Agar $L$ $\hat y$ ga, $\hat y$ $z$ ga, $z$ esa $w$ ga bog'liq bo'lsa:</p>
+$$\frac{\partial L}{\partial w} = \frac{\partial L}{\partial \hat y}\cdot\frac{\partial \hat y}{\partial z}\cdot\frac{\partial z}{\partial w}$$
+<p>Oddiy misol: $L=(3w)^2$. $u=3w$, $L=u^2$.<br>$\frac{dL}{dw} = \frac{dL}{du}\cdot\frac{du}{dw} = 2u\cdot 3 = 18w$. $w=1$ da: 18.</p>
+<p>Chuqurroq og'irlik uchun zanjir uzayadi. 1-qatlamdagi $w_{11}$ uchun:</p>
+$$\frac{\partial L}{\partial w_{11}} = \underbrace{\frac{\partial L}{\partial \hat y}\cdot\frac{\partial \hat y}{\partial z_{out}}}_{\delta_{out}}\cdot\underbrace{\frac{\partial z_{out}}{\partial a_1}}_{v_1}\cdot\underbrace{\frac{\partial a_1}{\partial z_1}}_{\sigma'(z_1)}\cdot\underbrace{\frac{\partial z_1}{\partial w_{11}}}_{x_1}$$
+</div>
+<div class="card">
+<h3 style="margin-top:0">Delta ($\delta$) g'oyasi</h3>
+<p>Har bir neyron uchun $\delta = \dfrac{\partial L}{\partial z}$ ni hisoblaymiz: "bu neyronning $z$ qiymati lossga qanchalik ta'sir qiladi". Keyin har qanday og'irlik gradienti oddiy bo'ladi:</p>
+$$\frac{\partial L}{\partial w_{ij}} = \underbrace{a_i}_{\text{kirgan qiymat}}\cdot\underbrace{\delta_j}_{\text{chiqqan xato}}$$
+<p>Va oldingi qatlam deltasi keyingi qatlam deltalaridan olinadi:</p>
+$$\delta_i^{[l]} = f'\big(z_i^{[l]}\big)\sum_j W_{ij}^{[l+1]}\,\delta_j^{[l+1]}$$
+<p class="note">Ya'ni xato og'irliklar bo'ylab orqaga "taqsimlanadi": katta og'irlikka ega neyron ko'proq ayb oladi.</p>
+</div>
+</div>
+
+<h3>To'liq raqamli misol (3-bo'limdagi tarmoq)</h3>
+<p>Haqiqiy javob $y=1$, loss $L=\tfrac12(\hat y-y)^2$ (MSE), learning rate $\eta=0.5$. Forward natijalari: $a_1=0.5374$, $a_2=0.5866$, $\hat y=0.5583$. Belgilar: $w_{ij}$ (1-qatlam, $x_i\to h_j$), $v_j$ (2-qatlam, $h_j\to$ chiqish), $c$ (chiqish bias).</p>
+<ol class="steps">
+<li><b>Loss.</b> $$L=\tfrac12(0.5583-1)^2=\tfrac12(0.1951)=\mathbf{0.0976}$$</li>
+<li><b>Chiqish deltasi.</b> $$\frac{\partial L}{\partial \hat y}=\hat y-y=-0.4417,\qquad \frac{\partial\hat y}{\partial z_{out}}=\hat y(1-\hat y)=0.5583\cdot0.4417=0.2466$$ $$\delta_{out}=-0.4417\cdot0.2466=\mathbf{-0.1089}$$</li>
+<li><b>2-qatlam gradientlari</b> ($\partial L/\partial v_j = a_j\,\delta_{out}$). $$\frac{\partial L}{\partial v_1}=0.5374\cdot(-0.1089)=-0.0585,\quad \frac{\partial L}{\partial v_2}=0.5866\cdot(-0.1089)=-0.0639,\quad \frac{\partial L}{\partial c}=\delta_{out}=-0.1089$$</li>
+<li><b>Xatoni yashirin qatlamga tarqatish.</b> $$\frac{\partial L}{\partial a_1}=\delta_{out}\,v_1=-0.1089\cdot0.5=-0.0545,\qquad \frac{\partial L}{\partial a_2}=\delta_{out}\,v_2=-0.1089\cdot(-0.4)=0.0436$$</li>
+<li><b>Yashirin deltalar</b> ($\sigma'$ ga ko'paytiramiz). $$\sigma'(z_1)=0.5374\cdot0.4626=0.2486,\quad \delta_1=-0.0545\cdot0.2486=\mathbf{-0.01354}$$ $$\sigma'(z_2)=0.5866\cdot0.4134=0.2425,\quad \delta_2=0.0436\cdot0.2425=\mathbf{0.01057}$$</li>
+<li><b>1-qatlam gradientlari</b> ($\partial L/\partial w_{ij}=x_i\,\delta_j$). $$\frac{\partial L}{\partial W^{[1]}}=x^\top\delta^{[1]}=\begin{pmatrix}1\\0.5\end{pmatrix}\begin{pmatrix}-0.01354 & 0.01057\end{pmatrix}=\begin{pmatrix}-0.01354 & 0.01057\\ -0.00677 & 0.00528\end{pmatrix},\quad \frac{\partial L}{\partial b^{[1]}}=\delta^{[1]}$$</li>
+<li><b>Yangilash</b> ($w\leftarrow w-0.5\cdot g$). $$v_1=0.5-0.5(-0.0585)=0.5293,\quad v_2=-0.4-0.5(-0.0639)=-0.3680,\quad c=0.2+0.0545=0.2545$$ $$W^{[1]}=\begin{pmatrix}0.2068 & 0.3947\\ -0.2966 & 0.0974\end{pmatrix},\quad b^{[1]}=\begin{pmatrix}0.1068 & -0.1053\end{pmatrix}$$</li>
+<li><b>Tekshiruv.</b> Yangi og'irliklar bilan qayta forward: $\hat y = 0.5808$ (oldin 0.5583), $L=\mathbf{0.0879}$ (oldin 0.0976). Bitta qadamda loss <span class="res">10% kamaydi</span>. Tarmoq to'g'ri yo'nalishda o'rganyapti.</li>
+</ol>
+
+<div class="card">
+<h3 style="margin-top:0">Umumiy (vektorlashgan) backprop formulalari</h3>
+<p>$m$ ta namunali batch uchun, NumPy satr ko'rinishida ($A$ ning har qatori bitta namuna):</p>
+<div class="mathgrid">
+<div>
+$$\delta^{[L]} = \frac{\partial L}{\partial Z^{[L]}} = \frac{1}{m}\big(A^{[L]} - Y\big)\quad\text{(sigmoid/softmax + CE)}$$
+$$\frac{\partial L}{\partial W^{[l]}} = \big(A^{[l-1]}\big)^{\!\top}\,\delta^{[l]}$$
+$$\frac{\partial L}{\partial b^{[l]}} = \sum_{\text{qatorlar}} \delta^{[l]}$$
+</div>
+<div>
+$$\frac{\partial L}{\partial A^{[l-1]}} = \delta^{[l]}\,\big(W^{[l]}\big)^{\!\top}$$
+$$\delta^{[l-1]} = \frac{\partial L}{\partial A^{[l-1]}} \odot f'\big(Z^{[l-1]}\big)$$
+<p class="note">$\odot$ elementma-element ko'paytma (NumPy'da <code>*</code>), $@$ matritsa ko'paytma.</p>
+</div>
+</div>
+<div class="ex"><b>O'lchamlarni tekshirish usuli:</b> $\partial L/\partial W$ har doim $W$ bilan bir xil o'lchamda bo'ladi. $(n_{l-1}, m)\,@\,(m, n_l) = (n_{l-1}, n_l)$. Agar o'lchamlar mos kelmasa, transpose qayerda kerakligini shundan topasiz.</div>
+<h3>Vanishing va exploding gradient</h3>
+<p>Har qatlamda $\delta$ $f'(z)$ ga ko'paytiriladi. Sigmoid'da $f'\le0.25$, shuning uchun 10 qatlamdan keyin $0.25^{10}\approx 9.5\cdot10^{-7}$: birinchi qatlamlar deyarli o'rganmaydi (<b>vanishing</b>). Og'irliklar juda katta bo'lsa, aksincha gradient portlaydi (<b>exploding</b>). Yechimlar: ReLU, to'g'ri boshlang'ich og'irliklar (He, Xavier), batch normalization, gradient clipping.</p>
+$$\text{Xavier: } W\sim\mathcal N\!\left(0,\ \tfrac{1}{n_{in}}\right)\ \text{(tanh, sigmoid)},\qquad \text{He: } W\sim\mathcal N\!\left(0,\ \tfrac{2}{n_{in}}\right)\ \text{(ReLU)}$$
+</div>
+</div></section>
+
+<!-- 7 LAB -->
+<section id="lab"><div class="wrap">
+<h2>7. Laboratoriya: XOR'ni o'rganadigan 2-3-1 tarmoq</h2>
+<p class="lead">XOR: kirishlar har xil bo'lsa 1, bir xil bo'lsa 0. Bitta chiziq bilan ajratib bo'lmaydi, shuning uchun yashirin qatlam kerak. Tugmalarni bosing va har bir sonning qayerdan kelishini pastdagi formulalarda kuzating.</p>
+<div class="labgrid">
+<div class="card">
+<div class="row">
+<button id="b_reset">Reset</button>
+<button id="b_rand">Random</button>
+<button id="b_trained" class="dark">Load trained</button>
+<button id="b_step">Step (1 namuna)</button>
+<button id="b_epoch">1 epoch</button>
+<button id="b_train" class="pri">Train ▶</button>
+</div>
+<svg id="netsvg" viewBox="0 0 540 330" aria-label="Tarmoq vizualizatsiyasi"></svg>
+<div class="row samples" id="samples"></div>
+<p class="note" style="margin:0">Namunani bossangiz, faqat forward va gradientlar ko'rsatiladi (og'irlik o'zgarmaydi). Chiziqlar: ko'k = musbat og'irlik, pushti = manfiy, qalinlik = |w|. Doira ichida: aktivatsiya $a$.</p>
+<div class="grid2" style="margin:10px 0 0">
+<div>
+<div class="ctrl"><label for="l_lr">η</label><input type="range" id="l_lr" min="0.05" max="5" step="0.05" value="1"><output id="o_llr"></output></div>
+<div class="ctrl"><label for="l_spd">Tezlik</label><input type="range" id="l_spd" min="1" max="100" step="1" value="10"><output id="o_spd"></output></div>
+</div>
+<div>
+<div class="row" style="margin:0 0 8px"><label for="l_act" style="width:6.5em">Yashirin f:</label><select id="l_act"><option value="sigmoid">Sigmoid</option><option value="tanh">Tanh</option><option value="relu">ReLU</option></select></div>
+<div class="row" style="margin:0"><label for="l_loss" style="width:6.5em">Loss:</label><select id="l_loss"><option value="bce">Binary CE</option><option value="mse">MSE (½)</option></select></div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="stats">
+<div><small>Epoch</small><b id="st_ep">0</b></div>
+<div><small>Qadamlar</small><b id="st_it">0</b></div>
+<div><small>O'rtacha loss</small><b id="st_loss">-</b></div>
+<div><small>Aniqlik</small><b id="st_acc">-</b></div>
+</div>
+<canvas id="losscv" height="150" aria-label="Loss grafigi"></canvas>
+<p class="note" style="margin:4px 0 10px">Loss grafigi (har bir yangilashdan keyin 4 namuna bo'yicha o'rtacha).</p>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start">
+<div><canvas id="mapcv" width="200" height="200" style="aspect-ratio:1;image-rendering:pixelated" aria-label="Qaror xaritasi"></canvas>
+<p class="note" style="margin:4px 0 0">Qaror xaritasi: ko'k $\hat y\to0$, pushti $\hat y\to1$.</p></div>
+<table id="predtab"><thead><tr><th>x</th><th>y</th><th>ŷ</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+</div>
+<div class="card" style="margin-top:18px" id="math"></div>
+</div></section>
+
+<!-- 8 BATCH -->
+<section id="batch"><div class="wrap">
+<h2>8. Epoch, batch va iteratsiya</h2>
+<p class="lead">Gradientni nechta namuna bo'yicha hisoblab, keyin og'irlikni yangilashimiz uch xil bo'ladi.</p>
+<div class="grid3">
+<div class="card"><h3 style="margin-top:0">Batch GD</h3><p>Barcha $m$ namuna bo'yicha o'rtacha gradient, keyin 1 ta yangilash.</p>$$w\leftarrow w-\eta\,\frac1m\sum_{i=1}^{m}\nabla_w L_i$$<p class="note">Aniq, lekin katta datasetda sekin va xotira ko'p ketadi. Laboratoriyadagi "1 epoch" tugmasi shu.</p></div>
+<div class="card"><h3 style="margin-top:0">Stochastic GD</h3><p>Har bir namunadan keyin yangilash.</p>$$w\leftarrow w-\eta\,\nabla_w L_i$$<p class="note">Tez, lekin shovqinli. Laboratoriyadagi "Step" tugmasi shu.</p></div>
+<div class="card"><h3 style="margin-top:0">Mini-batch GD</h3><p>$B$ ta namuna (32, 64, 128) bo'yicha o'rtacha, keyin yangilash. Amalda hamma shuni ishlatadi.</p>$$w\leftarrow w-\eta\,\frac1B\sum_{i\in\text{batch}}\nabla_w L_i$$</div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Atamalar va hisob</h3>
+<ul>
+<li><b>Iteratsiya</b>: bitta yangilash (bitta batch).</li>
+<li><b>Epoch</b>: butun datasetni bir marta to'liq ko'rib chiqish.</li>
+</ul>
+$$\text{Bir epochdagi iteratsiyalar} = \left\lceil \frac{m}{B} \right\rceil$$
+<div class="ex"><b>Misol:</b> Fashion-MNIST: $m=60\,000$, $B=64$. $\lceil 60000/64\rceil = \mathbf{938}$ iteratsiya bir epochda. 10 epoch = 9 380 marta og'irlik yangilanadi.</div>
+<p>Har epoch boshida ma'lumotni aralashtirish (shuffle) kerak, aks holda tarmoq tartibni yodlab oladi.</p>
+</div>
+</div></section>
+
+<!-- 9 OVERFIT -->
+<section id="overfit"><div class="wrap">
+<h2>9. Overfitting va unga qarshi usullar</h2>
+<p class="lead">Overfitting: tarmoq train ma'lumotni yodlab oladi, lekin yangi ma'lumotda yomon ishlaydi. Belgisi: train loss tushyapti, validation loss esa ko'tarila boshlaydi.</p>
+<div class="grid2">
+<div class="card">
+<svg viewBox="0 0 400 220" style="width:100%;height:auto" aria-label="Train va validation loss egri chiziqlari">
+<line x1="40" y1="190" x2="390" y2="190" stroke="currentColor" opacity=".4"/><line x1="40" y1="10" x2="40" y2="190" stroke="currentColor" opacity=".4"/>
+<path d="M40 30C90 120 150 160 390 178" fill="none" stroke="var(--pos)" stroke-width="3"/>
+<path d="M40 38C90 120 150 140 190 138S300 120 390 70" fill="none" stroke="var(--acc)" stroke-width="3"/>
+<line x1="190" y1="10" x2="190" y2="190" stroke="currentColor" stroke-dasharray="4 4" opacity=".6"/>
+<g font-family="Red Hat Text" font-size="13" fill="currentColor"><text x="300" y="168" fill="var(--pos)">train loss</text><text x="300" y="72" fill="var(--acc)">validation loss</text><text x="196" y="24">shu yerda to'xtash</text><text x="330" y="210">epoch</text><text x="46" y="210">underfit</text><text x="250" y="210">overfit</text></g>
+</svg>
+<p class="note">Sxematik rasm (haqiqiy o'lchov emas).</p>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Usullar</h3>
+<ul>
+<li><b>L2 regularizatsiya</b> (weight decay). Ridge'dagi bilan bir xil g'oya: $$L_{jami}=L+\frac{\lambda}{2}\sum w^2,\qquad \frac{\partial L_{jami}}{\partial w}=\frac{\partial L}{\partial w}+\lambda w$$</li>
+<li><b>Dropout</b>: o'qitishda har qadamda neyronlarning $p$ qismini (masalan 50%) tasodifiy o'chirish. Tarmoq bitta neyronga suyanib qolmaydi. Testda hamma neyron yoqiq.</li>
+<li><b>Early stopping</b>: validation loss $k$ epoch davomida yaxshilanmasa, to'xtatish va eng yaxshi og'irliklarni qaytarish.</li>
+<li><b>Ko'proq ma'lumot va augmentatsiya</b>: rasmni aylantirish, siljitish, ko'zgu.</li>
+<li><b>Kichikroq model</b>: kamroq qatlam yoki neyron.</li>
+</ul>
+<p class="note">Underfitting (ikkala loss ham baland) bo'lsa, aksincha: kattaroq model, ko'proq epoch, kattaroq learning rate.</p>
+</div>
+</div>
+</div></section>
+
+<!-- 10 KOD -->
+<section id="kod"><div class="wrap">
+<h2>10. Hammasini birlashtiramiz: NumPy'da noldan tarmoq</h2>
+<p class="lead">Laboratoriyadagi tarmoqning aynan o'zi: 2-3-1, sigmoid, binary cross-entropy, batch gradient descent. Ishga tushiring va har bir qatorni yuqoridagi formulalar bilan solishtiring.</p>
+<div class="codehead"><span>xor_nn.py</span><button data-copy="c_full">Nusxa olish</button></div>
+<pre id="c_full">import numpy as np
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+# Ma'lumot: XOR
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)   # (4, 2)
+Y = np.array([[0], [1], [1], [0]], dtype=float)               # (4, 1)
+
+rng = np.random.default_rng(3)
+W1 = rng.normal(0, 1, (2, 3)); b1 = np.zeros((1, 3))   # 1-qatlam
+W2 = rng.normal(0, 1, (3, 1)); b2 = np.zeros((1, 1))   # 2-qatlam
+lr, m = 2.0, X.shape[0]
+
+for epoch in range(10001):
+    # ---- FORWARD ----
+    Z1 = X @ W1 + b1          # (4, 3)
+    A1 = sigmoid(Z1)
+    Z2 = A1 @ W2 + b2         # (4, 1)
+    A2 = sigmoid(Z2)          # y_hat
+
+    # ---- LOSS (binary cross-entropy) ----
+    eps = 1e-12
+    loss = -np.mean(Y * np.log(A2 + eps) + (1 - Y) * np.log(1 - A2 + eps))
+
+    # ---- BACKWARD ----
+    dZ2 = (A2 - Y) / m                 # delta chiqish: sigmoid + BCE
+    dW2 = A1.T @ dZ2                   # (3, 1)
+    db2 = dZ2.sum(axis=0, keepdims=True)
+    dA1 = dZ2 @ W2.T                   # (4, 3) xatoni orqaga tarqatish
+    dZ1 = dA1 * A1 * (1 - A1)          # sigmoid'(Z1)
+    dW1 = X.T @ dZ1                    # (2, 3)
+    db1 = dZ1.sum(axis=0, keepdims=True)
+
+    # ---- UPDATE (gradient descent) ----
+    W1 -= lr * dW1; b1 -= lr * db1
+    W2 -= lr * dW2; b2 -= lr * db2
+
+    if epoch % 2000 == 0:
+        print(f"epoch {epoch:5d}  loss {loss:.4f}")
+
+print(np.round(A2.ravel(), 3))   # ~ [0. 1. 1. 0.]</pre>
+<div class="card">
+<h3 style="margin-top:0">Gradientni tekshirish (gradient checking)</h3>
+<p>Backprop to'g'ri yozilganini tekshirishning ishonchli yo'li: hosilani son bilan taqriban hisoblab, solishtirish.</p>
+$$\frac{\partial L}{\partial w}\approx\frac{L(w+\varepsilon)-L(w-\varepsilon)}{2\varepsilon},\qquad \varepsilon=10^{-5}$$
+<p>Agar backprop natijasi bilan nisbiy farq $10^{-7}$ atrofida bo'lsa, kodingiz to'g'ri.</p>
+</div>
+</div></section>
+
+<!-- CHEAT -->
+<section id="cheat"><div class="wrap">
+<h2>Formulalar jadvali: takrorlash uchun</h2>
+<div class="card">
+<table class="cheat stack"><thead><tr><th>Nima</th><th>Formula</th></tr></thead><tbody>
+<tr><td>Neyron</td><td>$z=\mathbf w^\top\mathbf x+b,\quad a=f(z)$</td></tr>
+<tr><td>Forward</td><td>$Z^{[l]}=A^{[l-1]}W^{[l]}+b^{[l]},\quad A^{[l]}=f(Z^{[l]})$</td></tr>
+<tr><td>Sigmoid</td><td>$\sigma=\frac{1}{1+e^{-z}},\quad \sigma'=\sigma(1-\sigma)$</td></tr>
+<tr><td>Tanh</td><td>$\tanh'=1-\tanh^2$</td></tr>
+<tr><td>ReLU</td><td>$\max(0,z),\quad$ hosila $1$ ($z>0$) yoki $0$</td></tr>
+<tr><td>Softmax</td><td>$p_k=e^{z_k}/\sum_j e^{z_j}$</td></tr>
+<tr><td>MSE</td><td>$\frac1m\sum(\hat y-y)^2$</td></tr>
+<tr><td>BCE</td><td>$-[y\ln\hat y+(1-y)\ln(1-\hat y)]$</td></tr>
+<tr><td>Chiqish deltasi</td><td>$\delta^{[L]}=\hat y-y$ (sigmoid/softmax + CE); $\ (\hat y-y)\sigma'(z)$ (MSE)</td></tr>
+<tr><td>Orqaga tarqatish</td><td>$\delta^{[l-1]}=\big(\delta^{[l]}W^{[l]\top}\big)\odot f'(Z^{[l-1]})$</td></tr>
+<tr><td>Gradientlar</td><td>$\partial L/\partial W^{[l]}=A^{[l-1]\top}\delta^{[l]},\quad \partial L/\partial b^{[l]}=\sum\delta^{[l]}$</td></tr>
+<tr><td>Yangilash</td><td>$W\leftarrow W-\eta\,\partial L/\partial W$</td></tr>
+<tr><td>Iteratsiyalar</td><td>$\lceil m/B\rceil$ bir epochda</td></tr>
+<tr><td>L2</td><td>$L+\frac\lambda2\sum w^2\ \Rightarrow\ $ gradientga $+\lambda w$</td></tr>
+</tbody></table>
+</div>
+<div class="card" style="margin-top:18px">
+<h3 style="margin-top:0">O'zingizni tekshiring</h3>
+<ol>
+<li>Nima uchun aktivatsiyasiz 5 qatlamli tarmoq bitta chiziqli qatlamga teng? <details><summary>Javob</summary>$W_5\cdots W_1x$ bitta matritsa $W=W_5\cdots W_1$ ga ko'paytirishga teng.</details></li>
+<li>$z=0$ da $\sigma'(z)$ nechaga teng? <details><summary>Javob</summary>$0.5\cdot0.5=0.25$.</details></li>
+<li>$W^{[2]}$ o'lchami $(3,1)$, batch $m=4$. $\partial L/\partial W^{[2]}$ o'lchami qanday va qaysi formula bilan topiladi? <details><summary>Javob</summary>$(3,1)$; $A^{[1]\top}$ $(3,4)$ @ $\delta^{[2]}$ $(4,1)$.</details></li>
+<li>Laboratoriyada η = 5 qo'ying va Train bosing. Nima bo'ladi va nega? <details><summary>Javob</summary>Loss sakraydi yoki bir joyda qotib qoladi: qadam juda katta, minimumdan o'tib ketadi yoki sigmoid to'yinib gradient yo'qoladi.</details></li>
+<li>Laboratoriyada ReLU tanlab Random'ni bir necha marta bosing. Ba'zida loss nega 0.693 da qotib qoladi? <details><summary>Javob</summary>Yashirin neyronlar "o'lgan": hamma namunada $z\le0$, demak $f'=0$ va gradient o'tmaydi. $\hat y=0.5$ bo'lganda BCE $=\ln2=0.693$.</details></li>
+</ol>
+</div>
+</div></section>
+
+<footer><div class="wrap">Neural network darsligi. Formulalar KaTeX bilan ko'rsatiladi. Laboratoriyadagi barcha hisoblar brauzeringizda bajariladi.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const K=(t,d)=>{try{return katex.renderToString(t,{throwOnError:false,displayMode:!!d})}catch(e){return t}};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const F={
+ sigmoid:z=>1/(1+Math.exp(-z)),
+ tanh:z=>Math.tanh(z),
+ relu:z=>Math.max(0,z),
+ leaky:z=>z>0?z:0.1*z};
+const D={
+ sigmoid:z=>{const s=F.sigmoid(z);return s*(1-s)},
+ tanh:z=>{const t=Math.tanh(z);return 1-t*t},
+ relu:z=>z>0?1:0,
+ leaky:z=>z>0?1:0.1};
+const FT={sigmoid:'\\sigma',tanh:'\\tanh',relu:'\\text{ReLU}',leaky:'\\text{LReLU}'};
+const n=(v,d=3)=>(Math.abs(v)<5e-13?0:v).toFixed(d);
+const p=(v,d=3)=>v<0?`(${n(v,d)})`:n(v,d);
+
+/* auto-render static math */
+renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']});
+
+/* copy buttons */
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent='Nusxa olindi';}catch(e){b.textContent='Belgilab nusxa oling';}
+ setTimeout(()=>b.textContent='Nusxa olish',1600)}));
+
+/* ---------- 1. single neuron ---------- */
+function neuron(){
+ const g=k=>+$('n_'+k).value;
+ const x1=g('x1'),x2=g('x2'),w1=g('w1'),w2=g('w2'),b=g('b'),f=$('n_f').value;
+ ['x1','x2','w1','w2','b'].forEach(k=>$('o_'+k).textContent=n(g(k),1));
+ const z=w1*x1+w2*x2+b,a=F[f](z);
+ $('n_out').innerHTML=K(`z = ${p(w1,1)}\\cdot${p(x1,1)} + ${p(w2,1)}\\cdot${p(x2,1)} + ${p(b,1)} = ${n(z,2)}`,1)+K(`a = ${FT[f]}(${n(z,2)}) = \\mathbf{${n(a,3)}}`,1);
+ const max=f==='relu'?5:1,min=f==='tanh'?-1:0;
+ $('n_bar').style.width=Math.max(0,Math.min(100,(a-min)/(max-min)*100))+'%';
+}
+['n_x1','n_x2','n_w1','n_w2','n_b','n_f'].forEach(i=>$(i).addEventListener('input',neuron));
+neuron();
+
+/* canvas helper */
+function prep(cv){const r=window.devicePixelRatio||1,w=cv.clientWidth,h=+cv.getAttribute('height');cv.width=w*r;cv.height=h*r;cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);return [c,w,h]}
+
+/* ---------- 2. activation plot ---------- */
+function actPlot(){
+ const cv=$('a_cv');const [c,w,h]=prep(cv);const f=$('a_f').value,z0=+$('a_z').value;
+ $('o_az').textContent=n(z0,1);
+ const X=z=>(z+6)/12*w,ymin=-1.5,ymax=f==='relu'||f==='leaky'?6:1.5,Y=v=>h-(v-ymin)/(ymax-ymin)*h;
+ c.strokeStyle=css('--line');c.lineWidth=1;c.beginPath();c.moveTo(0,Y(0));c.lineTo(w,Y(0));c.moveTo(X(0),0);c.lineTo(X(0),h);c.stroke();
+ const draw=(fn,col)=>{c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();for(let i=0;i<=w;i++){const z=i/w*12-6,v=fn(z);i?c.lineTo(i,Y(v)):c.moveTo(i,Y(v))}c.stroke()};
+ draw(F[f],css('--pos'));draw(D[f],css('--neg'));
+ c.fillStyle=css('--ink');c.beginPath();c.arc(X(z0),Y(F[f](z0)),5,0,7);c.fill();
+ c.fillStyle=css('--neg');c.beginPath();c.arc(X(z0),Y(D[f](z0)),5,0,7);c.fill();
+ c.fillStyle=css('--mute');c.font='12px Red Hat Text';c.fillText('z',w-12,Y(0)-6);
+ $('a_out').innerHTML=K(`${FT[f]}(${n(z0,1)}) = ${n(F[f](z0),4)},\\qquad ${FT[f]}'(${n(z0,1)}) = ${n(D[f](z0),4)}`,1);
+}
+$('a_f').addEventListener('input',actPlot);$('a_z').addEventListener('input',actPlot);
+
+/* softmax */
+function soft(){
+ const z=[+$('s1').value||0,+$('s2').value||0,+$('s3').value||0];const mx=Math.max(...z);const e=z.map(v=>Math.exp(v-mx));const s=e.reduce((a,b)=>a+b,0);const pr=e.map(v=>v/s);
+ const er=z.map(v=>Math.exp(v)),sr=er.reduce((a,b)=>a+b,0);
+ $('s_out').innerHTML=`<div class="live">${K(`\\sum e^{z_j} = ${er.map(v=>n(v,3)).join('+')} = ${n(sr,3)}`,1)}</div>`+pr.map((v,i)=>`<div class="row" style="margin:6px 0"><span style="width:3em">p${i+1}</span><div style="flex:1;height:22px;background:var(--line);border-radius:99px;overflow:hidden"><div style="height:100%;width:${v*100}%;background:var(--acc)"></div></div><b style="width:4.5em;text-align:right">${n(v,3)}</b></div>`).join('');
+}
+['s1','s2','s3'].forEach(i=>$(i).addEventListener('input',soft));soft();
+
+/* ---------- 5. GD demo ---------- */
+let gw=-4,gpath=[-4];
+function gdDraw(){
+ const lr=+$('g_lr').value;$('o_glr').textContent=n(lr,2);
+ const [c,w,h]=prep($('g_cv'));const X=v=>(v+6)/18*w,L=v=>(v-3)**2,Y=v=>h-10-v/100*(h-20);
+ c.strokeStyle=css('--pos');c.lineWidth=2.5;c.beginPath();for(let i=0;i<=w;i++){const v=i/w*18-6;i?c.lineTo(i,Y(L(v))):c.moveTo(i,Y(L(v)))}c.stroke();
+ c.strokeStyle=css('--neg');c.lineWidth=1.5;c.beginPath();gpath.forEach((v,i)=>{const pt=[X(Math.max(-6,Math.min(12,v))),Y(Math.min(100,L(v)))];i?c.lineTo(...pt):c.moveTo(...pt)});c.stroke();
+ gpath.forEach((v,i)=>{c.fillStyle=i===gpath.length-1?css('--neg'):css('--mute');c.beginPath();c.arc(X(Math.max(-6,Math.min(12,v))),Y(Math.min(100,L(v))),i===gpath.length-1?6:3,0,7);c.fill()});
+ const g=2*(gw-3),nw=gw-lr*g;
+ $('g_out').innerHTML=K(`w=${n(gw,3)},\\ L=${n(L(gw),3)},\\ \\tfrac{dL}{dw}=2(${n(gw,3)}-3)=${n(g,3)}`,1)+K(`w_{yangi} = ${n(gw,3)} - ${n(lr,2)}\\cdot${p(g,3)} = ${n(nw,3)}`,1)+`<p class="note" style="margin:0">Qadamlar soni: ${gpath.length-1}</p>`;
+}
+const gstep=()=>{gw=gw-(+$('g_lr').value)*2*(gw-3);if(!isFinite(gw)||Math.abs(gw)>1e6)gw=Math.sign(gw)*1e6;gpath.push(gw)};
+$('g_step').addEventListener('click',()=>{gstep();gdDraw()});
+$('g_10').addEventListener('click',()=>{for(let i=0;i<10;i++)gstep();gdDraw()});
+$('g_reset').addEventListener('click',()=>{gw=-4;gpath=[-4];gdDraw()});
+$('g_lr').addEventListener('input',gdDraw);
+
+/* ---------- 7. LAB ---------- */
+const XS=[[0,0],[0,1],[1,0],[1,1]],YS=[0,1,1,0];
+const START={W1:[[0.5,-0.3,0.8],[-0.6,0.4,0.2]],b1:[0.1,-0.1,0],W2:[0.3,-0.5,0.4],b2:0};
+const TRAINED={W1:[[9.14,-6.3,5.58],[-6.48,-6.33,-8.64]],b1:[2.3,1.48,-1.89],W2:[-16.5,-7.53,17.06],b2:8.4};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let net=clone(START),epoch=0,iters=0,hist=[],cur=0,last=null,running=false,flowT=0;
+const act=()=>$('l_act').value,lossT=()=>$('l_loss').value,lr=()=>+$('l_lr').value;
+function fwd(x,N=net){const f=F[act()];const z1=[0,1,2].map(j=>x[0]*N.W1[0][j]+x[1]*N.W1[1][j]+N.b1[j]);const a1=z1.map(f);const z2=a1.reduce((s,a,j)=>s+a*N.W2[j],0)+N.b2;return{x,z1,a1,z2,yh:F.sigmoid(z2)}}
+function lossOf(yh,y){if(lossT()==='bce'){const q=Math.min(1-1e-12,Math.max(1e-12,yh));return -(y*Math.log(q)+(1-y)*Math.log(1-q))}return 0.5*(yh-y)**2}
+function bwd(t,y,N=net){const d2=lossT()==='bce'?t.yh-y:(t.yh-y)*t.yh*(1-t.yh);const dW2=t.a1.map(a=>a*d2);const d1=[0,1,2].map(j=>d2*N.W2[j]*D[act()](t.z1[j]));const dW1=[0,1].map(i=>d1.map(d=>t.x[i]*d));return{d2,dW2,db2:d2,d1,dW1,db1:d1.slice()}}
+function apply(g,s){for(let i=0;i<2;i++)for(let j=0;j<3;j++)net.W1[i][j]-=s*g.dW1[i][j];for(let j=0;j<3;j++){net.b1[j]-=s*g.db1[j];net.W2[j]-=s*g.dW2[j]}net.b2-=s*g.db2}
+function meanLoss(){return XS.reduce((s,x,i)=>s+lossOf(fwd(x).yh,YS[i]),0)/4}
+function record(){hist.push(meanLoss());if(hist.length>4000)hist=hist.filter((_,i)=>i%2===0)}
+function trainEpoch(){const acc={dW1:[[0,0,0],[0,0,0]],db1:[0,0,0],dW2:[0,0,0],db2:0};XS.forEach((x,i)=>{const g=bwd(fwd(x),YS[i]);for(let a=0;a<2;a++)for(let j=0;j<3;j++)acc.dW1[a][j]+=g.dW1[a][j]/4;for(let j=0;j<3;j++){acc.db1[j]+=g.db1[j]/4;acc.dW2[j]+=g.dW2[j]/4}acc.db2+=g.db2/4});apply(acc,lr());epoch++;iters++;record()}
+function inspect(i,applied,old){const N=old||net;const t=fwd(XS[i],N);const g=bwd(t,YS[i],N);last={i,t,g,applied,old:clone(N),neu:applied?clone(net):null};}
+function stepSample(){running&&toggle();const old=clone(net);const t=fwd(XS[cur]);const g=bwd(t,YS[cur]);apply(g,lr());iters++;record();inspect(cur,true,old);cur=(cur+1)%4;flash();render()}
+function flash(){flowT=Date.now()+700}
+
+function col(v,maxv){const t=Math.max(-1,Math.min(1,v/maxv));return t>=0?`color-mix(in srgb, var(--acc) ${Math.round(t*100)}%, var(--panel))`:`color-mix(in srgb, var(--pos) ${Math.round(-t*100)}%, var(--panel))`}
+function drawNet(){
+ const t=last?(last.applied?fwd(XS[last.i]):last.t):fwd(XS[0]);
+ const I=[[70,115],[70,225]],H=[[270,60],[270,170],[270,280]],O=[470,170];
+ let s='';
+ for(let i=0;i<2;i++)for(let j=0;j<3;j++){const w=net.W1[i][j];s+=`<path class="edge" d="M${I[i][0]} ${I[i][1]}L${H[j][0]} ${H[j][1]}" stroke="${w>=0?'var(--pos)':'var(--neg)'}" stroke-width="${(1+Math.min(Math.abs(w),8)*0.9).toFixed(1)}" opacity=".85"><title>w${i+1}${j+1} = ${n(w)}</title></path>`;
+  const fr=i?0.38:0.62,mx=I[i][0]+(H[j][0]-I[i][0])*fr,my=I[i][1]+(H[j][1]-I[i][1])*fr;s+=`<text x="${mx}" y="${my-5}" font-size="11" fill="var(--mute)" text-anchor="middle">${n(w,2)}</text>`}
+ for(let j=0;j<3;j++){const w=net.W2[j];s+=`<path class="edge" d="M${H[j][0]} ${H[j][1]}L${O[0]} ${O[1]}" stroke="${w>=0?'var(--pos)':'var(--neg)'}" stroke-width="${(1+Math.min(Math.abs(w),8)*0.9).toFixed(1)}" opacity=".85"><title>v${j+1} = ${n(w)}</title></path>`;
+  const mx=H[j][0]+(O[0]-H[j][0])*0.55,my=H[j][1]+(O[1]-H[j][1])*0.55;s+=`<text x="${mx}" y="${my-6}" font-size="11" fill="var(--mute)" text-anchor="middle">${n(w,2)}</text>`}
+ const node=(x,y,r,v,lab,sub,mv)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col(v,mv)}" stroke="var(--ink)" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink)">${n(v,2)}</text><text x="${x}" y="${y-r-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${lab}</text>${sub?`<text x="${x}" y="${y+r+15}" text-anchor="middle" font-size="11" fill="var(--mute)">${sub}</text>`:''}`;
+ I.forEach((q,i)=>s+=node(q[0],q[1],24,t.x[i],'x'+(i+1),'',1));
+ const mv=act()==='relu'?Math.max(1,...t.a1):1;
+ H.forEach((q,j)=>s+=node(q[0],q[1],26,t.a1[j],'h'+(j+1)+' ('+act()+')',`z=${n(t.z1[j],2)} b=${n(net.b1[j],2)}`,mv));
+ s+=node(O[0],O[1],30,t.yh,'ŷ (sigmoid)',`z=${n(t.z2,2)} c=${n(net.b2,2)}`,1);
+ s+=`<text x="${O[0]}" y="${O[1]+62}" text-anchor="middle" font-size="12" fill="var(--ink)">y = ${YS[last?last.i:0]}</text>`;
+ const svg=$('netsvg');svg.innerHTML=s;svg.classList.toggle('flow',running||Date.now()<flowT);
+}
+function drawLoss(){
+ const [c,w,h]=prep($('losscv'));c.strokeStyle=css('--line');c.strokeRect(0.5,0.5,w-1,h-1);
+ if(hist.length<2){c.fillStyle=css('--mute');c.font='13px Red Hat Text';c.fillText('Hali o‘qitish boshlanmadi',12,h/2);return}
+ const mx=Math.max(...hist)*1.05||1;c.strokeStyle=css('--acc');c.lineWidth=2;c.beginPath();hist.forEach((v,i)=>{const x=i/(hist.length-1)*(w-8)+4,y=h-6-(v/mx)*(h-14);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
+ c.fillStyle=css('--mute');c.font='12px Red Hat Text';c.fillText('max '+n(mx/1.05,3),8,14);c.fillText('0',8,h-8);
+}
+function drawMap(){
+ const cv=$('mapcv'),c=cv.getContext('2d'),R=50,cs=200/R;
+ const pos=[29,95,214],neg=[224,17,95],base=getComputedStyle(document.documentElement).colorScheme;
+ for(let a=0;a<R;a++)for(let b=0;b<R;b++){const x1=-0.25+1.5*a/(R-1),x2=1.25-1.5*b/(R-1);const v=fwd([x1,x2]).yh;const m=[0,1,2].map(k=>Math.round(pos[k]+(neg[k]-pos[k])*v));c.fillStyle=`rgb(${m})`;c.fillRect(a*cs,b*cs,cs+0.5,cs+0.5)}
+ XS.forEach((x,i)=>{const px=(x[0]+0.25)/1.5*200,py=(1.25-x[1])/1.5*200;c.beginPath();c.arc(px,py,11,0,7);c.fillStyle=YS[i]?'#e0115f':'#1d5fd6';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();c.fillStyle='#fff';c.font='bold 12px Red Hat Text';c.textAlign='center';c.fillText(YS[i],px,py+4)});
+}
+function drawTable(){
+ const ok=XS.map((x,i)=>{const yh=fwd(x).yh;return{x,y:YS[i],yh,ok:(yh>0.5?1:0)===YS[i]}});
+ $('predtab').tBodies[0].innerHTML=ok.map(r=>`<tr><td>(${r.x})</td><td>${r.y}</td><td style="color:${r.ok?'inherit':'var(--acc)'};font-weight:${r.ok?400:700}">${n(r.yh,3)}</td></tr>`).join('');
+ $('st_acc').textContent=ok.filter(r=>r.ok).length*25+'%';
+ $('st_loss').textContent=n(meanLoss(),4);$('st_ep').textContent=epoch;$('st_it').textContent=iters;
+}
+function drawSamples(){
+ const sel=last?last.i:0;
+ $('samples').innerHTML='<span class="note">Namuna:</span>'+XS.map((x,i)=>`<button data-s="${i}" class="${i===sel?'on':''}">(${x}) → ${YS[i]}</button>`).join('')+`<span class="note">Keyingi Step: (${XS[cur]})</span>`;
+}
+function drawMath(){
+ if(!last)inspect(0,false);
+ const {t,g,old,applied,i}=last,f=act(),L=lossT(),y=YS[i],ft=FT[f],e=lr();
+ const W1=old.W1,b1=old.b1,W2=old.W2;
+ let h=`<h3 style="margin-top:0">Jonli hisob: namuna x = (${t.x}), y = ${y}${applied?'<span class="tag">og‘irliklar yangilandi</span>':'<span class="tag" style="background:var(--band)">faqat ko‘rish</span>'}</h3>`;
+ h+=`<p class="note">Belgilar: $w_{ij}$ = $x_i$ dan $h_j$ ga og'irlik, $b_j$ = yashirin bias, $v_j$ = $h_j$ dan chiqishga og'irlik, $c$ = chiqish bias. Yashirin aktivatsiya: ${f}, chiqish: sigmoid, loss: ${L==='bce'?'binary cross-entropy':'MSE (½)'}.</p>`;
+ h+='<div class="mathgrid"><div>';
+ h+='<div class="blk"><h4>1. Forward: yashirin qatlam</h4>';
+ for(let j=0;j<3;j++)h+=K(`z_${j+1} = ${p(W1[0][j])}\\cdot${t.x[0]} + ${p(W1[1][j])}\\cdot${t.x[1]} + ${p(b1[j])} = ${n(t.z1[j])}`,1)+K(`a_${j+1} = ${ft}(${n(t.z1[j])}) = ${n(t.a1[j],4)}`,1);
+ h+='</div><div class="blk"><h4>2. Forward: chiqish</h4>';
+ h+=K(`\\begin{aligned}z_{out} &= ${p(W2[0])}\\cdot${n(t.a1[0])} + ${p(W2[1])}\\cdot${n(t.a1[1])}\\\\ &\\quad + ${p(W2[2])}\\cdot${n(t.a1[2])} + ${p(old.b2)} = ${n(t.z2)}\\end{aligned}`,1);
+ h+=K(`\\hat y = \\sigma(${n(t.z2)}) = \\mathbf{${n(t.yh,4)}}`,1);
+ h+=L==='bce'?K(`L = -[${y}\\ln(${n(t.yh,4)}) + ${1-y}\\ln(1-${n(t.yh,4)})] = \\mathbf{${n(lossOf(t.yh,y),4)}}`,1):K(`L = \\tfrac12(${n(t.yh,4)}-${y})^2 = \\mathbf{${n(lossOf(t.yh,y),4)}}`,1);
+ h+='</div></div><div>';
+ h+='<div class="blk"><h4>3. Backward: chiqish deltasi</h4>';
+ h+=L==='bce'?K(`\\delta_{out} = \\hat y - y = ${n(t.yh,4)} - ${y} = \\mathbf{${n(g.d2,4)}}`,1):K(`\\delta_{out} = (\\hat y-y)\\,\\hat y(1-\\hat y) = ${p(t.yh-y,4)}\\cdot${n(t.yh*(1-t.yh),4)} = \\mathbf{${n(g.d2,4)}}`,1);
+ for(let j=0;j<3;j++)h+=K(`\\frac{\\partial L}{\\partial v_${j+1}} = a_${j+1}\\,\\delta_{out} = ${n(t.a1[j],4)}\\cdot${p(g.d2,4)} = ${n(g.dW2[j],4)}`,1);
+ h+=K(`\\frac{\\partial L}{\\partial c} = \\delta_{out} = ${n(g.d2,4)}`,1);
+ h+='</div><div class="blk"><h4>4. Backward: yashirin deltalar</h4>';
+ for(let j=0;j<3;j++)h+=K(`\\delta_${j+1} = \\delta_{out}\\,v_${j+1}\\,${ft}'(z_${j+1}) = ${p(g.d2,4)}\\cdot${p(W2[j])}\\cdot${n(D[f](t.z1[j]),4)} = ${n(g.d1[j],5)}`,1);
+ h+=K(`\\frac{\\partial L}{\\partial W^{[1]}} = x^\\top\\delta = \\begin{pmatrix}${g.dW1[0].map(d=>n(d,4)).join('&')}\\\\${g.dW1[1].map(d=>n(d,4)).join('&')}\\end{pmatrix}`,1);
+ h+='</div></div></div>';
+ h+=`<div class="blk"><h4>5. Gradient descent yangilash (η = ${n(e,2)})${applied?'':': Step bosilsa shunday bo‘ladi'}</h4><div class="mathgrid"><div>`;
+ for(let j=0;j<3;j++)h+=K(`v_${j+1} \\leftarrow ${n(W2[j])} - ${n(e,2)}\\cdot${p(g.dW2[j],4)} = ${n(W2[j]-e*g.dW2[j])}`,1);
+ h+=K(`c \\leftarrow ${n(old.b2)} - ${n(e,2)}\\cdot${p(g.db2,4)} = ${n(old.b2-e*g.db2)}`,1);
+ h+='</div><div>';
+ for(let j=0;j<3;j++)h+=K(`w_{1${j+1}} \\leftarrow ${n(W1[0][j])} - ${n(e,2)}\\cdot${p(g.dW1[0][j],4)} = ${n(W1[0][j]-e*g.dW1[0][j])}`,1);
+ for(let j=0;j<3;j++)h+=K(`w_{2${j+1}} \\leftarrow ${n(W1[1][j])} - ${n(e,2)}\\cdot${p(g.dW1[1][j],4)} = ${n(W1[1][j]-e*g.dW1[1][j])}`,1);
+ for(let j=0;j<3;j++)h+=K(`b_{${j+1}} \\leftarrow ${n(b1[j])} - ${n(e,2)}\\cdot${p(g.db1[j],4)} = ${n(b1[j]-e*g.db1[j])}`,1);
+ h+='</div></div>';
+ if(applied){const nt=fwd(t.x);h+=K(`\\text{Tekshiruv: yangi } \\hat y = ${n(nt.yh,4)},\\ L: ${n(lossOf(t.yh,y),4)} \\to ${n(lossOf(nt.yh,y),4)}`,1)}
+ h+='</div>';
+ const box=$('math');box.innerHTML=h;renderMathInElement(box,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});
+}
+function render(full=true){drawNet();drawTable();drawMap();drawLoss();drawSamples();if(full)drawMath();$('o_llr').textContent=n(lr(),2);$('o_spd').textContent=$('l_spd').value}
+function toggle(){running=!running;$('b_train').textContent=running?'Pause ❚❚':'Train ▶';if(running)requestAnimationFrame(loop);else{inspect(last?last.i:0,false);render()}}
+function loop(){if(!running)return;const k=+$('l_spd').value;for(let i=0;i<k;i++)trainEpoch();render(false);requestAnimationFrame(loop)}
+function resetWith(w){running&&toggle();net=clone(w);epoch=0;iters=0;hist=[];cur=0;record();inspect(0,false);render()}
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+$('b_reset').addEventListener('click',()=>resetWith(START));
+$('b_rand').addEventListener('click',()=>{const r=()=>+(randn()*1.2).toFixed(2);resetWith({W1:[[r(),r(),r()],[r(),r(),r()]],b1:[r(),r(),r()].map(v=>+(v/2).toFixed(2)),W2:[r(),r(),r()],b2:+(r()/2).toFixed(2)})});
+$('b_trained').addEventListener('click',()=>{$('l_act').value='sigmoid';resetWith(TRAINED)});
+$('b_step').addEventListener('click',stepSample);
+$('b_epoch').addEventListener('click',()=>{running&&toggle();const old=clone(net);const i=last?last.i:0;trainEpoch();inspect(i,false);flash();render()});
+$('b_train').addEventListener('click',toggle);
+$('samples').addEventListener('click',ev=>{const b=ev.target.closest('[data-s]');if(!b)return;inspect(+b.dataset.s,false);render()});
+$('l_lr').addEventListener('input',()=>{if(!running){if(last&&!last.applied)inspect(last.i,false);render()}else $('o_llr').textContent=n(lr(),2)});
+$('l_spd').addEventListener('input',()=>$('o_spd').textContent=$('l_spd').value);
+$('l_act').addEventListener('input',()=>{hist=[];record();inspect(last?last.i:0,false);render()});
+$('l_loss').addEventListener('input',()=>{hist=[];record();inspect(last?last.i:0,false);render()});
+setInterval(()=>{if(!running)$('netsvg').classList.toggle('flow',Date.now()<flowT)},200);
+
+resetWith(START);
+const redraw=()=>{actPlot();gdDraw();drawLoss()};
+const ro=new ResizeObserver(redraw);ro.observe(document.body);
+redraw();
+}
+</script>
+</body>
+</html>
